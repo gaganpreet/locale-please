@@ -1,0 +1,21 @@
+.github/workflows/release.yml
+  s_a23c7f5d787214::t_5bd9661aa1c5b7 3-5,68-84,87
+docs/releasing.md
+  s_a23c7f5d787214::t_d9f23c58d22ee8 117,129,142
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "3b9e3a7cef710c73c748b43842a74259eaa94d45",
+  "prompts": {},
+  "sessions": {
+    "s_a23c7f5d787214": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "20ababbc-3c30-4ea5-84f5-3cf8292a5618",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Gagan <815873+gaganpreet@users.noreply.github.com>"
+    }
+  }
+}
