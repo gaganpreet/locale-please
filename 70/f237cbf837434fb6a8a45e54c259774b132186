@@ -1,0 +1,31 @@
+tests/unit/choose.test.ts
+  s_a23c7f5d787214::t_a9a9ee3bba4b3c 1-207
+tests/unit/compile.test.ts
+  s_a23c7f5d787214::t_ccca5f88a03478 1-415
+tests/unit/cookie.test.ts
+  s_a23c7f5d787214::t_4b7a3c2ff94167 1-71
+tests/unit/neutrality.test.ts
+  s_a23c7f5d787214::t_33e64a90c3c895 1-38
+tests/unit/profiles.test.ts
+  s_a23c7f5d787214::t_ce969c269ab322 1-141
+tests/unit/rule.test.ts
+  s_a23c7f5d787214::t_77e371c3b635aa 1-294
+tests/unit/rules.test.ts
+  s_a23c7f5d787214::t_92f1f1a9f4fcff 1-157
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "70f237cbf837434fb6a8a45e54c259774b132186",
+  "prompts": {},
+  "sessions": {
+    "s_a23c7f5d787214": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "20ababbc-3c30-4ea5-84f5-3cf8292a5618",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Gagan <815873+gaganpreet@users.noreply.github.com>"
+    }
+  }
+}
