@@ -291,6 +291,18 @@ export async function startExtension({ sites: useSites = false, prefs } = {}) {
     await sites?.close();
   };
 
+  // The settings page opens by itself after installing. Firefox puts it in an empty
+  // tab if there is one, which must not be a tab that a test is about to use.
+  await waitFor(async () => {
+    const addresses = await Promise.all(
+      (await browser.pages()).map((page) => page.evaluate(() => location.href)),
+    );
+    return addresses.includes(`${base}/options.html`);
+  }, 'the settings page opens after installing').catch(async (error) => {
+    await close();
+    throw error;
+  });
+
   const openUrl = async (url) => {
     const page = await browser.newPage();
     await page.goto(url);
