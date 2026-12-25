@@ -19,7 +19,13 @@ const settings = (
   home = 'NL',
   storeChange: Settings['storeChange'] = 'ask',
   fallback: string[] = ['IE'],
-): Settings => ({ languages: [language], home, fallback, storeChange });
+): Settings => ({
+  languages: [language],
+  home,
+  fallback,
+  storeChange,
+  suggestions: true,
+});
 
 describe('cookieValue', () => {
   it.each<[string, string | undefined, Settings, string | undefined]>([

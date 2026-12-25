@@ -1,39 +1,61 @@
+/* What the popup and the settings page share. */
 :root {
   color-scheme: light dark;
   font:
     100% / 1.5 system-ui,
     sans-serif;
+  --page: light-dark(#fff, #101a22);
+  --text: light-dark(#14293a, #e8f0f5);
+  --muted: light-dark(#46596a, #b3c0ca);
+  --link: light-dark(#1c5780, #8cc4ee);
+  --line: light-dark(#d5dfe6, #2f404e);
+  --border: light-dark(#a9bfce, #557084);
+  --entry: light-dark(#e8f0f5, #1b2a36);
+  --brand: #1c5780;
+  --on-brand: #dce8f0;
+  --accent: #f2a63a;
+  --on-accent: #14293a;
+  --focus: light-dark(#a35f00, #f2a63a);
 }
 
 body {
-  margin: 0 auto;
-  padding: 1rem;
-  background: Canvas;
-  color: CanvasText;
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
   /* Chromium makes the text of extension pages smaller than this otherwise. */
-  font-size: 0.875rem;
+  font-size: 1rem;
   overflow-wrap: anywhere;
 }
 
-h1 {
-  margin: 0 0 0.75rem;
-  font-size: 1.25rem;
-}
-
-h2 {
+h1,
+h2,
+p {
   margin: 0;
-  font-size: 1rem;
 }
 
 button,
 select {
-  min-height: 2rem;
+  box-sizing: border-box;
+  min-height: 2.75rem;
   max-width: 100%;
+  padding: 0 1rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--page);
+  color: var(--text);
   font: inherit;
+  font-weight: 600;
+  cursor: pointer;
 }
 
-.hint,
-footer {
-  margin: 0.25rem 0 0.5rem;
-  opacity: 0.8;
+button.plain,
+a {
+  border: 0;
+  background: transparent;
+  color: var(--link);
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
 }

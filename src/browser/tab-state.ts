@@ -11,13 +11,35 @@ export interface TabState {
   recent: { url: string; at: number }[];
   /** Ids of the rules for which the extension has stepped aside by itself. */
   aside: string[];
+  /** Ids of the rules for which a suggestion has been shown. */
+  offered: string[];
+  /** A suggestion that the user took. */
+  taken?: {
+    rule: string;
+    /** The locale on offer, and its address. */
+    to: string;
+    address: string;
+    /** The address before. */
+    from: string;
+    /** Whether the offered page has been reached. */
+    arrived?: boolean;
+    /** Whether the site opened another version instead. */
+    refused?: boolean;
+    /** Whether the page has to say what happened. */
+    tell: boolean;
+  };
 }
 
 const key = (tabId: number) => `tab:${tabId}`;
 
 export async function readTab(tabId: number): Promise<TabState> {
   const stored = await browser.storage.session.get(key(tabId));
-  return (stored[key(tabId)] as TabState | undefined) ?? { recent: [], aside: [] };
+  return {
+    recent: [],
+    aside: [],
+    offered: [],
+    ...(stored[key(tabId)] as Partial<TabState> | undefined),
+  };
 }
 
 export const writeTab = (tabId: number, state: TabState) =>

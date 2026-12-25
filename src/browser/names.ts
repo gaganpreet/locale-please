@@ -11,6 +11,18 @@ const regions = new Intl.DisplayNames(UI, { type: 'region', fallback: 'none' });
 export const languageName = (tag: string) => languages.of(tag) ?? tag;
 export const regionName = (code: string) => regions.of(code) ?? code;
 
+/** The language of a locale, without its region. */
+export function languageOfVersion(tag: string): string {
+  const { language, script } = new Intl.Locale(tag);
+  return languageName(script ? `${language}-${script}` : language);
+}
+
+/** What to call the site that has a version. */
+export function siteName(tag: string): string {
+  const { region } = new Intl.Locale(tag);
+  return region ? `${regionName(region)} site` : 'international site';
+}
+
 const letters = [...'abcdefghijklmnopqrstuvwxyz'];
 const pairs = letters.flatMap((a) => letters.map((b) => a + b));
 // Leaves out codes that have been replaced by another.

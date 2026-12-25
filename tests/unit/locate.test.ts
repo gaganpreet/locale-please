@@ -113,6 +113,7 @@ describe('versionAt agrees with the compiled rules', () => {
       home: region ?? 'NL',
       fallback: ['IE', 'NL'],
       storeChange: 'always',
+      suggestions: true,
     };
   };
 

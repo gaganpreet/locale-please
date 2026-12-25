@@ -3,10 +3,12 @@
 import { type Browser, browser } from 'wxt/browser';
 import { ruleFor, versionAt } from '../core/locate';
 import type { Rule } from '../core/rule';
+import { offerFor } from './answers';
 import { addException, removeExceptions } from './exceptions';
 import { queue } from './queue';
 import { rules } from './rules';
 import { load } from './storage';
+import { isLabelMessage, labelAnswer, MARK, pageReady } from './suggest';
 import { forgetTab, readTab, type TabState, writeTab } from './tab-state';
 
 const REPEAT_MS = 10_000;
@@ -20,9 +22,9 @@ const samePage = (a: string | undefined, b: string) =>
 
 /** The rule for this address, unless redirects are off for it. */
 async function activeRule(url: string): Promise<Rule | undefined> {
-  const { settings, paused, off } = await load();
+  const { settings, paused, sites } = await load();
   const rule = ruleFor(rules, url);
-  return settings && !paused && rule && !off.includes(rule.id) ? rule : undefined;
+  return settings && !paused && rule && sites[rule.id] !== 'off' ? rule : undefined;
 }
 
 /** The version that the tab was switched to, if it was switched. */
@@ -58,6 +60,7 @@ async function stepAside(tabId: number, tab: TabState, rule: Rule, address: stri
 async function arrived(tabId: number, url: string) {
   const tab = await readTab(tabId);
   const { asked, got: before, from: switchedFrom } = tab;
+  const pending = tab.taken?.arrived || tab.taken?.refused ? undefined : tab.taken;
   delete tab.asked;
   delete tab.from;
   tab.got = url;
@@ -65,7 +68,16 @@ async function arrived(tabId: number, url: string) {
 
   const rule = await activeRule(url);
   const version = asked && rule ? switchedTo(rule, asked, url) : undefined;
-  if (rule && switchedFrom && samePage(before, url) && samePage(asked, url)) {
+  if (pending && samePage(asked, pending.address)) {
+    // The user's own choice. If the site sends the tab elsewhere, leave it at that.
+    if (rule && versionAt(rule, url) === pending.to) {
+      pending.arrived = true;
+      tab.from = pending.from;
+      badge = languageCode(pending.to);
+    } else if (rule?.id === pending.rule) {
+      pending.refused = true;
+    }
+  } else if (rule && switchedFrom && samePage(before, url) && samePage(asked, url)) {
     // A reload of a switched page.
     tab.from = switchedFrom;
     badge = languageCode(versionAt(rule, url));
@@ -82,6 +94,10 @@ async function arrived(tabId: number, url: string) {
     }
   }
 
+  // A suggestion that was taken, and then not followed.
+  if (pending && !pending.arrived && !pending.refused) delete tab.taken;
+  if (await offerFor(tabId, url)) badge = MARK;
+
   await writeTab(tabId, tab);
   await browser.action.setBadgeText({ tabId, text: badge });
 }
@@ -93,6 +109,10 @@ async function moved(tabId: number, url: string) {
   if (tab.from && tab.got && path(tab.got) !== path(url)) {
     // The address asked for was that of another page.
     delete tab.from;
+  }
+  if (await offerFor(tabId, url)) {
+    await browser.action.setBadgeText({ tabId, text: MARK });
+  } else if (!tab.from) {
     await browser.action.setBadgeText({ tabId, text: '' });
   }
   tab.got = url;
@@ -115,6 +135,20 @@ async function asks(tabId: number, url: string) {
   await writeTab(tabId, { ...(await readTab(tabId)), asked: url });
 }
 
+/** Puts the mark on the tabs that have an offer, and only on those. */
+async function markTabs() {
+  for (const { id, url } of await browser.tabs.query({})) {
+    if (id === undefined || !url) continue;
+    const marked = (await browser.action.getBadgeText({ tabId: id })) === MARK;
+    const offered = (await offerFor(id, url)) !== undefined;
+    if (marked === offered) continue;
+    await browser.action
+      .setBadgeText({ tabId: id, text: offered ? MARK : '' })
+      // The tab may be closed by now.
+      .catch(() => {});
+  }
+}
+
 /** A page that the user sees: not a frame, and not loaded ahead of time. */
 function isPage(details: { frameId: number; documentLifecycle?: string }) {
   return details.frameId === 0 && details.documentLifecycle !== 'prerender';
@@ -132,6 +166,21 @@ export function trackTabs() {
     if (!isPage(details)) return;
     inOrder(() => arrived(details.tabId, details.url));
   });
+  webNavigation.onDOMContentLoaded.addListener((details) => {
+    if (!isPage(details)) return;
+    inOrder(() => pageReady(details.tabId, details.url));
+  });
+  // The buttons of the label. Only a page itself has one, not its frames.
+  browser.runtime.onMessage.addListener((message: unknown, sender, sendResponse) => {
+    const type = (message as { type?: unknown } | null)?.type;
+    const { id, url, incognito } = sender.tab ?? {};
+    if (!isLabelMessage(type) || sender.frameId !== 0) return;
+    if (id === undefined || url === undefined) return;
+    inOrder(() => labelAnswer(type, { id, url, incognito: incognito === true })).then(
+      (label) => sendResponse(label ?? null),
+    );
+    return true;
+  });
   // Sites that change the address without loading a page.
   webNavigation.onHistoryStateUpdated.addListener((details) => {
     if (!isPage(details)) return;
@@ -143,6 +192,9 @@ export function trackTabs() {
       inOrder(() => looped(details.tabId, details.url));
     },
   );
+  browser.storage.local.onChanged.addListener(() => {
+    inOrder(markTabs);
+  });
   browser.tabs.onRemoved.addListener((tabId) => {
     inOrder(async () => {
       await removeExceptions(tabId);

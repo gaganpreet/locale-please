@@ -1,4 +1,4 @@
-// A list whose entries can be added, removed and moved up and down.
+// A list whose entries can be added, removed and moved up.
 
 interface Options {
   list: HTMLElement;
@@ -7,21 +7,27 @@ interface Options {
   /** Changed in place. */
   values: string[];
   name: (value: string) => string;
+  icon?: (value: string) => Node;
+  /** The smallest number of entries, below which none can be removed. */
+  keep?: number;
   onChange: () => void;
 }
 
-/** Returns a function that adds what is chosen in `select`, if anything. */
+/** The button `add` adds what is chosen in `select`. */
 export function orderedList({
   list,
   select,
   add,
   values,
   name,
+  icon,
+  keep = 0,
   onChange,
-}: Options): () => void {
-  const button = (text: string, label: string, act: () => void) => {
+}: Options): { show: () => void } {
+  const button = (className: string, text: string, label: string, act: () => void) => {
     const element = document.createElement('button');
     element.type = 'button';
+    element.className = `plain ${className}`;
     element.textContent = text;
     element.setAttribute('aria-label', label);
     element.addEventListener('click', act);
@@ -33,13 +39,13 @@ export function orderedList({
     onChange();
   };
 
-  const move = (from: number, to: number, which: 'up' | 'down') => {
-    values.splice(to, 0, ...values.splice(from, 1));
+  const move = (from: number) => {
+    values.splice(from - 1, 0, ...values.splice(from, 1));
     changed();
     // The keyboard stays on the entry that moved.
-    const row = list.children[to];
-    const same = row?.querySelector<HTMLButtonElement>(`.${which}:enabled`);
-    (same ?? row?.querySelector<HTMLButtonElement>('button:enabled'))?.focus();
+    const row = list.children[from - 1];
+    const same = row?.querySelector<HTMLButtonElement>('.up');
+    (same ?? row?.querySelector<HTMLButtonElement>('button'))?.focus();
   };
 
   const remove = (at: number) => {
@@ -53,34 +59,30 @@ export function orderedList({
     list.replaceChildren(
       ...values.map((value, i) => {
         const label = name(value);
-        const up = button('↑', `Move ${label} up`, () => move(i, i - 1, 'up'));
-        up.className = 'up';
-        up.disabled = i === 0;
-        const down = button('↓', `Move ${label} down`, () => move(i, i + 1, 'down'));
-        down.className = 'down';
-        down.disabled = i === values.length - 1;
-        const out = button('Remove', `Remove ${label}`, () => remove(i));
-        out.className = 'remove';
-
         const text = document.createElement('span');
         text.textContent = label;
-        const buttons = document.createElement('span');
-        buttons.append(up, down, out);
+        if (icon) text.prepend(icon(value));
         const row = document.createElement('li');
-        row.append(text, buttons);
+        row.append(text);
+        if (i > 0) {
+          row.append(button('up', 'Move up', `Move ${label} up`, () => move(i)));
+        }
+        if (values.length > keep) {
+          row.append(button('remove', '×', `Remove ${label}`, () => remove(i)));
+        }
         return row;
       }),
     );
   }
 
-  const addChosen = () => {
+  // Not on "change": the arrow keys cause that for every entry they pass.
+  add.addEventListener('click', () => {
     const { value } = select;
     select.value = '';
     if (!value || values.includes(value)) return;
     values.push(value);
     changed();
-  };
-  add.addEventListener('click', addChosen);
+  });
   show();
-  return addChosen;
+  return { show };
 }

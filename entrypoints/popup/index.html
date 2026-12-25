@@ -8,16 +8,30 @@
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
-    <h1 id="name">Locale Please</h1>
-    <p id="status" role="status"></p>
-    <div class="actions">
-      <button type="button" id="original" hidden>Show original</button>
+    <header>
+      <div class="site">
+        <img src="/icon/96.png" alt="" width="28" height="28" />
+        <span id="name">Locale Please</span>
+      </div>
+      <div id="status" role="status">
+        <!-- biome-ignore lint/a11y/useHeadingContent: the script fills it in. -->
+        <h1 id="title"></h1>
+        <p id="detail"></p>
+      </div>
+    </header>
+    <main>
+      <button type="button" id="once" hidden></button>
+      <button type="button" id="original" hidden></button>
       <button type="button" id="back" hidden>Use my language</button>
+      <button type="button" id="always" hidden></button>
+      <button type="button" id="again" hidden></button>
       <button type="button" id="never" hidden></button>
-      <button type="button" id="pause" hidden></button>
-      <button type="button" id="settings">Settings</button>
-    </div>
-    <footer>Version <span id="version"></span></footer>
+    </main>
+    <footer>
+      <button type="button" class="plain" id="pause" hidden></button>
+      <span class="version">Version <span id="version"></span></span>
+      <button type="button" class="plain" id="settings">Settings</button>
+    </footer>
     <script type="module" src="./main.ts"></script>
   </body>
 </html>

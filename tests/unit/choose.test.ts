@@ -8,7 +8,7 @@ function settings(
   fallback: string[] = [],
   storeChange: Settings['storeChange'] = 'always',
 ): Settings {
-  return { languages, home, fallback, storeChange };
+  return { languages, home, fallback, storeChange, suggestions: true };
 }
 const same = (to: string) => ({ to, storeChange: false });
 const other = (to: string) => ({ to, storeChange: true });

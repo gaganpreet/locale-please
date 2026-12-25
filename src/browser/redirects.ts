@@ -21,14 +21,8 @@ async function supported(compiled: UrlRule[]): Promise<UrlRule[]> {
 }
 
 async function replaceRules() {
-  const { settings, paused, off } = await load();
-  const wanted =
-    settings && !paused
-      ? compile(
-          rules.filter((rule) => !off.includes(rule.id)),
-          settings,
-        )
-      : [];
+  const { settings, paused, sites } = await load();
+  const wanted = settings && !paused ? compile(rules, settings, sites) : [];
   const old = await browser.declarativeNetRequest.getDynamicRules();
   const replaceWith = (compiled: UrlRule[]) =>
     browser.declarativeNetRequest.updateDynamicRules({

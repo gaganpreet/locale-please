@@ -1,13 +1,90 @@
 body {
-  min-width: 17rem;
-  max-width: 22rem;
+  display: flex;
+  flex-direction: column;
+  width: 22.5rem;
+  font-size: 0.9375rem;
 }
 
-.actions {
-  display: grid;
-  gap: 0.5rem;
+/* A phone shows the popup as a page of its own. */
+@media (pointer: coarse) {
+  body {
+    width: auto;
+  }
+}
+
+header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  padding: 1.25rem 1.25rem 1.5rem;
+  background: var(--brand);
+  color: #fff;
+}
+
+.site {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+h1 {
+  font-size: 1.375rem;
+  line-height: 1.25;
+}
+
+#detail {
+  margin-top: 0.875rem;
+  color: var(--on-brand);
+}
+
+#detail:empty {
+  display: none;
+}
+
+main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  padding: 1.25rem;
+}
+
+main:not(:has(button:not([hidden]))) {
+  display: none;
+}
+
+main button {
+  text-align: start;
+}
+
+main button.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 footer {
-  margin: 0.75rem 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 0.75rem;
+  padding: 0.5rem 1.25rem;
+  border-top: 1px solid var(--line);
+}
+
+footer button {
+  padding: 0;
+}
+
+.version {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+#settings {
+  margin-inline-start: auto;
+}
+
+#pause:not([hidden]) ~ .version + #settings {
+  margin-inline-start: 0;
 }

@@ -9,7 +9,8 @@ const firefox = BROWSER === 'firefox';
 /** Clicks a button in the popup of a tab, and waits for the tab to arrive. */
 async function press(tab, button, shown, arrivesAt) {
   const popup = await tab.popup();
-  await popup.shows(...shown);
+  // Whether "Not on this site" is also offered next to "Use my language" is open.
+  await popup.holds(shown, button === 'back' ? ['never'] : []);
   await popup.click(button);
   if (arrivesAt) await tab.landsOn(arrivesAt);
   return popup;
@@ -40,8 +41,9 @@ describe(`exceptions in ${BROWSER}`, { timeout: 120_000 }, () => {
     const tab = await switched(rest);
 
     const popup = await tab.popup();
-    const { status } = await popup.shows('original', 'never', 'pause');
-    assert.match(status, /Dutch.*English/);
+    const { body } = await popup.shows('original', 'never', 'pause');
+    assert.match(body, /Dutch/);
+    assert.match(body, /English/);
     await popup.click('original');
     await tab.landsOn(ikea('nl', rest));
     await popup.close();
@@ -55,7 +57,8 @@ describe(`exceptions in ${BROWSER}`, { timeout: 120_000 }, () => {
 
     await tab.visit(ikea('nl', 'other'));
     const after = await tab.popup();
-    assert.match((await after.shows('back', 'never', 'pause')).status, /original/i);
+    await after.holds(['back', 'pause'], ['never']);
+    assert.match(await after.text('back'), /my language/i);
     await after.close();
 
     // Only this site, and only this tab.
@@ -69,9 +72,7 @@ describe(`exceptions in ${BROWSER}`, { timeout: 120_000 }, () => {
     await (
       await press(tab, 'original', ['original', 'never', 'pause'], ikea('nl', 'p?q=1'))
     ).close();
-    await (
-      await press(tab, 'back', ['back', 'never', 'pause'], ikea('en', 'p?q=1'))
-    ).close();
+    await (await press(tab, 'back', ['back', 'pause'], ikea('en', 'p?q=1'))).close();
     assert.deepEqual(await extension.sessionRules(), []);
     await tab.visit(ikea('nl', 'next'), ikea('en', 'next'));
   });
@@ -90,17 +91,17 @@ describe(`exceptions in ${BROWSER}`, { timeout: 120_000 }, () => {
   });
 
   it(
-    '"Never on this site" turns one site off everywhere, until turned on',
+    '"Not on this site" turns one site off everywhere, until turned on',
     slow,
     async () => {
       const tab = await switched('p');
       const popup = await tab.popup();
       await popup.shows('original', 'never', 'pause');
-      assert.match(await popup.text('never'), /never/i);
+      assert.match(await popup.text('never'), /not on/i);
       await popup.click('never');
       await tab.landsOn(ikea('nl', 'p'));
       await popup.close();
-      assert.deepEqual((await extension.stored()).off, ['ikea']);
+      assert.deepEqual((await extension.stored()).sites, { ikea: 'off' });
 
       const other = await extension.openTab();
       await other.visit(ikea('nl', 'q'));
@@ -109,11 +110,10 @@ describe(`exceptions in ${BROWSER}`, { timeout: 120_000 }, () => {
       const off = await tab.popup();
       const { status, shown } = await off.read();
       assert.ok(status && !shown.includes('original'), status);
-      await waitFor(async () => /turn on/i.test(await off.text('never')), '"Turn on"');
-      await off.click('never');
+      await off.turnOn();
       await tab.landsOn(ikea('en', 'p'));
       await off.close();
-      assert.deepEqual((await extension.stored()).off, []);
+      assert.deepEqual((await extension.stored()).sites ?? {}, {});
       await other.visit(ikea('nl', 'r'), ikea('en', 'r'));
     },
   );
@@ -134,7 +134,7 @@ describe(`exceptions in ${BROWSER}`, { timeout: 120_000 }, () => {
 
     const paused = await other.popup();
     await waitFor(async () => /resume/i.test(await paused.text('pause')), '"Resume"');
-    assert.match((await paused.read()).status, /pause/i);
+    assert.match((await paused.read()).status, /paus/i);
     await paused.click('pause');
     await waitFor(async () => (await extension.dynamicRules()).length > 0, 'rules');
     await paused.close();
@@ -157,7 +157,7 @@ describe(`exceptions in ${BROWSER}`, { timeout: 120_000 }, () => {
     await tab.click('#more');
     await tab.landsOn(ikea('nl', 'more'));
     const popup = await tab.popup();
-    await popup.shows('back', 'never', 'pause');
+    await popup.holds(['back', 'pause'], ['never']);
     await popup.close();
 
     const other = await extension.openTab();
@@ -187,8 +187,8 @@ describe(`exceptions in ${BROWSER}`, { timeout: 120_000 }, () => {
     await tab.landsOn(ikea('en', 'p?clean=1'));
     let popup = await tab.popup();
     assert.match(
-      (await popup.shows('original', 'never', 'pause')).status,
-      /Dutch.*English/,
+      (await popup.shows('original', 'never', 'pause')).body,
+      /Dutch.*English|English.*Dutch/,
     );
     await popup.close();
 
@@ -196,7 +196,11 @@ describe(`exceptions in ${BROWSER}`, { timeout: 120_000 }, () => {
       await tab.page.evaluate((to) => history.pushState(null, '', to), path);
       await waitFor(async () => (await tab.badge()) === '', 'no badge');
       popup = await tab.popup();
-      assert.match((await popup.shows('never', 'pause')).status, /nothing/i, path);
+      assert.match(
+        (await popup.shows('never', 'pause')).body,
+        /nothing|page is in English/i,
+        path,
+      );
       await popup.close();
     }
   });
@@ -208,7 +212,7 @@ describe(`exceptions in ${BROWSER}`, { timeout: 120_000 }, () => {
     ).close();
     await extension.change({ paused: true });
     const popup = await tab.popup();
-    await popup.shows('never', 'pause');
+    await popup.holds(['pause'], ['never']);
     await popup.close();
   });
 
@@ -220,7 +224,7 @@ describe(`exceptions in ${BROWSER}`, { timeout: 120_000 }, () => {
       const tab = await extension.openTab();
       await tab.visit(ikea('nl'));
       sites.requests.length = 0;
-      const popup = await press(tab, 'back', ['back', 'never', 'pause']);
+      const popup = await press(tab, 'back', ['back', 'pause']);
       await waitFor(() => sites.requests.length > 1, 'the switch is tried');
       await sites.quiet();
       await popup.close();
@@ -237,7 +241,7 @@ describe(`exceptions in ${BROWSER}`, { timeout: 120_000 }, () => {
     await (
       await press(tab, 'original', ['original', 'never', 'pause'], NETFLIX_NL)
     ).close();
-    await (await press(tab, 'back', ['back', 'never', 'pause'], NETFLIX_EN)).close();
+    await (await press(tab, 'back', ['back', 'pause'], NETFLIX_EN)).close();
     await tab.visit(ikea('nl', 'p'));
   });
 
@@ -318,7 +322,7 @@ describe(`exceptions in ${BROWSER}`, { timeout: 120_000 }, () => {
 
       await tab.visit(ikea('nl', 'q'));
       const popup = await tab.popup();
-      await popup.shows('back', 'never', 'pause');
+      await popup.holds(['back', 'pause'], ['never']);
       await popup.close();
       const still = await other.popup();
       await still.shows('original', 'never', 'pause');

@@ -11,7 +11,7 @@ interface Version {
 }
 
 /** Language plus script, so that the two ways of writing a language stay apart. */
-function languageOf(locale: Intl.Locale): string {
+export function languageOf(locale: Intl.Locale): string {
   const { language, script } = locale.maximize();
   return `${language}-${script}`;
 }
@@ -48,7 +48,13 @@ export function choose(
   const regions =
     settings.storeChange === 'never'
       ? [region]
-      : [region, settings.home, ...settings.fallback, undefined];
+      : [
+          region,
+          settings.home,
+          ...settings.fallback,
+          undefined,
+          ...(settings.others ?? []),
+        ];
   const all = versions.map((tag) => ({ tag, locale: new Intl.Locale(tag) }));
 
   for (const wanted of settings.languages) {

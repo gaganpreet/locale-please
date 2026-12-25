@@ -9,53 +9,94 @@
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
-    <h1>Locale Please settings</h1>
-    <main>
-      <section>
-        <h2 id="languages-title">Languages</h2>
-        <p class="hint">The ones you read, the best one first.</p>
-        <ol id="languages" aria-labelledby="languages-title"></ol>
-        <div class="add">
-          <select id="add-language" aria-label="Language to add">
-            <option value="">Choose a language…</option>
-          </select>
-          <button type="button" id="add-language-button">Add language</button>
+    <header>
+      <div class="column">
+        <img src="/icon/128.png" alt="" width="56" height="56" />
+        <div>
+          <h1>Locale Please</h1>
+          <p>Opens websites in a language you read.</p>
         </div>
-      </section>
+      </div>
+    </header>
+    <main class="column">
+      <div class="questions">
+        <section>
+          <h2 id="languages-title">Which languages do you read?</h2>
+          <p class="hint">Your favourite first.</p>
+          <ol id="languages" aria-labelledby="languages-title"></ol>
+          <div class="add">
+            <select id="add-language" aria-label="Add a language">
+              <option value="">Choose a language…</option>
+            </select>
+            <button type="button" id="add-language-button" aria-label="Add a language">Add</button>
+          </div>
+        </section>
 
-      <section>
-        <h2><label for="home">Home region</label></h2>
-        <p class="hint">Where you live and shop.</p>
-        <select id="home">
-          <option value="">Choose…</option>
-        </select>
-      </section>
+        <section>
+          <h2><label for="home">Where do you live?</label></h2>
+          <p class="hint">This country’s sites come first.</p>
+          <select id="home">
+            <option value="">Choose…</option>
+          </select>
+        </section>
 
-      <section>
-        <h2 id="fallback-title">Fallback regions</h2>
+        <section>
+          <h2 id="fallback-title">Which other countries’ sites do you prefer?</h2>
+          <p class="hint">
+            Optional. Used when your own country’s site isn’t in your language.
+          </p>
+          <ol id="fallback" aria-labelledby="fallback-title"></ol>
+          <div class="add">
+            <select id="add-region" aria-label="Add a country">
+              <option value="">Choose a country…</option>
+            </select>
+            <button type="button" id="add-region-button" aria-label="Add a country">Add</button>
+          </div>
+        </section>
+
+        <fieldset>
+          <legend>When only another country’s site has your language</legend>
+          <label><input type="radio" name="store" id="store-ask" value="ask" /> Ask me</label>
+          <label><input type="radio" name="store" id="store-always" value="always" /> Open my preferred countries’ sites, ask for the rest</label>
+          <label><input type="radio" name="store" id="store-never" value="never" /> Never open or suggest it</label>
+          <label class="extra">
+            <input type="checkbox" id="suggestions" aria-describedby="suggestions-hint" />
+            Show suggestions on pages
+          </label>
+          <p class="hint" id="suggestions-hint">The toolbar popup always has them.</p>
+        </fieldset>
+
+        <p id="message" role="status"></p>
+      </div>
+
+      <div class="results">
+        <section class="meaning">
+          <h2 id="preview-title">What this means</h2>
+          <table aria-labelledby="preview-title">
+            <thead>
+              <tr>
+                <th scope="col">Site</th>
+                <th scope="col">What happens</th>
+                <th scope="col">Language</th>
+              </tr>
+            </thead>
+            <tbody id="preview"></tbody>
+          </table>
+        </section>
+
+        <section>
+          <h2 id="answers-title" tabindex="-1">Your answers per site</h2>
+          <p class="hint" id="no-answers">
+            None yet. Sites appear here once you choose “Always on” or “Not on” for them.
+          </p>
+          <ul id="answers" aria-labelledby="answers-title"></ul>
+        </section>
+
         <p class="hint">
-          Optional. Tried in this order when your home region has no version you can read.
+          Changes are saved as you make them. The site examples show a part of what is
+          supported.
         </p>
-        <ol id="fallback" aria-labelledby="fallback-title"></ol>
-        <div class="add">
-          <select id="add-region" aria-label="Region to add">
-            <option value="">Choose a region…</option>
-          </select>
-          <button type="button" id="add-region-button">Add region</button>
-        </div>
-      </section>
-
-      <section>
-        <h2><label for="store">When a switch would change the shop</label></h2>
-        <p class="hint">For example from the shop of one country to that of another.</p>
-        <select id="store">
-          <option value="never">Stay in the same shop</option>
-          <option value="always">Switch anyway</option>
-        </select>
-      </section>
-
-      <button type="button" id="save">Save</button>
-      <p id="message" role="status"></p>
+      </div>
     </main>
     <script type="module" src="./main.ts"></script>
   </body>

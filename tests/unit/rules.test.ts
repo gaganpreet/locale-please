@@ -26,6 +26,7 @@ function preferring(prefer: string): Settings {
     home: region ?? 'ZZ',
     fallback: [],
     storeChange: 'always',
+    suggestions: true,
   };
 }
 
@@ -42,6 +43,7 @@ const everyone: Settings[] = profiles.map(([languages, home, fallback]) => ({
   home,
   fallback,
   storeChange: 'always',
+  suggestions: true,
 }));
 
 const onDomains = (address: string, domains: string[]) => {
@@ -123,6 +125,7 @@ describe('for English, at home in NL with fallback IE', () => {
     home: 'NL',
     fallback: ['IE'],
     storeChange: 'always',
+    suggestions: true,
   };
   const compiled = () => compile(files.map(load), prefs);
 

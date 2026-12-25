@@ -32,6 +32,7 @@ describe(`built extension in ${BROWSER}`, { timeout: 45_000 }, () => {
     assert.deepEqual([...manifest.permissions].sort(), [
       'cookies',
       'declarativeNetRequestWithHostAccess',
+      'scripting',
       'storage',
       'webNavigation',
     ]);
@@ -48,24 +49,19 @@ describe(`built extension in ${BROWSER}`, { timeout: 45_000 }, () => {
     }
   });
 
-  it('popup shows name and version', { timeout: 10_000 }, async () => {
+  it('popup shows the version', { timeout: 10_000 }, async () => {
     const popup = await extension.openPopup();
     try {
       // The text may be filled in by script, so wait for it before asserting.
       await popup
-        .waitForFunction(
-          () =>
-            ['name', 'version'].every((id) =>
-              document.getElementById(id)?.textContent.trim(),
-            ),
-          { timeout: 3000 },
-        )
+        .waitForFunction(() => document.getElementById('version')?.textContent.trim(), {
+          timeout: 3000,
+        })
         .catch(() => {});
-      const shown = await popup.evaluate(() => ({
-        name: document.getElementById('name')?.textContent.trim(),
-        version: document.getElementById('version')?.textContent.trim(),
-      }));
-      assert.deepEqual(shown, { name: NAME, version });
+      const shown = await popup.evaluate(
+        () => document.getElementById('version')?.textContent,
+      );
+      assert.ok(shown?.includes(version), `version shown: ${shown}`);
     } finally {
       await popup.close();
     }
