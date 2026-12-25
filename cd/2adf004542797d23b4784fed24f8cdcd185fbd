@@ -1,0 +1,27 @@
+docs/design.md
+  s_a23c7f5d787214::t_5225dfa7ddbf55 74
+entrypoints/popup/main.ts
+  s_a23c7f5d787214::t_386c35ee0d58da 6,209,219,235,242
+rules/aliexpress.json
+  s_a23c7f5d787214::t_ee600f52b01dd6 10-26
+src/browser/cookies.ts
+  s_a23c7f5d787214::t_36ca2d68360838 57-63,131
+tests/browser/cookies.test.mjs
+  s_a23c7f5d787214::t_cbfb03d0f302f4 99
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "cd2adf004542797d23b4784fed24f8cdcd185fbd",
+  "prompts": {},
+  "sessions": {
+    "s_a23c7f5d787214": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "20ababbc-3c30-4ea5-84f5-3cf8292a5618",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Gagan <815873+gaganpreet@users.noreply.github.com>"
+    }
+  }
+}
