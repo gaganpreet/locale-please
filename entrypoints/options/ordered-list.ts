@@ -3,6 +3,7 @@
 interface Options {
   list: HTMLElement;
   select: HTMLSelectElement;
+  add: HTMLElement;
   /** Changed in place. */
   values: string[];
   name: (value: string) => string;
@@ -11,10 +12,11 @@ interface Options {
   onChange: () => void;
 }
 
-/** Choosing an entry in `select` adds it. */
+/** The button `add` adds what is chosen in `select`. */
 export function orderedList({
   list,
   select,
+  add,
   values,
   name,
   keep = 0,
@@ -70,7 +72,8 @@ export function orderedList({
     );
   }
 
-  select.addEventListener('change', () => {
+  // Not on "change": the arrow keys cause that for every entry they pass.
+  add.addEventListener('click', () => {
     const { value } = select;
     select.value = '';
     if (!value || values.includes(value)) return;

@@ -24,9 +24,12 @@
           <h2 id="languages-title">Which languages do you read?</h2>
           <p class="hint">Your favourite first.</p>
           <ol id="languages" aria-labelledby="languages-title"></ol>
-          <select id="add-language" aria-label="Add a language">
-            <option value="">Add a language</option>
-          </select>
+          <div class="add">
+            <select id="add-language" aria-label="Add a language">
+              <option value="">Choose a language…</option>
+            </select>
+            <button type="button" id="add-language-button" aria-label="Add a language">Add</button>
+          </div>
         </section>
 
         <section>
@@ -44,9 +47,12 @@
             can differ.
           </p>
           <ol id="fallback" aria-labelledby="fallback-title"></ol>
-          <select id="add-region" aria-label="Add a country">
-            <option value="">Add a country</option>
-          </select>
+          <div class="add">
+            <select id="add-region" aria-label="Add a country">
+              <option value="">Choose a country…</option>
+            </select>
+            <button type="button" id="add-region-button" aria-label="Add a country">Add</button>
+          </div>
         </section>
 
         <fieldset>

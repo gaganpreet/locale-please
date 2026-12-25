@@ -44,6 +44,13 @@ describe('preview', () => {
     ['from the worst at home', site(['en-NL', 'nl-NL']), {}, undefined, atHome],
     ['from an unlisted language', site(['en-NL', 'fr-NL']), {}, undefined, atHome],
     ['nothing better', site(['nl-NL', 'fr-FR']), {}, undefined, stays],
+    [
+      'one store without regions',
+      site(['nl', 'en-GB'], true),
+      {},
+      undefined,
+      { result: 'opens', to: 'en-GB', elsewhere: false },
+    ],
     ['no version at home', site(['de-DE', 'en-IE']), {}, undefined, undefined],
     [
       'one store',

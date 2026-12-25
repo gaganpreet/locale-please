@@ -28,7 +28,7 @@ function localesOf(sw: Switch): string[] {
   }
 }
 
-/** Undefined when the site has no version in the home region. */
+/** Undefined when the site has no version for the home region. */
 export function preview(
   rule: Rule,
   settings: Settings,
@@ -37,6 +37,9 @@ export function preview(
   const switches = rule.switches.filter((sw) => sw.type !== 'cookie');
   const versions = [...new Set(switches.flatMap(localesOf))];
 
+  // With one store, every version is for every region.
+  const oneStore = switches.every((sw) => sw.oneStore);
+
   const wanted = settings.languages.map((tag) => languageOf(new Intl.Locale(tag)));
   const rank = (tag: string) => {
     const at = wanted.indexOf(languageOf(new Intl.Locale(tag)));
@@ -44,13 +47,12 @@ export function preview(
   };
   // The version that the user likes least, to show what the extension does about it.
   const [current] = versions
-    .filter((tag) => new Intl.Locale(tag).region === settings.home)
+    .filter((tag) => oneStore || new Intl.Locale(tag).region === settings.home)
     .sort((a, b) => rank(b) - rank(a));
   if (current === undefined) return undefined;
   if (answer === 'off') return { result: 'stays' };
 
   const own = forSite(settings, answer);
-  const oneStore = switches.every((sw) => sw.oneStore);
   const choice = choose(versions, current, own, oneStore);
   if (!choice) return { result: 'stays' };
   const asks = choice.storeChange && own.storeChange === 'ask';

@@ -116,6 +116,7 @@ async function start() {
   orderedList({
     list: element('languages'),
     select: addLanguage,
+    add: element('add-language-button'),
     values: languages,
     name: languageName,
     keep: 1,
@@ -124,6 +125,7 @@ async function start() {
   const regions = orderedList({
     list: element('fallback'),
     select: addRegion,
+    add: element('add-region-button'),
     values: fallback,
     name: regionName,
     onChange: changed,
@@ -136,7 +138,7 @@ async function start() {
     regions.show();
   };
   // Runs after the list has added the region.
-  addRegion.addEventListener('change', () => {
+  element('add-region-button').addEventListener('click', () => {
     if (!fallback.includes(home.value)) return;
     dropHome();
     changed();
