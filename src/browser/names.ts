@@ -17,6 +17,12 @@ export function languageOfVersion(tag: string): string {
   return languageName(script ? `${language}-${script}` : language);
 }
 
+/** The flag of a country, which some systems show as its two letters. */
+export const flag = (code: string) =>
+  /^[A-Z]{2}$/.test(code)
+    ? String.fromCodePoint(...[...code].map((c) => 0x1f1a5 + c.charCodeAt(0)))
+    : '';
+
 /** What to call the site that has a version. */
 export function siteName(tag: string): string {
   const { region } = new Intl.Locale(tag);

@@ -72,8 +72,17 @@
 
       <div class="results">
         <section class="meaning">
-          <h2>What this means</h2>
-          <ul id="preview"></ul>
+          <h2 id="preview-title">What this means</h2>
+          <table aria-labelledby="preview-title">
+            <thead>
+              <tr>
+                <th scope="col">Site</th>
+                <th scope="col">What happens</th>
+                <th scope="col">Language</th>
+              </tr>
+            </thead>
+            <tbody id="preview"></tbody>
+          </table>
         </section>
 
         <section>

@@ -7,6 +7,7 @@ interface Options {
   /** Changed in place. */
   values: string[];
   name: (value: string) => string;
+  icon?: (value: string) => Node;
   /** The smallest number of entries, below which none can be removed. */
   keep?: number;
   onChange: () => void;
@@ -19,6 +20,7 @@ export function orderedList({
   add,
   values,
   name,
+  icon,
   keep = 0,
   onChange,
 }: Options): { show: () => void } {
@@ -59,6 +61,7 @@ export function orderedList({
         const label = name(value);
         const text = document.createElement('span');
         text.textContent = label;
+        if (icon) text.prepend(icon(value));
         const row = document.createElement('li');
         row.append(text);
         if (i > 0) {

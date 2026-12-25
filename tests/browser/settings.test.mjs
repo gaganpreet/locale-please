@@ -194,7 +194,7 @@ describe(`settings in ${BROWSER}`, { timeout: 90_000 }, () => {
     /** What the preview says about a site, without its name. */
     const about = (domain) =>
       page.evaluate((name) => {
-        const rows = [...document.querySelectorAll('#preview li')];
+        const rows = [...document.querySelectorAll('#preview tr')];
         const row = rows.find((li) => li.textContent.includes(name));
         return row?.textContent.replace(name, '').trim() ?? null;
       }, domain);
@@ -214,7 +214,7 @@ describe(`settings in ${BROWSER}`, { timeout: 90_000 }, () => {
     await page.click('#store-always');
     await means('godaddy.com', /^(?!.*ask).*open.*English/i);
     await page.click('#store-never');
-    await means('godaddy.com', /stay/i);
+    await means('godaddy.com', /no change/i);
     await means('ikea.com', /open.*English/i);
 
     // An answer for a site counts.

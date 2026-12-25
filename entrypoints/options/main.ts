@@ -4,6 +4,7 @@ import { defaultSettings } from '../../src/browser/defaults';
 import {
   allLanguages,
   allRegions,
+  flag,
   languageName,
   languageOfVersion,
   regionName,
@@ -48,13 +49,41 @@ function entry(name: string, text: string) {
   return item;
 }
 
-function sentence(found: Preview): string {
-  if (found.result === 'stays') return 'Stays as it is';
-  const language = languageOfVersion(found.to);
-  const where = found.elsewhere ? `, on the ${siteName(found.to)}` : '';
-  return found.result === 'asks'
-    ? `Asks before opening in ${language}${where}`
-    : `Opens in ${language}${where}`;
+const HAPPENS = { opens: 'Opens', asks: 'Asks first', stays: 'No change' };
+
+/** A flag that is not read out, because the name of the country is next to it. */
+function flagOf(region: string) {
+  const span = document.createElement('span');
+  span.className = 'flag';
+  span.setAttribute('aria-hidden', 'true');
+  span.textContent = flag(region);
+  return span;
+}
+
+/** A row of the preview: the site, what happens there, and what opens. */
+function previewRow(domain: string, found: Preview, home: string) {
+  const row = document.createElement('tr');
+  const site = document.createElement('th');
+  site.scope = 'row';
+  site.textContent = domain;
+  const status = document.createElement('span');
+  status.className = `status ${found.result}`;
+  status.textContent = HAPPENS[found.result];
+  const language = document.createElement('td');
+  if (found.result !== 'stays') {
+    language.textContent = languageOfVersion(found.to);
+    const { region } = new Intl.Locale(found.to);
+    // Where a site has one store, the region is only a dialect.
+    if (found.elsewhere || region === home) {
+      const where = document.createElement('small');
+      where.append(flagOf(region ?? ''), siteName(found.to));
+      language.append(' ', where);
+    }
+  }
+  const happens = document.createElement('td');
+  happens.append(status);
+  row.append(site, happens, language);
+  return row;
 }
 
 async function start() {
@@ -88,7 +117,7 @@ async function start() {
     element('suggestions-hint').hidden = suggestions.disabled;
     const items = byDomain.flatMap((rule) => {
       const found = preview(rule, now, answers[rule.id]);
-      return found ? [entry(rule.domains[0] ?? rule.id, sentence(found))] : [];
+      return found ? [previewRow(rule.domains[0] ?? rule.id, found, now.home)] : [];
     });
     element('preview').replaceChildren(...items);
   }
@@ -126,6 +155,7 @@ async function start() {
     add: element('add-region-button'),
     values: fallback,
     name: regionName,
+    icon: flagOf,
     onChange: changed,
   });
   /** The home region is not one of the "other" ones. */
