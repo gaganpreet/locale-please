@@ -1,0 +1,27 @@
+tests/unit/dnr.ts
+  s_a23c7f5d787214::t_b70b4ed6a4a872 2
+tests/unit/compile.test.ts
+  s_a23c7f5d787214::t_169827dd3dd075 129,141-142,294-295
+tests/browser/dnr.test.mjs
+  s_a23c7f5d787214::t_b7dfef544f100a 1-6,8-16,18-28,30-35,37-38,40-55,59-61,63-98,100-109,111,113-115,117-121,123-155
+tests/unit/choose.test.ts
+  s_a23c7f5d787214::t_e4f5f35209a9a5 133-139
+tests/unit/rule.test.ts
+  s_a23c7f5d787214::t_f7bad232ee505e 249-253,258
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "bf20cf236dd943366c71a537650c4581ff299d3d",
+  "prompts": {},
+  "sessions": {
+    "s_a23c7f5d787214": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "20ababbc-3c30-4ea5-84f5-3cf8292a5618",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Gagan <815873+gaganpreet@users.noreply.github.com>"
+    }
+  }
+}
