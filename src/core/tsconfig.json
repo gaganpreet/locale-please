@@ -4,6 +4,8 @@
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "noEmit": true,
+    // The types of dependencies name DOM types, which the core is checked without.
+    "skipLibCheck": true,
     "target": "es2024",
     "module": "preserve",
     "lib": ["es2024"],

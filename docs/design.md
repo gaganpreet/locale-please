@@ -27,8 +27,11 @@ The user can show the original once, turn a site off, or pause everything. Choos
 
 A site rule is a data file in `rules/`, one per service. It lists the versions a site has, without a direction, so any of them can be the start or the target:
 
-    "prefix": [{ "nl-NL": "www.apple.com/nl", "en-IE": "www.apple.com/ie",
-                 "de-DE": "www.apple.com/de", "fr-FR": "www.apple.com/fr" }]
+    {
+      "type": "prefix",
+      "versions": { "nl-NL": "www.apple.com/nl", "en-IE": "www.apple.com/ie" },
+      "except": ["shop"]
+    }
 
 Rules contain no code and no regular expressions. They hold only versions that the site publishes or that somebody has seen. They ship inside a release and are never downloaded.
 
