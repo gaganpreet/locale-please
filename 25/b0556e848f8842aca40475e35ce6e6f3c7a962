@@ -1,0 +1,29 @@
+CONTRIBUTING.md
+  s_a23c7f5d787214::t_53ae62363f3644 23-28,42
+docs/design.md
+  s_a23c7f5d787214::t_acdcbe961e6845 173,211
+docs/milestones/0-skeleton.md
+  s_a23c7f5d787214::t_a400a8d8d5cf66 26
+docs/releasing.md
+  s_a23c7f5d787214::t_b425b969fbfb0c 129
+tests/browser/extension.test.mjs
+  s_a23c7f5d787214::t_9d366731507e6b 26-50
+wxt.config.ts
+  s_a23c7f5d787214::t_28fbbc12626160 7-12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "25b0556e848f8842aca40475e35ce6e6f3c7a962",
+  "prompts": {},
+  "sessions": {
+    "s_a23c7f5d787214": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "20ababbc-3c30-4ea5-84f5-3cf8292a5618",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Gagan <815873+gaganpreet@users.noreply.github.com>"
+    }
+  }
+}
