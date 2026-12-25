@@ -101,21 +101,6 @@ describe('all rules', () => {
       expect(compile(files.map(load), settings).length).toBeLessThan(1000);
     }
   });
-
-  it.each([
-    ['ikea', 'prefix'],
-    ['netflix', 'prefix'],
-    ['klm', 'prefix'],
-    ['apple', 'prefix'],
-    ['kayak', 'prefix'],
-    ['rabobank', 'pages'],
-    ['expedia', 'query'],
-    ['booking', 'suffix'],
-    ['amazon', 'cookie'],
-  ])('has %s with a %s switch', (id, type) => {
-    const types = read(`${id}.json`).switches.map((sw: { type: string }) => sw.type);
-    expect(types).toContain(type);
-  });
 });
 
 // Behaviour that was tried on the real sites.

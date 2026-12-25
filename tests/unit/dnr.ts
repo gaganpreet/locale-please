@@ -1,4 +1,5 @@
 // Applies compiled rules to an address the way declarativeNetRequest does.
+// tests/browser/dnr.test.mjs compares it with real browsers, which keeps it honest.
 import type { UrlRule } from '../../src/core/compile';
 
 /** Throws on the constructs that JavaScript accepts and RE2 does not. */
