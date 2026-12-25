@@ -1,0 +1,35 @@
+{
+  "id": "rabobank",
+  "domains": ["rabobank.nl"],
+  "switches": [
+    {
+      "type": "pages",
+      "pages": [
+        {
+          "nl-NL": "www.rabobank.nl/particulieren",
+          "en-NL": "www.rabobank.nl/en/personal"
+        },
+        {
+          "nl-NL": "www.rabobank.nl/",
+          "en-NL": "www.rabobank.nl/en/personal"
+        },
+        {
+          "nl-NL": "www.rabobank.nl/particulieren/betalen",
+          "en-NL": "www.rabobank.nl/en/personal/payments"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "prefer": "en-NL",
+      "from": "https://www.rabobank.nl/",
+      "to": "https://www.rabobank.nl/en/personal"
+    },
+    {
+      "prefer": "en-NL",
+      "from": "https://www.rabobank.nl/particulieren/betalen",
+      "to": "https://www.rabobank.nl/en/personal/payments"
+    }
+  ]
+}

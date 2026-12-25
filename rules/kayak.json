@@ -1,0 +1,20 @@
+{
+  "id": "kayak",
+  "domains": ["kayak.nl", "kayak.ie"],
+  "switches": [
+    {
+      "type": "prefix",
+      "versions": {
+        "nl-NL": "www.kayak.nl",
+        "en-IE": "www.kayak.ie"
+      }
+    }
+  ],
+  "examples": [
+    {
+      "prefer": "en-IE",
+      "from": "https://www.kayak.nl/flights",
+      "to": "https://www.kayak.ie/flights"
+    }
+  ]
+}

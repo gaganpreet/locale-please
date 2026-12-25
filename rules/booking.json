@@ -1,0 +1,22 @@
+{
+  "id": "booking",
+  "domains": ["booking.com"],
+  "switches": [
+    {
+      "type": "suffix",
+      "on": ["www.booking.com"],
+      "versions": {
+        "nl": ".nl.html",
+        "en-GB": ".en-gb.html"
+      },
+      "oneStore": true
+    }
+  ],
+  "examples": [
+    {
+      "prefer": "en",
+      "from": "https://www.booking.com/index.nl.html",
+      "to": "https://www.booking.com/index.en-gb.html"
+    }
+  ]
+}

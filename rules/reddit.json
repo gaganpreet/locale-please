@@ -1,0 +1,22 @@
+{
+  "id": "reddit",
+  "domains": ["reddit.com"],
+  "switches": [
+    {
+      "type": "query",
+      "on": ["www.reddit.com", "reddit.com"],
+      "param": "tl",
+      "versions": {
+        "nl": "nl"
+      },
+      "default": "en"
+    }
+  ],
+  "examples": [
+    {
+      "prefer": "en",
+      "from": "https://www.reddit.com/r/Netherlands/?tl=nl",
+      "to": "https://www.reddit.com/r/Netherlands/"
+    }
+  ]
+}

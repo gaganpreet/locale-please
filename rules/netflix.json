@@ -1,0 +1,20 @@
+{
+  "id": "netflix",
+  "domains": ["netflix.com"],
+  "switches": [
+    {
+      "type": "prefix",
+      "versions": {
+        "nl-NL": "www.netflix.com/nl",
+        "en-NL": "www.netflix.com/nl-en"
+      }
+    }
+  ],
+  "examples": [
+    {
+      "prefer": "en-NL",
+      "from": "https://www.netflix.com/nl/",
+      "to": "https://www.netflix.com/nl-en/"
+    }
+  ]
+}

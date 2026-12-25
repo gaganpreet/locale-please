@@ -1,0 +1,20 @@
+{
+  "id": "klm",
+  "domains": ["klm.nl"],
+  "switches": [
+    {
+      "type": "prefix",
+      "versions": {
+        "nl-NL": "www.klm.nl",
+        "en-NL": "www.klm.nl/en"
+      }
+    }
+  ],
+  "examples": [
+    {
+      "prefer": "en-NL",
+      "from": "https://www.klm.nl/",
+      "to": "https://www.klm.nl/en/"
+    }
+  ]
+}

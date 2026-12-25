@@ -1,0 +1,33 @@
+{
+  "id": "apple",
+  "domains": ["apple.com"],
+  "switches": [
+    {
+      "type": "prefix",
+      "versions": {
+        "nl-NL": "www.apple.com/nl",
+        "en-IE": "www.apple.com/ie"
+      },
+      "except": ["shop"]
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "nl-NL": "support.apple.com/nl-nl",
+        "en-IE": "support.apple.com/en-ie"
+      }
+    }
+  ],
+  "examples": [
+    {
+      "prefer": "en-IE",
+      "from": "https://www.apple.com/nl/iphone/",
+      "to": "https://www.apple.com/ie/iphone/"
+    },
+    {
+      "prefer": "en-IE",
+      "from": "https://support.apple.com/nl-nl/iphone",
+      "to": "https://support.apple.com/en-ie/iphone"
+    }
+  ]
+}
