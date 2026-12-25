@@ -1,0 +1,23 @@
+package.json
+  s_bdcf79b886977b::t_bd031ef46f1abb 26
+pnpm-lock.yaml
+  s_bdcf79b886977b::t_d7f8d46a942a9c 14-16,257-269,731-736,748-751,889-891,1421-1424,1495-1497,1501-1504,1688-1696,1825-1828,1918-1920,2105-2107,2157-2168,2210-2213,2218-2221,2233-2235,2435-2441,2816-2821,2832-2837,2951-2952,3428-3429,3492-3493,3501-3502,3686-3713,3841-3845,3918-3919,4096-4097,4138-4139,4206-4207,4218-4226,4237-4238
+pnpm-workspace.yaml
+  s_bdcf79b886977b::t_a1b4e4bb7450c2 13-17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "4e4274a5ce79c7bc6b4f09ac011107ffbe52eb8a",
+  "prompts": {},
+  "sessions": {
+    "s_bdcf79b886977b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-ad44571b9ee6c08fb",
+        "model": "unknown"
+      },
+      "human_author": "Gagan <815873+gaganpreet@users.noreply.github.com>"
+    }
+  }
+}
