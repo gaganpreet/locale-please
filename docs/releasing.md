@@ -6,8 +6,7 @@ For the maintainer.
 
 1. Protect your GitHub login with a passkey or a hardware key. Whoever controls it can change every setting below and approve a release.
 2. Run `scripts/github-setup.sh gaganpreet/locale-please`. It sets the rules for `main`, tags, workflows and the `release` environment.
-3. In Settings, Environments, `release`: untick "Allow administrators to bypass configured protection rules".
-4. Create a key at <https://addons.mozilla.org/developers/addon/api/key/> and store it in the environment:
+3. Create a key at <https://addons.mozilla.org/developers/addon/api/key/> and store it in the environment:
 
        gh secret set AMO_JWT_ISSUER --env release
        gh secret set AMO_JWT_SECRET --env release
