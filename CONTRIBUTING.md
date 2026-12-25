@@ -25,7 +25,7 @@ The browser tests use their own copies of Chrome and Firefox. Download them once
     pnpm exec puppeteer browsers install chrome
     pnpm exec puppeteer browsers install firefox
 
-CI runs these on every pull request. They need a `pnpm build` first, and `check:sources` needs `git` and `unzip`:
+CI runs these on every pull request. They need a `pnpm build` first, `check:sources` needs `git` and `unzip`, and the browser tests need `openssl`:
 
     pnpm typecheck
     pnpm lint

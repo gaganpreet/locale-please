@@ -1,0 +1,274 @@
+import assert from 'node:assert/strict';
+import { after, before, beforeEach, describe, it } from 'node:test';
+import { ELSEWHERE, ENGLISH, ikea, NETFLIX_EN, NETFLIX_NL } from './fixtures.mjs';
+import { BROWSER, startExtension, waitFor } from './harness.mjs';
+
+const slow = { timeout: 20_000 };
+const firefox = BROWSER === 'firefox';
+
+/** Clicks a button in the popup of a tab, and waits for the tab to arrive. */
+async function press(tab, button, shown, arrivesAt) {
+  const popup = await tab.popup();
+  await popup.shows(...shown);
+  await popup.click(button);
+  if (arrivesAt) await tab.landsOn(arrivesAt);
+  return popup;
+}
+
+describe(`exceptions in ${BROWSER}`, { timeout: 120_000 }, () => {
+  let extension;
+  let sites;
+
+  before(async () => {
+    extension = await startExtension({ sites: true });
+    sites = extension.sites;
+  });
+  after(() => extension?.close());
+  beforeEach(async () => {
+    await extension.reset();
+    await extension.configure({ settings: ENGLISH });
+  });
+
+  const switched = async (rest) => {
+    const tab = await extension.openTab();
+    await tab.visit(ikea('nl', rest), ikea('en', rest));
+    return tab;
+  };
+
+  it('"Show original" opens the asked address, in this tab only', slow, async () => {
+    const rest = 'a/b?q=1&r=2#part';
+    const tab = await switched(rest);
+
+    const popup = await tab.popup();
+    const { status } = await popup.shows('original', 'never', 'pause');
+    assert.match(status, /Dutch.*English/);
+    await popup.click('original');
+    await tab.landsOn(ikea('nl', rest));
+    await popup.close();
+    assert.equal(await tab.badge(), '');
+
+    const [rule, ...more] = await extension.sessionRules();
+    assert.deepEqual(more, []);
+    assert.equal(rule.action.type, 'allow');
+    assert.deepEqual(rule.condition.tabIds, [tab.id]);
+    assert.deepEqual(rule.condition.resourceTypes, ['main_frame']);
+
+    await tab.visit(ikea('nl', 'other'));
+    const after = await tab.popup();
+    assert.match((await after.shows('back', 'never', 'pause')).status, /original/i);
+    await after.close();
+
+    // Only this site, and only this tab.
+    await tab.visit(NETFLIX_NL, NETFLIX_EN);
+    const other = await extension.openTab();
+    await other.visit(ikea('nl', rest), ikea('en', rest));
+  });
+
+  it('"Use my language" switches this tab again', slow, async () => {
+    const tab = await switched('p?q=1');
+    await (
+      await press(tab, 'original', ['original', 'never', 'pause'], ikea('nl', 'p?q=1'))
+    ).close();
+    await (
+      await press(tab, 'back', ['back', 'never', 'pause'], ikea('en', 'p?q=1'))
+    ).close();
+    assert.deepEqual(await extension.sessionRules(), []);
+    await tab.visit(ikea('nl', 'next'), ikea('en', 'next'));
+  });
+
+  it('forgets an exception when its tab closes', slow, async () => {
+    const tab = await switched('p');
+    await (
+      await press(tab, 'original', ['original', 'never', 'pause'], ikea('nl', 'p'))
+    ).close();
+    assert.equal((await extension.sessionRules()).length, 1);
+    await tab.page.close();
+    await waitFor(
+      async () => (await extension.sessionRules()).length === 0,
+      'the exception is removed',
+    );
+  });
+
+  it(
+    '"Never on this site" turns one site off everywhere, until turned on',
+    slow,
+    async () => {
+      const tab = await switched('p');
+      const popup = await tab.popup();
+      await popup.shows('original', 'never', 'pause');
+      assert.match(await popup.text('never'), /never/i);
+      await popup.click('never');
+      await tab.landsOn(ikea('nl', 'p'));
+      await popup.close();
+      assert.deepEqual((await extension.stored()).off, ['ikea']);
+
+      const other = await extension.openTab();
+      await other.visit(ikea('nl', 'q'));
+      await other.visit(NETFLIX_NL, NETFLIX_EN);
+
+      const off = await tab.popup();
+      const { status, shown } = await off.read();
+      assert.ok(status && !shown.includes('original'), status);
+      await waitFor(async () => /turn on/i.test(await off.text('never')), '"Turn on"');
+      await off.click('never');
+      await tab.landsOn(ikea('en', 'p'));
+      await off.close();
+      assert.deepEqual((await extension.stored()).off, []);
+      await other.visit(ikea('nl', 'r'), ikea('en', 'r'));
+    },
+  );
+
+  it('"Pause everywhere" stops all switching, until resumed', slow, async () => {
+    const tab = await switched('p');
+    const popup = await tab.popup();
+    await popup.shows('original', 'never', 'pause');
+    assert.match(await popup.text('pause'), /pause/i);
+    await popup.click('pause');
+    await waitFor(async () => (await extension.dynamicRules()).length === 0, 'no rules');
+    await popup.close();
+    assert.equal((await extension.stored()).paused, true);
+
+    const other = await extension.openTab();
+    await other.visit(ikea('nl', 'q'));
+    await other.visit(NETFLIX_NL);
+
+    const paused = await other.popup();
+    await waitFor(async () => /resume/i.test(await paused.text('pause')), '"Resume"');
+    assert.match((await paused.read()).status, /pause/i);
+    await paused.click('pause');
+    await waitFor(async () => (await extension.dynamicRules()).length > 0, 'rules');
+    await paused.close();
+    assert.equal((await extension.stored()).paused, false);
+    await other.visit(ikea('nl', 'r'), ikea('en', 'r'));
+  });
+
+  it("respects the site's own language switcher", slow, async () => {
+    // The address that the tab is on has a part after "#"; the link does not.
+    sites.page('www.ikea.com/nl/en/x', `<a id="nl" href="${ikea('nl')}">Nederlands</a>`);
+    sites.page(
+      'www.ikea.com/nl/nl/x',
+      `<a id="more" href="${ikea('nl', 'more')}">meer</a>`,
+    );
+    const tab = await extension.openTab();
+    await tab.visit(ikea('nl', 'x#top'), ikea('en', 'x#top'));
+    await tab.click('#nl');
+    await tab.landsOn(ikea('nl'));
+    // The tab stays in Dutch from here on.
+    await tab.click('#more');
+    await tab.landsOn(ikea('nl', 'more'));
+    const popup = await tab.popup();
+    await popup.shows('back', 'never', 'pause');
+    await popup.close();
+
+    const other = await extension.openTab();
+    await other.visit(ikea('nl', 'more'), ikea('en', 'more'));
+  });
+
+  it('keeps switching after a reload', slow, async () => {
+    const tab = await switched('p');
+    await tab.page.reload({ timeout: 5000 });
+    await tab.landsOn(ikea('en', 'p'));
+    assert.deepEqual(await extension.sessionRules(), []);
+    await tab.visit(ikea('nl', 'q'), ikea('en', 'q'));
+  });
+
+  const bounces = {
+    'over HTTP': () => sites.redirect('www.ikea.com/nl/en/x', ikea('nl', 'x?q=1')),
+    'by script': () =>
+      sites.page(
+        'www.ikea.com/nl/en/x',
+        `<script>location.replace(${JSON.stringify(ikea('nl', 'x?q=1'))})</script>`,
+      ),
+  };
+  for (const [how, bounce] of Object.entries(bounces)) {
+    it(
+      `ends on a readable original when the site sends you back ${how}`,
+      slow,
+      async () => {
+        bounce();
+        const tab = await extension.openTab();
+        await tab.visit(ikea('nl', 'x?q=1'));
+        await sites.quiet();
+        assert.equal(await tab.url(), ikea('nl', 'x?q=1'));
+        assert.equal(await tab.text(), ikea('nl', 'x?q=1'));
+        // A browser gives up on a loop after about 20 requests.
+        assert.ok(sites.requests.length <= 25, `${sites.requests.length} requests`);
+      },
+    );
+  }
+
+  it(
+    'gives up on an address that it switched three times in ten seconds',
+    slow,
+    async () => {
+      const tab = await extension.openTab();
+      for (const expected of [ikea('en'), ikea('en'), ikea('nl')]) {
+        await tab.visit(ELSEWHERE);
+        await tab.visit(ikea('nl'), expected);
+      }
+      await tab.visit(ikea('nl', 'more'));
+      const other = await extension.openTab();
+      await other.visit(ikea('nl'), ikea('en'));
+    },
+  );
+
+  // Firefox cannot be told to stop a background script, only to do it when idle,
+  // which is why it has a browser of its own here.
+  it('keeps exceptions when the background script is stopped', {
+    timeout: 40_000,
+  }, async () => {
+    const own = await startExtension({
+      sites: true,
+      prefs: { 'extensions.background.idle.timeout': 1000 },
+    });
+    try {
+      await own.configure({ settings: ENGLISH });
+      const tab = await own.openTab();
+      await tab.visit(ikea('nl', 'p'), ikea('en', 'p'));
+      await (
+        await press(tab, 'original', ['original', 'never', 'pause'], ikea('nl', 'p'))
+      ).close();
+      const other = await own.openTab();
+      await other.visit(ikea('nl', 'o'), ikea('en', 'o'));
+
+      await (firefox ? untilSuspended(own) : stopWorker(own));
+
+      await tab.visit(ikea('nl', 'q'));
+      const popup = await tab.popup();
+      await popup.shows('back', 'never', 'pause');
+      await popup.close();
+      const still = await other.popup();
+      await still.shows('original', 'never', 'pause');
+      await still.click('original');
+      await other.landsOn(ikea('nl', 'o'));
+      await still.close();
+    } finally {
+      await own.close();
+    }
+  });
+});
+
+async function stopWorker({ browser, base }) {
+  const isWorker = (t) => t.type() === 'service_worker' && t.url().startsWith(base);
+  const target = await browser.waitForTarget(isWorker, { timeout: 5000 });
+  await (await target.worker()).close();
+  await waitFor(() => !browser.targets().includes(target), 'the worker is gone');
+}
+
+/** Marks the background page, and waits for Firefox to replace it by a fresh one. */
+async function untilSuspended({ openPopup }) {
+  const page = await openPopup();
+  await page.evaluate(async () => {
+    (await browser.runtime.getBackgroundPage()).marked = true;
+  });
+  // Asking for the page wakes it and keeps it awake, so leave it alone for a while.
+  for (let attempt = 0; ; attempt++) {
+    await new Promise((resolve) => setTimeout(resolve, 2500));
+    const marked = await page.evaluate(
+      async () => (await browser.runtime.getBackgroundPage()).marked === true,
+    );
+    if (!marked) break;
+    assert.ok(attempt < 3, 'the background script was not stopped');
+  }
+  await page.close();
+}
