@@ -60,7 +60,7 @@ async function stepAside(tabId: number, tab: TabState, rule: Rule, address: stri
 async function arrived(tabId: number, url: string) {
   const tab = await readTab(tabId);
   const { asked, got: before, from: switchedFrom } = tab;
-  const pending = tab.taken?.arrived ? undefined : tab.taken;
+  const pending = tab.taken?.arrived || tab.taken?.refused ? undefined : tab.taken;
   delete tab.asked;
   delete tab.from;
   tab.got = url;
@@ -74,8 +74,8 @@ async function arrived(tabId: number, url: string) {
       pending.arrived = true;
       tab.from = pending.from;
       badge = languageCode(pending.to);
-    } else {
-      delete tab.taken;
+    } else if (rule?.id === pending.rule) {
+      pending.refused = true;
     }
   } else if (rule && switchedFrom && samePage(before, url) && samePage(asked, url)) {
     // A reload of a switched page.
@@ -95,7 +95,7 @@ async function arrived(tabId: number, url: string) {
   }
 
   // A suggestion that was taken, and then not followed.
-  if (pending && !pending.arrived) delete tab.taken;
+  if (pending && !pending.arrived && !pending.refused) delete tab.taken;
   if (await offerFor(tabId, url)) badge = MARK;
 
   await writeTab(tabId, tab);

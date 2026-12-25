@@ -117,8 +117,13 @@ describe(`settings in ${BROWSER}`, { timeout: 90_000 }, () => {
     await page.select('#add-region', 'IE');
     await page.click('#add-region-button');
     await saved({ ...expected, languages: ['en', 'fr'], fallback: ['IE'] });
-    for (const storeChange of ['never', 'always']) {
+    for (const storeChange of ['never', 'always', 'ask']) {
       await page.click(`#store-${storeChange}`);
+      // Only what is asked can be suggested.
+      const disabled = await page.evaluate(
+        () => document.querySelector('#suggestions').disabled,
+      );
+      assert.equal(disabled, storeChange !== 'ask');
       await saved({ languages: ['en', 'fr'], home: 'NL', fallback: ['IE'], storeChange });
     }
     await says(page, /Saved\./);

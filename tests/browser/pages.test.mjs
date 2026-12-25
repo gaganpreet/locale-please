@@ -104,6 +104,21 @@ describe(`popup and settings in ${BROWSER}`, { timeout: 90_000 }, () => {
     assert.equal(await tab.url(), GODADDY_NL);
   });
 
+  it('popup goes back to the switch that was undone', slow, async () => {
+    const tab = await offered();
+    for (const [button, address] of [
+      ['once', GODADDY_EN],
+      ['original', GODADDY_NL],
+      ['back', GODADDY_EN],
+    ]) {
+      const popup = await tab.popup();
+      await waitFor(() => popup.text(button), `the popup has "${button}"`);
+      await popup.click(button);
+      await tab.landsOn(address);
+      await popup.close();
+    }
+  });
+
   it('popup remembers "Always on" for a site', slow, async () => {
     const tab = await offered();
     let popup = await tab.popup();

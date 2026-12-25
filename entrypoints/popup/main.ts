@@ -37,6 +37,8 @@ async function look() {
   // Switched because the user took a suggestion.
   const once = switched && taken?.rule === rule?.id && taken?.from === from;
   const offered = url ? await offerFor(tabId, url) : undefined;
+  // Taken before, but the site opened this page instead.
+  const refused = offered && taken?.refused && taken.rule === rule?.id;
   const isPrivate = tab?.incognito === true;
   return {
     tabId,
@@ -49,6 +51,7 @@ async function look() {
     switched,
     once,
     offered,
+    refused,
     isPrivate,
   };
 }
@@ -114,6 +117,13 @@ function describe(view: View): Shown {
   if (offered) {
     const language = languageOfVersion(offered.to);
     const here = versionAt(rule, url);
+    if (view.refused) {
+      return shown(
+        `${domain} sent you back`,
+        `It has ${language} on the ${siteName(offered.to)}, but opened this page instead.`,
+        { once: `Try ${language} again`, never },
+      );
+    }
     return shown(
       `${language} is available, on the ${siteName(offered.to)}`,
       `${here ? `You’re on the ${languageOfVersion(here)} page. ` : ''}The ${language} one is for another region, so prices and delivery can differ.`,
@@ -168,13 +178,16 @@ const actions: Record<string, (view: View) => Promise<unknown>> = {
     await addException(tabId, rule);
     await browser.tabs.update(tabId, { url: switched.from });
   },
-  async back({ tabId, rule }) {
+  async back({ tabId, url, rule }) {
     if (!rule) return;
     await removeExceptions(tabId, rule);
     // The extension may step aside again, or a site that loops would show an error.
     const tab = await readTab(tabId);
     await writeTab(tabId, { ...tab, aside: tab.aside.filter((id) => id !== rule.id) });
-    await browser.tabs.reload(tabId);
+    // Without a redirect for this site, the user has just answered the question.
+    const offered = await offerFor(tabId, url);
+    if (offered) await take(tabId, url, offered, false);
+    else await browser.tabs.reload(tabId);
   },
   async again({ tabId, rule }) {
     if (!rule) return;

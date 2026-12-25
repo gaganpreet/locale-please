@@ -3,7 +3,7 @@ import { browser } from 'wxt/browser';
 
 export type Label =
   | { kind: 'offer'; text: string; site: string; close: string }
-  | { kind: 'done'; text: string; always: boolean };
+  | { kind: 'done'; text: string; always?: boolean; undo?: boolean };
 
 // The API as the injected function sees it, where `browser` can be an element of the page.
 declare const chrome: {
@@ -57,7 +57,8 @@ function draw(first: Label) {
       outline: 3px solid light-dark(#a35f00, #f2a63a);
       outline-offset: -3px;
     }
-    .done { padding: 0 8px 0 14px; }
+    .done { padding: 10px 8px 10px 14px; }
+    .done:last-child { padding-right: 14px; }
     .once { padding: 4px 4px 4px 14px; text-align: left; }
     .site { font-weight: 400; color: light-dark(#56636d, #b3c0ca); }
     .done ~ button { white-space: nowrap; }
@@ -81,14 +82,19 @@ function draw(first: Label) {
   box.setAttribute('aria-label', 'Locale Please');
   shadow.append(style, box);
 
-  // It goes by itself, but not while the user is on it.
+  const leave = () => {
+    document.removeEventListener('visibilitychange', count);
+    host.remove();
+  };
+  // It goes by itself, but not while the user is on it or cannot see it.
   let timer: ReturnType<typeof setTimeout> | undefined;
   let hovered = false;
   let focused = false;
   const count = () => {
     clearTimeout(timer);
-    if (!hovered && !focused) timer = setTimeout(() => host.remove(), 8000);
+    if (!hovered && !focused && !document.hidden) timer = setTimeout(leave, 8000);
   };
+  document.addEventListener('visibilitychange', count);
   box.addEventListener('pointerenter', () => {
     hovered = true;
     count();
@@ -121,7 +127,7 @@ function draw(first: Label) {
       if (!event.isTrusted) return;
       const next = await chrome.runtime.sendMessage({ type }).catch(() => null);
       if (next) show(next);
-      else host.remove();
+      else leave();
     });
     return made;
   };
@@ -144,7 +150,7 @@ function draw(first: Label) {
       text.setAttribute('role', 'status');
       box.replaceChildren(text);
       if (label.always) box.append(button('always', 'Always do this'));
-      box.append(button('undo', 'Undo'));
+      if (label.undo) box.append(button('undo', 'Undo'));
     }
     count();
   }

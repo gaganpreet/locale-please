@@ -1,6 +1,6 @@
 // When the label appears, and what its buttons do.
 import { browser } from 'wxt/browser';
-import { ruleFor } from '../core/locate';
+import { ruleFor, versionAt } from '../core/locate';
 import { domainOf, offerFor, remember, take } from './answers';
 import { type Label, showLabel } from './label';
 import { languageOfVersion, siteName } from './names';
@@ -20,13 +20,23 @@ export const isLabelMessage = (type: unknown): type is Type =>
 export async function pageReady(tabId: number, url: string): Promise<void> {
   const tab = await readTab(tabId);
   const { taken } = tab;
-  if (taken?.arrived && taken.tell) {
+  if (taken?.tell && (taken.arrived || taken.refused)) {
     taken.tell = false;
     await writeTab(tabId, tab);
-    const { incognito } = await browser.tabs.get(tabId);
-    const text = `Opened in ${languageOfVersion(taken.to)}.`;
-    showLabel(tabId, { kind: 'done', text, always: !incognito });
-    return;
+    const rule = ruleFor(rules, url);
+    const there = rule?.id === taken.rule && versionAt(rule, url) === taken.to;
+    if (rule && taken.refused) {
+      const text = `${domainOf(rule, url)} sent you back.`;
+      showLabel(tabId, { kind: 'done', text });
+      return;
+    }
+    // The tab can have moved on before the page was ready.
+    if (there) {
+      const { incognito } = await browser.tabs.get(tabId);
+      const text = `Opened in ${languageOfVersion(taken.to)}.`;
+      showLabel(tabId, { kind: 'done', text, always: !incognito, undo: true });
+      return;
+    }
   }
 
   const found = await offerFor(tabId, url);
@@ -82,10 +92,10 @@ export async function labelAnswer(
   await remember(rule, type, syncRedirects);
   if (type === 'off') {
     await badge('');
-    return { kind: 'done', text: `Won't offer this on ${domain}.`, always: false };
+    return { kind: 'done', text: `Won't offer this on ${domain}.`, undo: true };
   }
   const to = found?.to ?? taken?.to ?? '';
   if (found) await take(id, url, found, false);
   const text = `${domain} will open in ${languageOfVersion(to)}.`;
-  return { kind: 'done', text, always: false };
+  return { kind: 'done', text, undo: true };
 }

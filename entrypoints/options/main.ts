@@ -88,6 +88,9 @@ async function start() {
 
   function showPreview() {
     const now = current();
+    // Only what is asked can be suggested.
+    suggestions.disabled = now.storeChange !== 'ask';
+    element('suggestions-hint').hidden = suggestions.disabled;
     const items = byDomain.flatMap((rule) => {
       const found = preview(rule, now, answers[rule.id]);
       return found ? [entry(rule.domains[0] ?? rule.id, sentence(found))] : [];

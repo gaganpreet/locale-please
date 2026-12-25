@@ -304,6 +304,25 @@ describe(`label in ${BROWSER}`, { timeout: 150_000 }, () => {
     });
   }
 
+  it('says so when the site sends you back', slow, async () => {
+    sites.redirect('www.godaddy.com/en/domains', GODADDY_NL);
+    const tab = await offered();
+    await tab.pressLabel('once');
+    const label = await tab.offers(/godaddy\.com sent you back\./);
+    assert.deepEqual(names(label), []);
+    const popup = await tab.popup();
+    assert.match((await popup.shows('once', 'never', 'pause')).body, /sent you back/);
+    await popup.close();
+  });
+
+  it('waits in a tab that is not in view', { timeout: 30_000 }, async () => {
+    const tab = await offered();
+    const front = await extension.openTab(ELSEWHERE);
+    await front.page.bringToFront();
+    await new Promise((resolve) => setTimeout(resolve, 9000));
+    assert.ok(await tab.label(), 'gone before it was seen');
+  });
+
   // Windows of their own, so that each one counts down while the others are in use.
   it('goes after 8 seconds, but not while hovered or focused', {
     timeout: 45_000,

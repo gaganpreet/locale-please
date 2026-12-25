@@ -76,7 +76,7 @@ Contributed rules are limited, in CI and again when loaded:
 | Language links | A content script |
 
 - **Redirect rules run in the browser, before the request.** The Back button stays clean and form posts are not touched. If a site sends the visitor straight back, the browser stops with an error, and an "allow" rule for that tab opens the original.
-- **Try once.** If a change is undone, by the user on the site, by the site or by another add-on, open the original, leave that tab alone and say so in the popup.
+- **Try once.** If a change is undone, by the user on the site, by the site or by another add-on, open the original, leave that tab alone and say so in the popup. A suggestion that the site undoes is not repeated.
 - **The only interface inside a page is that label.** With "ask" and nothing on the page, people did not learn that a version they can read exists. It is shown once per tab and site, goes by itself, can be turned off, sits in a closed shadow root and acts only on the user's own clicks. Blockers could still hide it, so the popup offers the same. It sends no address: the background reads that from the tab.
 - **What is asked is read from the redirect rules:** what "always" would do, where "ask" does nothing.
 - **Login, account and payment pages are never redirected.** A language cookie may still apply there.

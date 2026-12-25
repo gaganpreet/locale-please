@@ -23,7 +23,9 @@ export interface TabState {
     from: string;
     /** Whether the offered page has been reached. */
     arrived?: boolean;
-    /** Whether the page has to say so. */
+    /** Whether the site opened another version instead. */
+    refused?: boolean;
+    /** Whether the page has to say what happened. */
     tell: boolean;
   };
 }

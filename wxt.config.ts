@@ -12,6 +12,8 @@ export default defineConfig({
       'scripting',
     ],
     host_permissions: ['*://*/*'],
+    // For light-dark() in the styles.
+    ...(browser === 'chrome' && { minimum_chrome_version: '123' }),
     ...(browser === 'firefox' && {
       browser_specific_settings: {
         gecko: {
