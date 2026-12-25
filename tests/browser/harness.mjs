@@ -1,6 +1,13 @@
-// Starts Chromium or Firefox with the built extension, a fresh profile and a local web server.
+// Starts Chromium or Firefox with the built extension and a fresh profile.
+// With `sites`, a local proxy also answers for every host name, so that the real rule
+// files can be tried without a request leaving the machine.
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
+import { createServer as createTlsServer } from 'node:https';
+import { connect } from 'node:net';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import puppeteer from 'puppeteer';
 
@@ -17,37 +24,140 @@ export const readJson = async (path) => JSON.parse(await readFile(path, 'utf8'))
 // Firefox picks a random moz-extension:// host unless it is preset.
 const FIREFOX_UUID = '6c0ca1e5-91ea-4a5e-b0f5-000000000001';
 
+const escapeHtml = (text) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;');
+
+/** Made for one run, so that no private key is kept in the repository. */
+function selfSigned() {
+  const dir = mkdtempSync(join(tmpdir(), 'locale-please-'));
+  try {
+    const key = join(dir, 'key.pem');
+    const cert = join(dir, 'cert.pem');
+    execFileSync(
+      'openssl',
+      `req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -days 2 -subj /CN=test -keyout ${key} -out ${cert}`.split(
+        ' ',
+      ),
+      { stdio: 'ignore' },
+    );
+    return { key: readFileSync(key), cert: readFileSync(cert) };
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 /**
- * Local server. Every path answers with a page whose body is the path, unless
- * a test sets `routes.set(pathname, (request, response) => ...)`.
- * `requests` logs what arrived: { method, path, headers }.
+ * A proxy that is every website. A page answers with its own address, unless a test
+ * sets `routes.set('host/path', (request, response) => ...)`.
+ * `requests` logs the pages that were asked for: { url, method, body }.
  */
-async function startServer() {
+async function startSites() {
   const requests = [];
   const routes = new Map();
-  const server = createServer((request, response) => {
-    const { method, url: path, headers } = request;
-    requests.push({ method, path, headers });
-    const route = routes.get(new URL(path, 'http://local').pathname);
-    if (route) return route(request, response);
-    response.writeHead(200, { 'content-type': 'text/html', 'cache-control': 'no-store' });
-    const text = path.replaceAll('&', '&amp;').replaceAll('<', '&lt;');
-    response.end(`<!doctype html><title>test page</title><body>${text}</body>`);
+  const handle = (scheme) => (request, response) => {
+    const url = new URL(
+      request.url.startsWith('/')
+        ? `${scheme}://${request.headers.host}${request.url}`
+        : request.url,
+    );
+    let body = '';
+    request.on('data', (chunk) => {
+      body += chunk;
+    });
+    request.on('end', () => {
+      // Leaves out icons and whatever the browser asks for on its own.
+      if (/^(document|iframe)$/.test(request.headers['sec-fetch-dest'] ?? '')) {
+        requests.push({ url: url.href, method: request.method, body });
+      }
+      const route = routes.get(url.host + url.pathname);
+      if (route) return route(request, response);
+      response.writeHead(200, {
+        'content-type': 'text/html',
+        'cache-control': 'no-store',
+      });
+      response.end(
+        `<!doctype html><title>test page</title><body>${escapeHtml(url.href)}</body>`,
+      );
+    });
+  };
+
+  const tls = createTlsServer(selfSigned(), handle('https'));
+  const proxy = createServer(handle('http'));
+  const tunnels = new Set();
+  proxy.on('connect', (_request, socket, head) => {
+    const upstream = connect(tls.address().port, '127.0.0.1', () => {
+      socket.write('HTTP/1.1 200 OK\r\n\r\n');
+      upstream.write(head);
+      upstream.pipe(socket);
+      socket.pipe(upstream);
+    });
+    tunnels.add(socket).add(upstream);
+    upstream.on('error', () => socket.destroy());
+    socket.on('error', () => upstream.destroy());
   });
-  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-  const origin = `http://127.0.0.1:${server.address().port}`;
+  for (const server of [tls, proxy]) {
+    await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  }
+
   return {
-    origin,
+    port: proxy.address().port,
     requests,
     routes,
-    close() {
-      server.closeAllConnections();
-      return new Promise((resolve) => server.close(resolve));
+    /** Serves `html` as the page at `address`, given as host and path. */
+    page(address, html) {
+      routes.set(address, (_request, response) => {
+        response.writeHead(200, {
+          'content-type': 'text/html',
+          'cache-control': 'no-store',
+        });
+        response.end(`<!doctype html><title>test page</title><body>${html}</body>`);
+      });
+    },
+    redirect(address, to) {
+      routes.set(address, (_request, response) => {
+        response.writeHead(302, { location: to, 'cache-control': 'no-store' });
+        response.end();
+      });
+    },
+    urls: () => requests.map((r) => r.url),
+    /** Resolves when no page has been asked for during `ms`. */
+    async quiet(ms = 700) {
+      let count;
+      do {
+        count = requests.length;
+        await new Promise((resolve) => setTimeout(resolve, ms));
+      } while (count !== requests.length && requests.length < 200);
+    },
+    clear() {
+      requests.length = 0;
+      routes.clear();
+    },
+    async close() {
+      for (const socket of tunnels) socket.destroy();
+      for (const server of [tls, proxy]) {
+        server.closeAllConnections();
+        await new Promise((resolve) => server.close(resolve));
+      }
     },
   };
 }
 
-async function launch() {
+/** Calls `check` until it returns something true, and returns that. */
+export async function waitFor(check, what, timeout = 5000) {
+  const end = Date.now() + timeout;
+  for (;;) {
+    let seen;
+    try {
+      const result = await check();
+      if (result) return result;
+    } catch (error) {
+      seen = error;
+    }
+    if (Date.now() > end) throw new Error(`Timed out: ${what}`, { cause: seen });
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+}
+
+async function launch({ proxyPort, prefs }) {
   const manifest = await readJson(join(extensionDir, 'manifest.json')).catch((error) => {
     throw new Error(`No built extension in ${extensionDir}. Run the build first.`, {
       cause: error,
@@ -65,8 +175,19 @@ async function launch() {
       headless,
       // Without this Firefox refuses to let automation open moz-extension:// pages.
       env: { ...process.env, MOZ_REMOTE_ALLOW_SYSTEM_ACCESS: '1' },
+      acceptInsecureCerts: Boolean(proxyPort),
       extraPrefsFirefox: {
         'extensions.webextensions.uuids': JSON.stringify({ [id]: FIREFOX_UUID }),
+        ...(proxyPort && {
+          'network.proxy.type': 1,
+          'network.proxy.http': '127.0.0.1',
+          'network.proxy.http_port': proxyPort,
+          'network.proxy.ssl': '127.0.0.1',
+          'network.proxy.ssl_port': proxyPort,
+          'network.proxy.no_proxies_on': '',
+          'network.stricttransportsecurity.preloadlist': false,
+        }),
+        ...prefs,
       },
     };
   } else {
@@ -75,8 +196,14 @@ async function launch() {
       headless,
       pipe: true,
       enableExtensions: true,
-      // Ubuntu runners forbid the user namespaces that Chrome's sandbox needs.
-      args: process.env.CI ? ['--no-sandbox'] : [],
+      acceptInsecureCerts: Boolean(proxyPort),
+      args: [
+        // Ubuntu runners forbid the user namespaces that Chrome's sandbox needs.
+        ...(process.env.CI ? ['--no-sandbox'] : []),
+        ...(proxyPort
+          ? [`--proxy-server=127.0.0.1:${proxyPort}`, '--ignore-certificate-errors']
+          : []),
+      ],
     };
   }
 
@@ -93,38 +220,55 @@ async function launch() {
 }
 
 /**
+ * Options: `sites` to reach every host name through the local proxy, `prefs` for Firefox.
+ *
  * Returns:
- *   browser, server, manifest (of the built extension)
- *   openPage(path)          new tab on the local server
+ *   browser, base (of the extension's pages), manifest (of the built extension)
  *   openPopup()             new tab showing popup.html
  *   evaluate(fn, ...args)   run fn in an extension page; `globalThis.browser ?? chrome` works there
  *   send(message)           runtime.sendMessage to the background, resolves with the reply
- *   addRedirect(from, to)   redirect top-level pages under path prefix `from` to `to`; returns a rule id
- *   removeRedirect(id)
  *   close()
+ * With `sites` also:
+ *   sites                   the proxy, see startSites
+ *   store(values)           storage.local.set, without waiting
+ *   stored()                all of storage.local
+ *   configure(values)       store, then wait until there are redirect rules
+ *   change(values)          store, then wait until the redirect rules differ
+ *   dynamicRules(), sessionRules()
+ *   findTab(url)            the id of a tab showing `url`, waiting for it
+ *   openTab(url?)           see tabHandle
+ *   reset()                 close tabs, forget pages, routes and everything stored
  */
-export async function startExtension() {
-  const server = await startServer();
+export async function startExtension({ sites: useSites = false, prefs } = {}) {
+  let sites;
   let launched;
   try {
-    launched = await launch();
+    if (useSites) sites = await startSites();
+    launched = await launch({ proxyPort: sites?.port, prefs });
   } catch (error) {
-    await server.close();
+    await sites?.close();
     throw error;
   }
   const { browser, base, manifest } = launched;
   const close = async () => {
     await browser.close();
-    await server.close();
+    await sites?.close();
   };
 
-  const openUrl = async (url) => {
-    const page = await browser.newPage();
-    await page.goto(url);
-    return page;
-  };
-  const openPopup = async () => {
-    const url = `${base}/popup.html`;
+  // The settings page opens by itself after installing. Firefox puts it in an empty
+  // tab if there is one, which must not be a tab that a test is about to use.
+  await waitFor(async () => {
+    const addresses = await Promise.all(
+      (await browser.pages()).map((page) => page.evaluate(() => location.href)),
+    );
+    return addresses.includes(`${base}/options.html`);
+  }, 'the settings page opens after installing').catch(async (error) => {
+    await close();
+    throw error;
+  });
+
+  const openExtensionPage = async (path) => {
+    const url = `${base}/${path}`;
     const page = await browser.newPage();
     // Firefox loads extension pages but reports no load events for them, and
     // page.url() stays about:blank. So do not wait for goto; ask the page itself.
@@ -136,6 +280,7 @@ export async function startExtension() {
     );
     return page;
   };
+  const openPopup = () => openExtensionPage('popup.html');
 
   // One extension page, kept open, is the way into the extension APIs in both browsers.
   let control;
@@ -144,21 +289,141 @@ export async function startExtension() {
     return (await control).evaluate(fn, ...args);
   };
 
-  const updateRules = (change) =>
-    evaluate(
-      (update) =>
-        (globalThis.browser ?? chrome).declarativeNetRequest.updateDynamicRules(update),
-      change,
+  const store = (values) =>
+    evaluate((v) => (globalThis.browser ?? chrome).storage.local.set(v), values);
+  const stored = () =>
+    evaluate(() => (globalThis.browser ?? chrome).storage.local.get(null));
+  const dynamicRules = () =>
+    evaluate(() =>
+      (globalThis.browser ?? chrome).declarativeNetRequest.getDynamicRules(),
+    );
+  const sessionRules = () =>
+    evaluate(() =>
+      (globalThis.browser ?? chrome).declarativeNetRequest.getSessionRules(),
+    );
+  const tabs = () =>
+    evaluate(async () =>
+      (await (globalThis.browser ?? chrome).tabs.query({})).map(
+        ({ id, url, status }) => ({ id, url, status }),
+      ),
     );
 
-  // High ids so that they do not collide with the extension's own rules.
-  let nextRuleId = 900_000;
+  const change = async (values) => {
+    const before = JSON.stringify(await dynamicRules());
+    await store(values);
+    await waitFor(
+      async () => JSON.stringify(await dynamicRules()) !== before,
+      `redirect rules change after storing ${JSON.stringify(values)}`,
+    );
+  };
+
+  const popupHandle = async (tabId) => {
+    const page = await openExtensionPage(`popup.html?tab=${tabId}`);
+    const read = () =>
+      page.evaluate(() => ({
+        status: document.getElementById('status')?.textContent.trim() ?? '',
+        shown: ['original', 'back', 'never', 'pause', 'settings'].filter((id) =>
+          document.getElementById(id)?.checkVisibility(),
+        ),
+      }));
+    return {
+      page,
+      /** Waits for a status and for exactly these buttons, and returns what is shown. */
+      async shows(...ids) {
+        const wanted = ['settings', ...ids].sort().join();
+        await waitFor(async () => {
+          const { status, shown } = await read();
+          return status && shown.sort().join() === wanted;
+        }, `popup shows ${wanted}`).catch(async (error) => {
+          throw new Error(`${error.message}; it has ${JSON.stringify(await read())}`);
+        });
+        return read();
+      },
+      read,
+      text: (id) =>
+        page.evaluate((i) => document.getElementById(i)?.textContent.trim(), id),
+      // The popup may close itself on a click, which is fine.
+      click: (id) => page.click(`#${id}`),
+      close: () => page.close().catch(() => {}),
+    };
+  };
+
+  const tabHandle = async (url) => {
+    const before = new Set((await tabs()).map((t) => t.id));
+    const page = await browser.newPage();
+    const { id } = await waitFor(
+      async () => (await tabs()).find((t) => !before.has(t.id)),
+      'the new tab is listed',
+    );
+    const info = async () => (await tabs()).find((t) => t.id === id);
+    const tab = {
+      page,
+      id,
+      url: async () => (await info()).url,
+      /** Waits until the tab has finished loading `expected`. */
+      async landsOn(expected) {
+        await waitFor(async () => {
+          const now = await info();
+          return now.status === 'complete' && now.url === expected;
+        }, `tab arrives at ${expected}`).catch(async (error) => {
+          throw new Error(`${error.message}; it is at ${await tab.url()}`);
+        });
+      },
+      /** Like typing an address. Ends where the tab is expected to arrive. */
+      async visit(address, expected = address) {
+        // A navigation that the extension replaces fails here; landsOn decides.
+        await page.goto(address, { timeout: 5000 }).catch(() => {});
+        await tab.landsOn(expected);
+      },
+      async click(selector) {
+        await page.bringToFront();
+        await page.click(selector);
+      },
+      text: () => page.evaluate(() => document.body.textContent),
+      badge: () =>
+        evaluate(
+          (tabId) => (globalThis.browser ?? chrome).action.getBadgeText({ tabId }),
+          id,
+        ),
+      popup: () => popupHandle(id),
+    };
+    if (url) await tab.visit(url);
+    return tab;
+  };
 
   return {
     browser,
-    server,
+    base,
     manifest,
-    openPage: (path) => openUrl(server.origin + path),
+    sites,
+    store,
+    stored,
+    change,
+    dynamicRules,
+    sessionRules,
+    async configure(values) {
+      await store(values);
+      await waitFor(async () => (await dynamicRules()).length > 0, 'redirect rules');
+    },
+    findTab: (url) =>
+      waitFor(async () => (await tabs()).find((t) => t.url === url), `a tab at ${url}`),
+    openTab: tabHandle,
+    openExtensionPage,
+    async reset() {
+      await evaluate(async () => {
+        const api = globalThis.browser ?? chrome;
+        const own = await api.tabs.getCurrent();
+        const others = (await api.tabs.query({})).filter((t) => t.id !== own.id);
+        await api.tabs.remove(others.map((t) => t.id));
+        await api.storage.local.clear();
+      });
+      await waitFor(
+        async () =>
+          (await dynamicRules()).length === 0 && (await sessionRules()).length === 0,
+        'no rules are left over from the test before',
+      );
+      sites.clear();
+    },
     openPopup,
     evaluate,
     // Chromium never settles a send to a background that failed to start, hence the limit.
@@ -176,25 +441,6 @@ export async function startExtension() {
           ]),
         message,
       ),
-    async addRedirect(from, to) {
-      const id = nextRuleId++;
-      const escaped = (server.origin + from).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      await updateRules({
-        addRules: [
-          {
-            id,
-            priority: 1,
-            condition: { regexFilter: `^${escaped}(.*)`, resourceTypes: ['main_frame'] },
-            action: {
-              type: 'redirect',
-              redirect: { regexSubstitution: `${server.origin}${to}\\1` },
-            },
-          },
-        ],
-      });
-      return id;
-    },
-    removeRedirect: (id) => updateRules({ removeRuleIds: [id] }),
     close,
   };
 }

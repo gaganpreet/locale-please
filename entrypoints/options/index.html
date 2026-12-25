@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="manifest.open_in_tab" content="true" />
+    <title>Locale Please settings</title>
+    <link rel="stylesheet" href="../../src/ui.css" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <h1>Locale Please settings</h1>
+    <main>
+      <section>
+        <h2 id="languages-title">Languages</h2>
+        <p class="hint">The ones you read, the best one first.</p>
+        <ol id="languages" aria-labelledby="languages-title"></ol>
+        <div class="add">
+          <select id="add-language" aria-label="Language to add">
+            <option value="">Choose a language…</option>
+          </select>
+          <button type="button" id="add-language-button">Add language</button>
+        </div>
+      </section>
+
+      <section>
+        <h2><label for="home">Home region</label></h2>
+        <p class="hint">Where you live and shop.</p>
+        <select id="home">
+          <option value="">Choose…</option>
+        </select>
+      </section>
+
+      <section>
+        <h2 id="fallback-title">Fallback regions</h2>
+        <p class="hint">
+          Optional. Tried in this order when your home region has no version you can read.
+        </p>
+        <ol id="fallback" aria-labelledby="fallback-title"></ol>
+        <div class="add">
+          <select id="add-region" aria-label="Region to add">
+            <option value="">Choose a region…</option>
+          </select>
+          <button type="button" id="add-region-button">Add region</button>
+        </div>
+      </section>
+
+      <section>
+        <h2><label for="store">When a switch would change the shop</label></h2>
+        <p class="hint">For example from the shop of one country to that of another.</p>
+        <select id="store">
+          <option value="never">Stay in the same shop</option>
+          <option value="always">Switch anyway</option>
+        </select>
+      </section>
+
+      <button type="button" id="save">Save</button>
+      <p id="message" role="status"></p>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

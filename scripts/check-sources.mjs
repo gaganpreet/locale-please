@@ -16,6 +16,7 @@ const EXPECTED = [
   'wxt.config.ts',
   'entrypoints',
   'public',
+  'rules',
   'src',
 ];
 const BUILD = '.output/firefox-mv3';

@@ -37,6 +37,7 @@ export default defineConfig({
       'wxt.config.ts',
       'entrypoints/**',
       'public/**',
+      'rules/**',
       'src/**',
     ],
   },

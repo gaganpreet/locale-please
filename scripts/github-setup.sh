@@ -78,6 +78,7 @@ JSON
 ME=$(gh api user --jq .id)
 gh api -X PUT "repos/$REPO/environments/release" --input - <<JSON
 {"prevent_self_review": false,
+ "can_admins_bypass": false,
  "reviewers": [{"type": "User", "id": $ME}],
  "deployment_branch_policy": {"protected_branches": false, "custom_branch_policies": true}}
 JSON

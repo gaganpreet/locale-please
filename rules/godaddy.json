@@ -1,0 +1,21 @@
+{
+  "id": "godaddy",
+  "domains": ["godaddy.com"],
+  "switches": [
+    {
+      "type": "prefix",
+      "versions": { "nl-NL": "www.godaddy.com/nl", "en-IE": "www.godaddy.com/en" }
+    },
+    {
+      "type": "prefix",
+      "versions": { "nl-NL": "www.godaddy.com/nl-nl", "en-IE": "www.godaddy.com/en-ie" }
+    }
+  ],
+  "examples": [
+    {
+      "prefer": "en-IE",
+      "from": "https://www.godaddy.com/nl/domains",
+      "to": "https://www.godaddy.com/en/domains"
+    }
+  ]
+}
