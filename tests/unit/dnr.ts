@@ -30,8 +30,9 @@ function substitute(template: string, match: RegExpMatchArray): string {
 type Redirect = Extract<UrlRule['action'], { type: 'redirect' }>['redirect'];
 
 // Works on the text of the query, so that the other parameters keep their encoding.
-function transformQuery(address: string, redirect: Redirect): string {
+function transformQuery(original: string, redirect: Redirect): string {
   if (!('transform' in redirect)) throw new Error('not a transform');
+  const address = original.replace(/^[a-z]+:/i, `${redirect.transform.scheme}:`);
   const { addOrReplaceParams = [], removeParams = [] } =
     redirect.transform.queryTransform;
   const url = new URL(address);

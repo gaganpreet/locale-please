@@ -57,6 +57,7 @@ describe('the declarativeNetRequest helper', () => {
         type: 'redirect',
         redirect: {
           transform: {
+            scheme: 'https',
             queryTransform: {
               addOrReplaceParams: [{ key: 'b', value: '2' }],
               removeParams: ['c'],

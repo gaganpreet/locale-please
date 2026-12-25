@@ -110,7 +110,7 @@ describe('all rules', () => {
     ['expedia', 'query'],
     ['reddit', 'query'],
     ['booking', 'suffix'],
-    ['aliexpress', 'cookie'],
+    ['amazon', 'cookie'],
   ])('has %s with a %s switch', (id, type) => {
     const types = read(`${id}.json`).switches.map((sw: { type: string }) => sw.type);
     expect(types).toContain(type);

@@ -1,0 +1,12 @@
+{
+  "id": "amazon",
+  "domains": ["amazon.nl"],
+  "switches": [
+    {
+      "type": "cookie",
+      "name": "lc-acbnl",
+      "domain": ".amazon.nl",
+      "versions": { "nl-NL": "nl_NL", "en-NL": "en_GB" }
+    }
+  ]
+}

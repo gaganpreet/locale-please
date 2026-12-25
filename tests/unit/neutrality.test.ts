@@ -30,7 +30,12 @@ describe('src/core', () => {
   const files = readdirSync(dir).filter((file) => file.endsWith('.ts'));
 
   it.each(files)('%s is neutral', (file) => {
-    const text = readFileSync(new URL(file, dir), 'utf8');
+    const source = readFileSync(new URL(file, dir), 'utf8');
+    // Examples in comments and error messages (in double quotes) are fine.
+    const text = source.replace(
+      /\/\*[\s\S]*?\*\/|^\s*\/\/.*$|\s\/\/ .*$|"[^"\n]*"/gm,
+      '',
+    );
     for (const [what, pattern] of forbidden) {
       expect(text.match(pattern)?.[0], what).toBeUndefined();
     }

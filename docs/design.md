@@ -33,6 +33,16 @@ A site rule is a data file in `rules/`, one per service. It lists the versions a
       "except": ["shop"]
     }
 
+| Type | What decides the version |
+|---|---|
+| `prefix` | The start of the address |
+| `pages` | An exact page, for sites that translate only some pages |
+| `query` | A parameter. `default` is the version shown without it |
+| `suffix` | The end of the path |
+| `cookie` | A cookie |
+
+The region in a locale is the store: `en-GB` is the shop for the United Kingdom. With `"oneStore": true` it is only a dialect.
+
 Rules contain no code and no regular expressions. They hold only versions that the site publishes or that somebody has seen. They ship inside a release and are never downloaded.
 
 Contributed rules are limited, in CI and again when loaded:
