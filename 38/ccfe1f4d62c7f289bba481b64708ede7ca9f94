@@ -1,0 +1,63 @@
+README.md
+  s_a23c7f5d787214::t_26f5d414a206ab 9
+docs/design.md
+  s_a23c7f5d787214::t_93169dee7e0868 11,19,81
+entrypoints/background.ts
+  s_a23c7f5d787214::t_3bc1eeb6bffe41 3,5,7-14,27
+entrypoints/options/index.html
+  s_a23c7f5d787214::t_ed8e0e1ba1c78c 44,46-47,59,61-62
+entrypoints/options/main.ts
+  s_a23c7f5d787214::t_02c560ca13fb4a 3,63-64,71-73,87,194-195
+entrypoints/popup/main.ts
+  s_a23c7f5d787214::t_37708605ca6a9e 2,12,40,119,131,135-153,176,205
+src/browser/answers.ts
+  s_a23c7f5d787214::t_c26dd450bf8de4 14-15,27-32
+src/browser/defaults.ts
+  s_a23c7f5d787214::t_1e107d062f27c6 1-27
+src/core/choose.ts
+  s_a23c7f5d787214::t_49a26552518a69 51-57
+src/core/compile.ts
+  s_a23c7f5d787214::t_df0ad2849d52fc 243
+src/core/offer.ts
+  s_a23c7f5d787214::t_05bf7d58d150ca 2,7,64,67
+src/core/preview.ts
+  s_a23c7f5d787214::t_873a249f8797c7 2-4,40-41,44-52
+src/core/rule.ts
+  s_a23c7f5d787214::t_2b8d365366e346 300-315
+src/core/settings.ts
+  s_a23c7f5d787214::t_1120a104b77b8c 3,15-16,50-57,59-60
+tests/browser/exceptions.test.mjs
+  s_a23c7f5d787214::t_34ade945b04214 199-203
+tests/browser/harness.mjs
+  s_a23c7f5d787214::t_2eb79f231d845f 179-180,193,213
+tests/browser/label.test.mjs
+  s_a23c7f5d787214::t_a6864eccd9b6ad 147-160
+tests/browser/pages.test.mjs
+  s_a23c7f5d787214::t_39fd36058607b7 21,29,38-43,115-126
+tests/browser/settings.test.mjs
+  s_a23c7f5d787214::t_d59b2b780fd842 87,89-91,94,96-103,121
+tests/unit/defaults.test.ts
+  s_a23c7f5d787214::t_89733748695cc2 1-13
+tests/unit/offer.test.ts
+  s_a23c7f5d787214::t_239a3e6a18ac30 89-125
+tests/unit/preview.test.ts
+  s_a23c7f5d787214::t_f08c11ba0841f6 40-48
+tests/unit/settings.test.ts
+  s_a23c7f5d787214::t_1c51a54c65918e 73-81
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "38ccfe1f4d62c7f289bba481b64708ede7ca9f94",
+  "prompts": {},
+  "sessions": {
+    "s_a23c7f5d787214": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "20ababbc-3c30-4ea5-84f5-3cf8292a5618",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Gagan <815873+gaganpreet@users.noreply.github.com>"
+    }
+  }
+}
