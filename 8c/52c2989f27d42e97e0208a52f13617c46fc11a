@@ -1,0 +1,25 @@
+.gitignore
+  s_a23c7f5d787214::t_3b893592e2eec8 1-10
+LICENSE
+  s_a23c7f5d787214::t_20766f3e560661 1-21
+docs/design.md
+  s_a23c7f5d787214::t_74cb45697ea9e8 1-214
+docs/milestones/0-skeleton.md
+  s_a23c7f5d787214::t_1900573f247ee8 1-34
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "8c52c2989f27d42e97e0208a52f13617c46fc11a",
+  "prompts": {},
+  "sessions": {
+    "s_a23c7f5d787214": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "20ababbc-3c30-4ea5-84f5-3cf8292a5618",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Gagan <815873+gaganpreet@users.noreply.github.com>"
+    }
+  }
+}
