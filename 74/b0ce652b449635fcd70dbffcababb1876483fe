@@ -1,0 +1,55 @@
+README.md
+  s_a23c7f5d787214::t_9c34f43ab971a6 3
+docs/design.md
+  s_a23c7f5d787214::t_71aa2981ef9755 57,74,79,84
+entrypoints/popup/main.ts
+  s_a23c7f5d787214::t_6ef20411cce17c 3-8,43-45,47,61,103-109,146,204,206-210,214,216-220,233,236,239-242
+rules/aliexpress.json
+  s_a23c7f5d787214::t_c70adbe0b1a59d 1-14
+rules/amazon.json
+  s_a23c7f5d787214::t_8079d92b97eac7 9-11
+rules/approved.json
+  s_a23c7f5d787214::t_7d3bf926a2e51d 1
+src/browser/cookies.ts
+  s_a23c7f5d787214::t_8fff57412b4c7e 1-193
+src/browser/tracking.ts
+  s_a23c7f5d787214::t_0cf13403c9eae0 7,61,98-100,119,171-172,207
+src/core/compile.ts
+  s_a23c7f5d787214::t_ddb85aad1e720e 233-241,243-245
+src/core/cookie.ts
+  s_a23c7f5d787214::t_c8ae9a9ed5d6b7 5-41,47-50,52,54,56-57
+src/core/preview.ts
+  s_a23c7f5d787214::t_abbaefed037c41 22
+src/core/rule.ts
+  s_a23c7f5d787214::t_54a9f8f11df6a7 182-189,191-192,280-288,325
+tests/browser/cookies.test.mjs
+  s_a23c7f5d787214::t_4760de751b3bf1 1-167
+tests/browser/settings.test.mjs
+  s_a23c7f5d787214::t_e1c0ed907264d3 215-216
+tests/unit/compile.test.ts
+  s_a23c7f5d787214::t_ae7841253ab557 403
+tests/unit/cookie.test.ts
+  s_a23c7f5d787214::t_52788890975489 2,78-105
+tests/unit/offer.test.ts
+  s_a23c7f5d787214::t_2cc806e2a48969 142
+tests/unit/preview.test.ts
+  s_a23c7f5d787214::t_f5d157c54b5bd3 75,85-86,91-95
+tests/unit/rule.test.ts
+  s_a23c7f5d787214::t_17fa7b46dad700 29
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "74b0ce652b449635fcd70dbffcababb1876483fe",
+  "prompts": {},
+  "sessions": {
+    "s_a23c7f5d787214": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "20ababbc-3c30-4ea5-84f5-3cf8292a5618",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Gagan <815873+gaganpreet@users.noreply.github.com>"
+    }
+  }
+}
