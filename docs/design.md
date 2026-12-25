@@ -16,7 +16,7 @@ Settings: languages in order, a home region, and fallback regions in order. No c
 4. The fallback regions, in order.
 5. A global version.
 
-Any other region is only offered in the popup. If the store would change, a setting decides: ask, always or never.
+Any other region is only offered in the popup. If the store would change, a setting decides: ask (the default), always or never. The answer for one site, always or off, comes before the setting.
 
 The user can show the original once, turn a site off, or pause everything. Choosing a language with the site's own switcher is respected.
 
@@ -72,11 +72,13 @@ Contributed rules are limited, in CI and again when loaded:
 | Redirects | The browser's own redirect rules (`declarativeNetRequest`), generated from the site rules and settings |
 | Exceptions | For one tab, a higher-priority "allow" rule. For a site that is off, its rules are left out |
 | Cookies | Set in the tab's own cookie store, read back, then one reload at most |
+| Asking | A small label, injected (`scripting`) only into a page that has something to ask. The badge and the popup ask too |
 | Language links | A content script |
 
 - **Redirect rules run in the browser, before the request.** The Back button stays clean and form posts are not touched. If a site sends the visitor straight back, the browser stops with an error, and an "allow" rule for that tab opens the original.
 - **Try once.** If a change is undone, by the user on the site, by the site or by another add-on, open the original, leave that tab alone and say so in the popup.
-- **No interface inside web pages.** Blockers could hide or click it.
+- **The only interface inside a page is that label.** With "ask" and nothing on the page, people did not learn that a version they can read exists. It is shown once per tab and site, goes by itself, can be turned off, sits in a closed shadow root and acts only on the user's own clicks. Blockers could still hide it, so the popup offers the same. It sends no address: the background reads that from the tab.
+- **What is asked is read from the redirect rules:** what "always" would do, where "ask" does nothing.
 - **Login, account and payment pages are never redirected.** A language cookie may still apply there.
 - **A cookie that already holds another region or currency is left alone.**
 - **Nothing from a private window is saved.**
