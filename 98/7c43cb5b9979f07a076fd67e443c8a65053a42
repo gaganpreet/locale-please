@@ -1,0 +1,25 @@
+.github/workflows/ci.yml
+  s_bdcf79b886977b::t_8342c6e56eb96a 84,87
+pnpm-workspace.yaml
+  s_bdcf79b886977b::t_b29d6144029f5c 10-12
+tests/browser/extension.test.mjs
+  s_bdcf79b886977b::t_dd16a68e061bcf 32-35,57-60,63-65,74-76,82-86
+tests/browser/harness.mjs
+  s_bdcf79b886977b::t_33352d61e97b3c 52-54,61-62,149-150,171-174
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "987c43cb5b9979f07a076fd67e443c8a65053a42",
+  "prompts": {},
+  "sessions": {
+    "s_bdcf79b886977b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-ad44571b9ee6c08fb",
+        "model": "unknown"
+      },
+      "human_author": "Gagan <815873+gaganpreet@users.noreply.github.com>"
+    }
+  }
+}
