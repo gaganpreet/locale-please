@@ -189,9 +189,11 @@ td small {
   font-size: 0.875rem;
 }
 
-.flag:not(:empty) {
+.flag {
+  height: 0.75em;
   margin-inline-end: 0.4em;
-  font-weight: 400;
+  /* Some flags are white at the edge. */
+  outline: 1px solid var(--line);
 }
 
 .status {

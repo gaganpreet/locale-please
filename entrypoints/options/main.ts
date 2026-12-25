@@ -4,7 +4,6 @@ import { defaultSettings } from '../../src/browser/defaults';
 import {
   allLanguages,
   allRegions,
-  flag,
   languageName,
   languageOfVersion,
   regionName,
@@ -53,11 +52,11 @@ const HAPPENS = { opens: 'Opens', asks: 'Asks first', stays: 'No change' };
 
 /** A flag that is not read out, because the name of the country is next to it. */
 function flagOf(region: string) {
-  const span = document.createElement('span');
-  span.className = 'flag';
-  span.setAttribute('aria-hidden', 'true');
-  span.textContent = flag(region);
-  return span;
+  const image = document.createElement('img');
+  image.className = 'flag';
+  image.alt = '';
+  image.src = `/flags/${region}.svg`;
+  return image;
 }
 
 /** A row of the preview: the site, what happens there, and what opens. */
@@ -76,7 +75,8 @@ function previewRow(domain: string, found: Preview, home: string) {
     // Where a site has one store, the region is only a dialect.
     if (found.elsewhere || region === home) {
       const where = document.createElement('small');
-      where.append(flagOf(region ?? ''), siteName(found.to));
+      if (region) where.append(flagOf(region));
+      where.append(siteName(found.to));
       language.append(' ', where);
     }
   }

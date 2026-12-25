@@ -1,4 +1,8 @@
+import { readdirSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { defineConfig } from 'wxt';
+
+const FLAGS = 'node_modules/country-flag-icons';
 
 export default defineConfig({
   imports: false,
@@ -28,6 +32,17 @@ export default defineConfig({
   }),
   // The polyfill calls fetch(), and both target browsers preload modules natively.
   vite: () => ({ build: { modulePreload: { polyfill: false } } }),
+  hooks: {
+    // Images, because fonts draw flags differently or not at all.
+    'build:publicAssets': (_, files) => {
+      const add = (from: string, to: string) =>
+        files.push({ absoluteSrc: resolve(FLAGS, from), relativeDest: `flags/${to}` });
+      add('LICENSE', 'LICENSE');
+      for (const name of readdirSync(resolve(FLAGS, '3x2'))) {
+        if (/^[A-Z]{2}\.svg$/.test(name)) add(`3x2/${name}`, name);
+      }
+    },
+  },
   zip: {
     // An allowlist, because by default the source ZIP holds the whole folder.
     includeSources: [

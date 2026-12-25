@@ -208,6 +208,10 @@ describe(`settings in ${BROWSER}`, { timeout: 90_000 }, () => {
 
     await means('godaddy.com', /ask.*English/i);
     await means('ikea.com', /^(?!.*ask).*open.*English/i);
+    const flags = () =>
+      page.$$eval('img.flag', (all) => all.map((img) => [img.src, img.naturalWidth > 0]));
+    await waitFor(async () => (await flags()).every(([, loaded]) => loaded), 'flags');
+    assert.ok((await flags()).some(([src]) => src.endsWith('/flags/IE.svg')));
     // Only a cookie switch, which is not built yet.
     assert.equal(await about('amazon.nl'), null);
 
