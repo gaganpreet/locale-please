@@ -1,0 +1,29 @@
+entrypoints/options/index.html
+  s_a23c7f5d787214::t_cbf2595363eb92 27-32,50-55
+entrypoints/options/main.ts
+  s_a23c7f5d787214::t_13ebd67b5367bb 119,128,141
+entrypoints/options/ordered-list.ts
+  s_a23c7f5d787214::t_27be3af8673b9b 6,15,19,75-76
+entrypoints/options/style.css
+  s_a23c7f5d787214::t_587c6e70898c76 188-193
+src/core/preview.ts
+  s_a23c7f5d787214::t_da85a1bd02b636 31,40-42,50
+tests/unit/preview.test.ts
+  s_a23c7f5d787214::t_602b7520d3facf 47-53
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "f89ddcd255ec1efb70fa4d3422f49ccfa6a308bb",
+  "prompts": {},
+  "sessions": {
+    "s_a23c7f5d787214": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "20ababbc-3c30-4ea5-84f5-3cf8292a5618",
+        "model": "unknown"
+      },
+      "human_author": "Gagan <815873+gaganpreet@users.noreply.github.com>"
+    }
+  }
+}
