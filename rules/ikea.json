@@ -1,0 +1,20 @@
+{
+  "id": "ikea",
+  "domains": ["ikea.com"],
+  "switches": [
+    {
+      "type": "prefix",
+      "versions": {
+        "nl-NL": "www.ikea.com/nl/nl",
+        "en-NL": "www.ikea.com/nl/en"
+      }
+    }
+  ],
+  "examples": [
+    {
+      "prefer": "en-NL",
+      "from": "https://www.ikea.com/nl/nl/",
+      "to": "https://www.ikea.com/nl/en/"
+    }
+  ]
+}

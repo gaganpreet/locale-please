@@ -1,0 +1,22 @@
+{
+  "id": "expedia",
+  "domains": ["expedia.nl"],
+  "switches": [
+    {
+      "type": "query",
+      "on": ["www.expedia.nl"],
+      "param": "langid",
+      "versions": {
+        "en-NL": "2057"
+      },
+      "default": "nl-NL"
+    }
+  ],
+  "examples": [
+    {
+      "prefer": "en-NL",
+      "from": "https://www.expedia.nl/",
+      "to": "https://www.expedia.nl/?langid=2057"
+    }
+  ]
+}

@@ -16,8 +16,8 @@
               "options": {
                 "patterns": [
                   {
-                    "group": ["**", "!./**"],
-                    "message": "src/core is pure logic: import only from inside src/core, with a ./ path."
+                    "group": ["**", "!./**", "!valibot"],
+                    "message": "src/core is pure logic: import only valibot, or from inside src/core with a ./ path."
                   }
                 ]
               }
