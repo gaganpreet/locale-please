@@ -7,7 +7,7 @@ import {
 import { languageName } from '../../src/browser/names';
 import { rules } from '../../src/browser/rules';
 import { load, save } from '../../src/browser/storage';
-import { readTab } from '../../src/browser/tab-state';
+import { readTab, writeTab } from '../../src/browser/tab-state';
 import { ruleFor, versionAt } from '../../src/core/locate';
 
 const element = (id: string) => document.getElementById(id) as HTMLElement;
@@ -73,7 +73,11 @@ const actions: Record<string, (view: View) => Promise<unknown>> = {
     await browser.tabs.update(tabId, { url: switched.from });
   },
   async back({ tabId, rule }) {
+    if (!rule) return;
     await removeExceptions(tabId, rule);
+    // The extension may step aside again, or a site that loops would show an error.
+    const tab = await readTab(tabId);
+    await writeTab(tabId, { ...tab, aside: tab.aside.filter((id) => id !== rule.id) });
     await browser.tabs.reload(tabId);
   },
   async never({ tabId, rule, isOff, off, switched }) {
