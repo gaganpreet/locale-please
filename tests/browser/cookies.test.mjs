@@ -96,6 +96,7 @@ describe(`cookie switches in ${BROWSER}`, { timeout: 90_000 }, () => {
     const tab = await extension.openTab(ALI);
     await shows(tab, EN);
     await tab.page.evaluate((value) => {
+      // biome-ignore lint/suspicious/noDocumentCookie: as a site would.
       document.cookie = `aep_usuc_f=${value}; domain=.aliexpress.com; path=/; max-age=3600`;
     }, NL);
     extension.sites.requests.length = 0;

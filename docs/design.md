@@ -71,7 +71,7 @@ Contributed rules are limited, in CI and again when loaded:
 |---|---|
 | Redirects | The browser's own redirect rules (`declarativeNetRequest`), generated from the site rules and settings |
 | Exceptions | For one tab, a higher-priority "allow" rule. For a site that is off, its rules are left out |
-| Cookies | Set in the tab's own cookie store when a page arrives, read back, then one reload at most |
+| Cookies | Set in the tab's own cookie store when a page arrives, read back, then one reload at most, past the site's cache |
 | Asking | A small label, injected (`scripting`) only into a page that has something to ask. The badge and the popup ask too |
 | Language links | A content script |
 

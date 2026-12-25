@@ -7,7 +7,23 @@
       "name": "aep_usuc_f",
       "field": "b_locale",
       "domain": ".aliexpress.com",
-      "versions": { "nl-NL": "nl_NL", "en-US": "en_US" },
+      "versions": {
+        "nl-NL": "nl_NL",
+        "en-US": "en_US",
+        "de-DE": "de_DE",
+        "fr-FR": "fr_FR",
+        "es-ES": "es_ES",
+        "it-IT": "it_IT",
+        "pt-BR": "pt_BR",
+        "pl-PL": "pl_PL",
+        "ru-RU": "ru_RU",
+        "tr-TR": "tr_TR",
+        "ko-KR": "ko_KR",
+        "ja-JP": "ja_JP",
+        "he-IL": "iw_IL",
+        "ar-MA": "ar_MA",
+        "th-TH": "th_TH"
+      },
       "oneStore": true
     }
   ]

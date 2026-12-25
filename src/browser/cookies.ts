@@ -54,6 +54,13 @@ type Found = NonNullable<Awaited<ReturnType<typeof find>>>;
 const keep = (key: string, memory: Memory) =>
   browser.storage.session.set({ [key]: memory });
 
+/**
+ * Loads the page again, past the caches and the service worker of the site. AliExpress
+ * would otherwise show its stored copy, still in the old language.
+ */
+export const loadAgain = (tabId: number) =>
+  browser.tabs.reload(tabId, { bypassCache: true });
+
 /** Writes the cookie as the site had it, with a new value. Says whether it was stored. */
 async function write({ sw, url, storeId, cookie }: Found, value: string) {
   const { hostname } = new URL(url);
@@ -121,7 +128,7 @@ export async function applyCookie(
   if (next === undefined || !(await write(found, next))) return undefined;
   // Loading again would send a form twice, or disturb a login or a payment.
   if (transition !== 'form_submit' && !isPrivatePage(url)) {
-    await browser.tabs.reload(tabId);
+    await loadAgain(tabId);
   }
   return undefined;
 }

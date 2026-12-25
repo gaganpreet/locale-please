@@ -3,6 +3,7 @@ import { domainOf, findOffer, remember, take } from '../../src/browser/answers';
 import {
   cookieState,
   forgetCookies,
+  loadAgain,
   redoCookie,
   restoreCookie,
 } from '../../src/browser/cookies';
@@ -205,7 +206,7 @@ const actions: Record<string, (view: View) => Promise<unknown>> = {
     if (!rule || !switched) return;
     if (cookie?.switched) {
       await restoreCookie(tabId, url);
-      await browser.tabs.reload(tabId);
+      await loadAgain(tabId);
       return;
     }
     await addException(tabId, rule);
@@ -215,7 +216,7 @@ const actions: Record<string, (view: View) => Promise<unknown>> = {
     if (!rule) return;
     if (cookie?.undone) {
       await redoCookie(tabId, url);
-      await browser.tabs.reload(tabId);
+      await loadAgain(tabId);
       return;
     }
     await removeExceptions(tabId, rule);
@@ -231,14 +232,14 @@ const actions: Record<string, (view: View) => Promise<unknown>> = {
     if (!rule) return;
     await remember(rule, undefined, sync);
     await forgetCookies(rule);
-    await browser.tabs.reload(tabId);
+    await loadAgain(tabId);
   },
   async never({ tabId, url, rule, switched, cookie }) {
     if (!rule) return;
     await remember(rule, 'off', sync);
     if (cookie?.switched) {
       await restoreCookie(tabId, url);
-      await browser.tabs.reload(tabId);
+      await loadAgain(tabId);
     } else if (switched) await browser.tabs.update(tabId, { url: switched.from });
     else await browser.tabs.reload(tabId);
   },
