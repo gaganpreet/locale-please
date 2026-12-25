@@ -1,0 +1,59 @@
+README.md
+  s_a23c7f5d787214::t_0af03d2333110e 3
+docs/design.md
+  s_a23c7f5d787214::t_06491b2ec97ad6 73,78
+entrypoints/background.ts
+  s_a23c7f5d787214::t_c6e21fb4399b9e 3-4,7-19,21-30
+entrypoints/options/index.html
+  s_a23c7f5d787214::t_0c833d85dd5341 1-62
+entrypoints/options/main.ts
+  s_a23c7f5d787214::t_1f083910c95f45 1-85
+entrypoints/options/ordered-list.ts
+  s_a23c7f5d787214::t_0fd7f20c15cf5f 1-76
+entrypoints/options/style.css
+  s_a23c7f5d787214::t_94fec25fd441c1 1-38
+entrypoints/popup/index.html
+  s_a23c7f5d787214::t_397b0442745e10 7-8,12-20
+entrypoints/popup/main.ts
+  s_a23c7f5d787214::t_91bdb17afe2e09 2-11,13-100
+entrypoints/popup/style.css
+  s_a23c7f5d787214::t_3747069528d213 1-13
+scripts/check-sources.mjs
+  s_a23c7f5d787214::t_db2c2ec1ebe007 19
+src/browser/exceptions.ts
+  s_a23c7f5d787214::t_9300e6921d3648 1-47
+src/browser/names.ts
+  s_a23c7f5d787214::t_19dc98f73b05c5 1-34
+src/browser/queue.ts
+  s_a23c7f5d787214::t_8e35251b70121f 1-8
+src/browser/redirects.ts
+  s_a23c7f5d787214::t_1d0c6cb7ad68d1 1-48
+src/browser/rules.ts
+  s_a23c7f5d787214::t_7b715ae75bbddc 1-12
+src/browser/storage.ts
+  s_a23c7f5d787214::t_d18a4218e742a4 1-20
+src/browser/tab-state.ts
+  s_a23c7f5d787214::t_92333074c02336 1-26
+src/browser/tracking.ts
+  s_a23c7f5d787214::t_2b9e0b91f4ad75 1-130
+src/ui.css
+  s_a23c7f5d787214::t_a49904fb049b98 1-39
+wxt.config.ts
+  s_a23c7f5d787214::t_e8c76704013d72 40
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "854b740f2b5e837c219c4a46449ca68c10a69dc6",
+  "prompts": {},
+  "sessions": {
+    "s_a23c7f5d787214": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "20ababbc-3c30-4ea5-84f5-3cf8292a5618",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Gagan <815873+gaganpreet@users.noreply.github.com>"
+    }
+  }
+}
