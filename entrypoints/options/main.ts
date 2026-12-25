@@ -1,19 +1,30 @@
+import { browser } from 'wxt/browser';
+import { remember } from '../../src/browser/answers';
 import {
   allLanguages,
   allRegions,
   languageName,
+  languageOfVersion,
   regionName,
+  siteName,
 } from '../../src/browser/names';
+import { rules } from '../../src/browser/rules';
 import { load, save } from '../../src/browser/storage';
 import { isLanguageTag } from '../../src/core/language-tag';
-import type { Settings } from '../../src/core/settings';
+import { type Preview, preview } from '../../src/core/preview';
+import type { Rule } from '../../src/core/rule';
+import type { Settings, Sites } from '../../src/core/settings';
 import { orderedList } from './ordered-list';
 
 const element = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
 const home = element<HTMLSelectElement>('home');
-const store = element<HTMLSelectElement>('store');
+const suggestions = element<HTMLInputElement>('suggestions');
 const message = element('message');
+const radios = [...document.querySelectorAll<HTMLInputElement>('input[name=store]')];
+const byDomain = [...rules].sort((a, b) =>
+  (a.domains[0] ?? '').localeCompare(b.domains[0] ?? ''),
+);
 
 function fill(
   select: HTMLSelectElement,
@@ -26,12 +37,29 @@ function fill(
   select.append(...options);
 }
 
-const clearMessage = () => {
-  message.textContent = '';
-};
+/** An entry with a name and what is said about it. */
+function entry(name: string, text: string) {
+  const strong = document.createElement('strong');
+  strong.textContent = name;
+  const span = document.createElement('span');
+  span.append(strong, text);
+  const item = document.createElement('li');
+  item.append(span);
+  return item;
+}
+
+function sentence(found: Preview): string {
+  if (found.result === 'stays') return 'Stays as it is';
+  const language = languageOfVersion(found.to);
+  const where = found.elsewhere ? `, on the ${siteName(found.to)}` : '';
+  return found.result === 'asks'
+    ? `Asks before opening in ${language}${where}`
+    : `Opens in ${language}${where}`;
+}
 
 async function start() {
-  const { settings } = await load();
+  const { settings, sites } = await load();
+  let answers: Sites = sites;
   // A home region is never guessed, not even from the browser's languages.
   const languages = settings?.languages ?? [
     ...new Set(navigator.languages.filter(isLanguageTag)),
@@ -44,45 +72,127 @@ async function start() {
   fill(home, allRegions(), regionName);
   fill(addRegion, allRegions(), regionName);
   home.value = settings?.home ?? '';
-  store.value = settings?.storeChange === 'always' ? 'always' : 'never';
+  const stored = settings?.storeChange ?? 'ask';
+  for (const radio of radios) radio.checked = radio.value === stored;
+  suggestions.checked = settings?.suggestions ?? true;
 
-  const addChosenLanguage = orderedList({
-    list: element('languages'),
-    select: addLanguage,
-    add: element('add-language-button'),
-    values: languages,
-    name: languageName,
-    onChange: clearMessage,
+  /** The settings as the page has them. */
+  const current = (): Settings => ({
+    languages,
+    home: home.value,
+    fallback,
+    storeChange: (radios.find((r) => r.checked)?.value ??
+      'ask') as Settings['storeChange'],
+    suggestions: suggestions.checked,
   });
-  const addChosenRegion = orderedList({
-    list: element('fallback'),
-    select: addRegion,
-    add: element('add-region-button'),
-    values: fallback,
-    name: regionName,
-    onChange: clearMessage,
-  });
-  home.addEventListener('change', clearMessage);
-  store.addEventListener('change', clearMessage);
 
-  element('save').addEventListener('click', async () => {
-    // Somebody who chose an entry and went straight to Save wants it as well.
-    addChosenLanguage();
-    addChosenRegion();
+  function showPreview() {
+    const now = current();
+    const items = byDomain.flatMap((rule) => {
+      const found = preview(rule, now, answers[rule.id]);
+      return found ? [entry(rule.domains[0] ?? rule.id, sentence(found))] : [];
+    });
+    element('preview').replaceChildren(...items);
+  }
+
+  function showMissing(): boolean {
     const missing = [
       languages.length === 0 && 'add at least one language',
-      !home.value && 'choose a home region',
+      !home.value && 'choose where you live',
     ].filter(Boolean);
-    if (missing.length) {
-      message.textContent = `Not saved. Please ${missing.join(' and ')}.`;
-      return;
-    }
-    const storeChange = store.value as Settings['storeChange'];
-    await save({
-      settings: { languages, home: home.value, fallback, storeChange },
-    });
+    message.textContent = missing.length
+      ? `Not saved. Please ${missing.join(' and ')}.`
+      : '';
+    return missing.length > 0;
+  }
+
+  async function changed() {
+    showPreview();
+    if (showMissing()) return;
+    await save({ settings: current() });
     message.textContent = 'Saved.';
+  }
+
+  orderedList({
+    list: element('languages'),
+    select: addLanguage,
+    values: languages,
+    name: languageName,
+    keep: 1,
+    onChange: changed,
   });
+  const regions = orderedList({
+    list: element('fallback'),
+    select: addRegion,
+    values: fallback,
+    name: regionName,
+    onChange: changed,
+  });
+  /** The home region is not one of the "other" ones. */
+  const dropHome = () => {
+    const at = fallback.indexOf(home.value);
+    if (at < 0) return;
+    fallback.splice(at, 1);
+    regions.show();
+  };
+  // Runs after the list has added the region.
+  addRegion.addEventListener('change', () => {
+    if (!fallback.includes(home.value)) return;
+    dropHome();
+    changed();
+  });
+  home.addEventListener('change', () => {
+    dropHome();
+    changed();
+  });
+  for (const control of [...radios, suggestions]) {
+    control.addEventListener('change', changed);
+  }
+
+  function showAnswers() {
+    const items = byDomain.flatMap((rule: Rule) => {
+      const answer = answers[rule.id];
+      if (!answer) return [];
+      const domain = rule.domains[0] ?? rule.id;
+      const text =
+        answer === 'always' ? 'Opens another country’s site' : 'Stays as it is';
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = answer === 'always' ? 'Ask again' : 'Turn on';
+      button.setAttribute('aria-label', `${button.textContent}: ${domain}`);
+      button.addEventListener('click', async () => {
+        // The background brings the redirect rules up to date by itself.
+        await remember(rule, undefined, async () => {});
+        // Now, and not only when the change is reported, so that the focus has a place.
+        await answersChanged();
+        const next = element('answers').querySelector('button');
+        (next ?? element('answers-title')).focus();
+      });
+      const item = entry(domain, text);
+      item.append(button);
+      return [item];
+    });
+    element('answers').replaceChildren(...items);
+    element('no-answers').hidden = items.length > 0;
+  }
+
+  async function answersChanged() {
+    const { sites } = await load();
+    // Not drawn again for nothing, which would lose the focus.
+    if (JSON.stringify(sites) === JSON.stringify(answers)) return;
+    answers = sites;
+    showAnswers();
+    showPreview();
+  }
+
+  // The popup and the label on a page change the answers too.
+  browser.storage.local.onChanged.addListener((changes) => {
+    if ('sites' in changes) answersChanged();
+  });
+
+  showAnswers();
+  showPreview();
+  showMissing();
 }
 
 start();

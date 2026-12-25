@@ -9,6 +9,7 @@ export default defineConfig({
       'storage',
       'cookies',
       'webNavigation',
+      'scripting',
     ],
     host_permissions: ['*://*/*'],
     ...(browser === 'firefox' && {
