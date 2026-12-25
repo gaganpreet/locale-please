@@ -1,0 +1,37 @@
+biome.json
+  s_a23c7f5d787214::t_5f668fb7fc9646 19-20
+docs/design.md
+  s_a23c7f5d787214::t_3837759bf2190b 30-34
+package.json
+  s_a23c7f5d787214::t_fafa759023e3ad 31-33
+pnpm-lock.yaml
+  s_a23c7f5d787214::t_c5979824cd9eab 10-13,2013-2020,4031-4034
+src/core/choose.ts
+  s_a23c7f5d787214::t_b80bac3d572575 1-79
+src/core/compile.ts
+  s_a23c7f5d787214::t_49e41c67b72c1e 1-252
+src/core/cookie.ts
+  s_a23c7f5d787214::t_e2e1c44a83c6bb 1-18
+src/core/rule.ts
+  s_a23c7f5d787214::t_81533d3ddc9486 1-269
+src/core/settings.ts
+  s_a23c7f5d787214::t_37fb195700c2f8 1-9
+src/core/tsconfig.json
+  s_a23c7f5d787214::t_c474e859467f68 7-8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "ec24d10072e03786da3f9619ba55afc33d6e2f47",
+  "prompts": {},
+  "sessions": {
+    "s_a23c7f5d787214": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "20ababbc-3c30-4ea5-84f5-3cf8292a5618",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Gagan <815873+gaganpreet@users.noreply.github.com>"
+    }
+  }
+}
