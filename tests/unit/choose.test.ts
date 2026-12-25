@@ -131,6 +131,13 @@ describe('choose', () => {
       undefined,
     ],
     [
+      'never: does not open a global version',
+      ['en'],
+      'nl-NL',
+      settings(['en'], 'NL', ['IE'], 'never'),
+      undefined,
+    ],
+    [
       'never: takes the next language',
       ['en-IE', 'fr-NL'],
       'nl-NL',

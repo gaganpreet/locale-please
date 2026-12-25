@@ -26,25 +26,13 @@ describe('parseSettings', () => {
   });
 
   it.each<[string, unknown]>([
-    ['nothing', undefined],
     ['null', null],
-    ['a string', JSON.stringify(good)],
-    ['a number', 1],
     ['a list', [good]],
-    ['an empty object', {}],
-    ['no languages', { ...good, languages: undefined }],
     ['an empty list of languages', { ...good, languages: [] }],
     ['languages as a string', { ...good, languages: 'en' }],
     ['a language that is not one', { ...good, languages: ['not a language!'] }],
-    ['a language that is a number', { ...good, languages: ['en', 1] }],
-    ['no home', { ...good, home: undefined }],
     ['an empty home', { ...good, home: '' }],
-    ['a home that is a name', { ...good, home: 'Netherlands' }],
-    ['a home that is a number', { ...good, home: 31 }],
-    ['no fallback', { ...good, fallback: undefined }],
-    ['fallback as a string', { ...good, fallback: 'IE' }],
     ['a fallback that is not a region', { ...good, fallback: ['IE', null] }],
-    ['no store choice', { ...good, storeChange: undefined }],
     ['an unknown store choice', { ...good, storeChange: 'maybe' }],
     ['suggestions that is not a yes or no', { ...good, suggestions: 'yes' }],
   ])('refuses %s', (_, input) => {

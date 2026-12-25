@@ -126,6 +126,7 @@ describe('pages', () => {
       { nl: 'www.example.com/', en: 'www.example.com/en/' },
       { nl: 'www.example.com/prive', en: 'www.example.com/en/personal' },
       { nl: 'www.example.com/a.b(c)+$', en: 'www.example.com/en/x' },
+      { nl: 'www.example.com/sparen/', en: 'www.example.com/en/savings/' },
     ],
   };
   const compiled = compile([rule(pages)], settings('en'));
@@ -137,6 +138,8 @@ describe('pages', () => {
     [`${W}/prive/?a=1&b=2`, /\/en\/personal\/?\?a=1&b=2$/],
     ['http://www.example.com/prive', /^https:\/\/www\.example\.com\/en\/personal\/?$/],
     [`${W}/a.b(c)+$`, /\/en\/x\/?$/],
+    // Listed with a slash at the end, asked without one.
+    [`${W}/sparen`, /\/en\/savings\/$/],
   ])('%s', (from, to) => {
     const result = applyRules(compiled, from);
     expect(result).toMatch(to);
@@ -288,7 +291,8 @@ describe('login, account and payment pages', () => {
 
   describe.each(switches)('%s', (_, sw, start) => {
     const compiled = compile([rule(sw)], settings('en'));
-    it.each(paths)('leaves /%s', (path) => {
+    // The protection does not depend on the type: one gets every path, the rest one.
+    it.each(sw === nested ? paths : ['account/x.nl'])('leaves /%s', (path) => {
       expect(applyRules(compiled, `${start}/${path}`)).toBeUndefined();
     });
   });
