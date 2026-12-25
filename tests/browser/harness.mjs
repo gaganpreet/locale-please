@@ -176,6 +176,8 @@ async function launch({ proxyPort, prefs, allowPrivate }) {
   });
   const headless = !process.env.HEADFUL;
 
+  // The home region of a new user comes from the time zone.
+  const env = { ...process.env, TZ: 'Europe/Amsterdam' };
   let options;
   let profile;
   if (firefox) {
@@ -188,7 +190,7 @@ async function launch({ proxyPort, prefs, allowPrivate }) {
       headless,
       ...(profile && { userDataDir: profile }),
       // Without this Firefox refuses to let automation open moz-extension:// pages.
-      env: { ...process.env, MOZ_REMOTE_ALLOW_SYSTEM_ACCESS: '1' },
+      env: { ...env, MOZ_REMOTE_ALLOW_SYSTEM_ACCESS: '1' },
       acceptInsecureCerts: Boolean(proxyPort),
       extraPrefsFirefox: {
         'extensions.webextensions.uuids': JSON.stringify({ [id]: FIREFOX_UUID }),
@@ -208,6 +210,7 @@ async function launch({ proxyPort, prefs, allowPrivate }) {
     options = {
       browser: 'chrome',
       headless,
+      env,
       pipe: true,
       enableExtensions: true,
       acceptInsecureCerts: Boolean(proxyPort),

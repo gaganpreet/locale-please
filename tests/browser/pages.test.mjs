@@ -18,6 +18,7 @@ const slow = { timeout: 20_000 };
 describe(`popup and settings in ${BROWSER}`, { timeout: 90_000 }, () => {
   let extension;
   let openedOnInstall;
+  let storedOnInstall;
 
   before(async () => {
     extension = await startExtension({ sites: true });
@@ -25,12 +26,19 @@ describe(`popup and settings in ${BROWSER}`, { timeout: 90_000 }, () => {
     openedOnInstall = await extension
       .findTab(`${extension.base}/options.html`)
       .catch(() => undefined);
+    storedOnInstall = await extension.stored();
   });
   after(() => extension?.close());
   beforeEach(() => extension.reset());
 
   it('opens the settings page after installing', () => {
     assert.ok(openedOnInstall, 'no tab with options.html');
+  });
+
+  it('works after installing, without setting it up', () => {
+    const { languages, home, fallback, storeChange } = storedOnInstall.settings;
+    assert.ok(languages.length > 0);
+    assert.deepEqual([home, fallback, storeChange], ['NL', [], 'ask']);
   });
 
   it('popup says when it is not set up', slow, async () => {
@@ -102,6 +110,18 @@ describe(`popup and settings in ${BROWSER}`, { timeout: 90_000 }, () => {
     await popup.close();
     await extension.sites.quiet();
     assert.equal(await tab.url(), GODADDY_NL);
+  });
+
+  it('popup tells what "never" leaves out', slow, async () => {
+    const settings = { ...ASK, storeChange: 'never', fallback: [] };
+    const tab = await offered({ settings });
+    const popup = await tab.popup();
+    const { body } = await popup.shows('once', 'always', 'never', 'pause');
+    assert.match(body, /English is available, on the Ireland site/);
+    assert.match(body, /chose never/);
+    await popup.click('once');
+    await tab.landsOn(GODADDY_EN);
+    await popup.close();
   });
 
   it('popup goes back to the switch that was undone', slow, async () => {

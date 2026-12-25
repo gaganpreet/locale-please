@@ -1,10 +1,10 @@
 // What the user is asked about: a switch that is left out only because it would change
-// the store. It is read from the redirect rules themselves, so that excepted pages, the
+// the store, also to one in a region that the user did not list. It is read from the redirect rules themselves, so that excepted pages, the
 // longest match and the priorities are the same as in the browser.
 import { compile, type UrlRule } from './compile';
 import { ruleFor, versionAt } from './locate';
 import type { Rule } from './rule';
-import type { Settings } from './settings';
+import { anywhere, type Settings } from './settings';
 
 export interface Offer {
   /** The locale on offer. */
@@ -61,13 +61,10 @@ export function offer(
   address: string,
   settings: Settings,
 ): Offer | undefined {
-  if (settings.storeChange !== 'ask' || ruleFor([rule], address) !== rule) {
-    return undefined;
-  }
+  if (ruleFor([rule], address) !== rule) return undefined;
   if (redirectTarget(compile([rule], settings), address) !== undefined) return undefined;
 
-  const always = compile([rule], { ...settings, storeChange: 'always' });
-  const target = redirectTarget(always, address);
+  const target = redirectTarget(compile([rule], anywhere(settings, rule)), address);
   if (target === undefined) return undefined;
   const to = versionAt(rule, target);
   return to === undefined ? undefined : { to, address: target };

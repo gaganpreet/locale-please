@@ -84,27 +84,23 @@ describe(`settings in ${BROWSER}`, { timeout: 90_000 }, () => {
     return found;
   };
 
-  it('asks a new user for the home region before it saves', slow, async () => {
+  it('fills in and saves what the browser tells about a new user', slow, async () => {
     const page = await openSettings();
-    assert.match(
-      await page.$eval('#home', (e) => e.selectedOptions[0].textContent),
-      /^\s*Choose/,
-    );
-    assert.equal(await page.$eval('#message', (e) => e.getAttribute('role')), 'status');
-    assert.equal(await page.$('#save'), null, 'there is a Save button');
+    const languages = await page.evaluate(() => [...navigator.languages]);
+    await saved({ languages, home: 'NL', fallback: [], storeChange: 'ask' });
+    assert.equal(await page.$eval('#home', (e) => e.value), 'NL');
     assert.ok(await checked(page, 'store-ask'), '"Ask me" is the default');
     assert.ok(await checked(page, 'suggestions'), 'suggestions are on by default');
-
-    await page.click('#store-always');
-    await says(page, /region|country|live/i);
-    assert.equal(await settings(), undefined);
-
-    // The browser's languages are filled in already.
-    const languages = await page.evaluate(() => [...navigator.languages]);
-    await page.select('#home', 'NL');
+    assert.equal(await page.$eval('#message', (e) => e.getAttribute('role')), 'status');
     await says(page, /^\s*Saved\./);
-    await saved({ languages, home: 'NL', fallback: [], storeChange: 'always' });
-    assert.notEqual((await settings()).suggestions, false);
+    assert.equal(await page.$('#save'), null, 'there is a Save button');
+  });
+
+  it('does not save without a home region', slow, async () => {
+    const page = await openStored(ASK);
+    await page.select('#home', '');
+    await says(page, /Not saved.*where you live/);
+    assert.equal((await settings()).home, 'NL');
   });
 
   it('saves each change, and it takes effect', slow, async () => {
@@ -119,11 +115,10 @@ describe(`settings in ${BROWSER}`, { timeout: 90_000 }, () => {
     await saved({ ...expected, languages: ['en', 'fr'], fallback: ['IE'] });
     for (const storeChange of ['never', 'always', 'ask']) {
       await page.click(`#store-${storeChange}`);
-      // Only what is asked can be suggested.
       const disabled = await page.evaluate(
         () => document.querySelector('#suggestions').disabled,
       );
-      assert.equal(disabled, storeChange !== 'ask');
+      assert.equal(disabled, storeChange === 'never');
       await saved({ languages: ['en', 'fr'], home: 'NL', fallback: ['IE'], storeChange });
     }
     await says(page, /Saved\./);

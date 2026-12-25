@@ -1,5 +1,6 @@
 import * as v from 'valibot';
 import { isLanguageTag } from './language-tag';
+import { localesOf, type Rule } from './rule';
 
 export interface Settings {
   /** In order of preference, BCP 47, may include a region: `['en-GB', 'nl']`. */
@@ -11,6 +12,8 @@ export interface Settings {
   storeChange: 'ask' | 'always' | 'never';
   /** Whether a label on the page offers what would change the store. */
   suggestions: boolean;
+  /** Region codes to try last. Not stored: see `anywhere`. */
+  others?: string[];
 }
 
 /** What the user answered for one site: switch without asking, or leave it alone. */
@@ -44,6 +47,14 @@ export function parseSites(input: unknown): Sites {
   );
 }
 
+/** Settings that accept the site of any region, those of the user's languages first. */
+export function anywhere(settings: Settings, rule: Rule): Settings {
+  const others = [...settings.languages, ...rule.switches.flatMap(localesOf)]
+    .map((tag) => new Intl.Locale(tag).region)
+    .filter((region) => region !== undefined);
+  return { ...settings, storeChange: 'always', others };
+}
+
 /** The settings as they are for a site with this answer. */
-export const forSite = (settings: Settings, answer: Answer | undefined): Settings =>
-  answer === 'always' ? { ...settings, storeChange: 'always' } : settings;
+export const forSite = (settings: Settings, rule: Rule, answer?: Answer): Settings =>
+  answer === 'always' ? anywhere(settings, rule) : settings;

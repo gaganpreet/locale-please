@@ -1,5 +1,6 @@
 import { browser } from 'wxt/browser';
 import { remember } from '../../src/browser/answers';
+import { defaultSettings } from '../../src/browser/defaults';
 import {
   allLanguages,
   allRegions,
@@ -10,7 +11,6 @@ import {
 } from '../../src/browser/names';
 import { rules } from '../../src/browser/rules';
 import { load, save } from '../../src/browser/storage';
-import { isLanguageTag } from '../../src/core/language-tag';
 import { type Preview, preview } from '../../src/core/preview';
 import type { Rule } from '../../src/core/rule';
 import type { Settings, Sites } from '../../src/core/settings';
@@ -60,21 +60,17 @@ function sentence(found: Preview): string {
 async function start() {
   const { settings, sites } = await load();
   let answers: Sites = sites;
-  // A home region is never guessed, not even from the browser's languages.
-  const languages = settings?.languages ?? [
-    ...new Set(navigator.languages.filter(isLanguageTag)),
-  ];
-  const fallback = settings?.fallback ?? [];
+  const shown = settings ?? defaultSettings();
+  const { languages, fallback } = shown;
 
   const addLanguage = element<HTMLSelectElement>('add-language');
   const addRegion = element<HTMLSelectElement>('add-region');
   fill(addLanguage, allLanguages(), languageName);
   fill(home, allRegions(), regionName);
   fill(addRegion, allRegions(), regionName);
-  home.value = settings?.home ?? '';
-  const stored = settings?.storeChange ?? 'ask';
-  for (const radio of radios) radio.checked = radio.value === stored;
-  suggestions.checked = settings?.suggestions ?? true;
+  home.value = shown.home;
+  for (const radio of radios) radio.checked = radio.value === shown.storeChange;
+  suggestions.checked = shown.suggestions;
 
   /** The settings as the page has them. */
   const current = (): Settings => ({
@@ -88,8 +84,7 @@ async function start() {
 
   function showPreview() {
     const now = current();
-    // Only what is asked can be suggested.
-    suggestions.disabled = now.storeChange !== 'ask';
+    suggestions.disabled = now.storeChange === 'never';
     element('suggestions-hint').hidden = suggestions.disabled;
     const items = byDomain.flatMap((rule) => {
       const found = preview(rule, now, answers[rule.id]);
@@ -196,8 +191,8 @@ async function start() {
   });
 
   showAnswers();
-  showPreview();
-  showMissing();
+  if (settings) showPreview();
+  else changed();
 }
 
 start();

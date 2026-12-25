@@ -86,8 +86,43 @@ describe('offer', () => {
     });
   });
 
-  it.each(['always', 'never'] as const)('has none with "%s"', (storeChange) => {
-    expect(offer(rule(prefix), `${W}/nl`, { ...ask, storeChange })).toBeUndefined();
+  it('has none for what "always" redirects', () => {
+    const settings: Settings = { ...ask, storeChange: 'always' };
+    expect(offer(rule(prefix), `${W}/nl`, settings)).toBeUndefined();
+  });
+
+  // With "never" the label keeps quiet, but the popup says what there is.
+  it.each(['ask', 'always', 'never'] as const)(
+    'finds a region that is not listed with "%s"',
+    (storeChange) => {
+      const settings = { ...ask, fallback: [], storeChange };
+      expect(offer(rule(prefix), `${W}/nl/a`, settings)?.to).toBe('en-IE');
+    },
+  );
+
+  it.each<[string, string[], string[], string[], string]>([
+    ['the region of the language', ['nl-NL', 'en-IE', 'en-GB'], ['en-GB'], [], 'en-GB'],
+    ['a listed region', ['nl-NL', 'en-GB', 'en-IE'], ['en-GB'], ['IE'], 'en-IE'],
+    ['a global version', ['nl-NL', 'en-US', 'en'], ['en'], [], 'en'],
+  ])('prefers %s', (_, locales, languages, fallback, to) => {
+    const versions = Object.fromEntries(
+      locales.map((locale) => [locale, `www.example.com/${locale.toLowerCase()}`]),
+    );
+    const site = rule({ type: 'prefix', versions });
+    const found = offer(site, `${W}/nl-nl/a`, { ...ask, languages, fallback });
+    expect(found?.to).toBe(to);
+  });
+
+  it('has none where the page is redirected already', () => {
+    const versions = {
+      'nl-BE': 'www.example.com/nl',
+      'fr-BE': 'www.example.com/fr',
+      'en-US': 'www.example.com/us',
+    };
+    const settings = { ...ask, languages: ['en', 'nl'], home: 'BE', fallback: [] };
+    const site = rule({ type: 'prefix', versions });
+    expect(offer(site, `${W}/fr/a`, settings)).toBeUndefined();
+    expect(offer(site, `${W}/nl/a`, settings)?.to).toBe('en-US');
   });
 
   it('has none when the switch stays in the same store', () => {

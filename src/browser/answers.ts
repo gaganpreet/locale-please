@@ -11,8 +11,8 @@ import { readTab, writeTab } from './tab-state';
 
 export type Suggestion = Offer & { rule: Rule };
 
-/** What there is to ask the user about the page in this tab. */
-export async function offerFor(
+/** Another version of the page in this tab that the user has not agreed to yet. */
+export async function findOffer(
   tabId: number,
   url: string,
 ): Promise<Suggestion | undefined> {
@@ -22,6 +22,12 @@ export async function offerFor(
   if (await hasException(tabId, rule)) return undefined;
   const found = offer(rule, url, settings);
   return found && { ...found, rule };
+}
+
+/** What there is to ask the user, unless they said never to ask. */
+export async function offerFor(tabId: number, url: string) {
+  const { settings } = await load();
+  return settings?.storeChange === 'never' ? undefined : findOffer(tabId, url);
 }
 
 /** The domain of the rule that this address is on. */

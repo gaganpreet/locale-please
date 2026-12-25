@@ -1,7 +1,7 @@
 // What the settings mean for one site, for somebody who is in their home region.
-import { choose, languageOf } from './choose';
-import type { Rule, Switch } from './rule';
-import { type Answer, forSite, type Settings } from './settings';
+import { type Choice, choose, chooseWithoutAsking, languageOf } from './choose';
+import { localesOf, type Rule } from './rule';
+import { type Answer, anywhere, forSite, type Settings } from './settings';
 
 export type Preview =
   | { result: 'stays' }
@@ -12,21 +12,6 @@ export type Preview =
       /** Whether that is in another region. */
       elsewhere: boolean;
     };
-
-function localesOf(sw: Switch): string[] {
-  switch (sw.type) {
-    case 'prefix':
-    case 'suffix':
-      return Object.keys(sw.versions);
-    case 'pages':
-      return sw.pages.flatMap((page) => Object.keys(page));
-    case 'query':
-      return [...Object.keys(sw.versions), ...(sw.default ? [sw.default] : [])];
-    case 'cookie':
-      // Not built yet, so it changes nothing.
-      return [];
-  }
-}
 
 /** Undefined when the site has no version for the home region. */
 export function preview(
@@ -52,13 +37,17 @@ export function preview(
   if (current === undefined) return undefined;
   if (answer === 'off') return { result: 'stays' };
 
-  const own = forSite(settings, answer);
-  const choice = choose(versions, current, own, oneStore);
-  if (!choice) return { result: 'stays' };
-  const asks = choice.storeChange && own.storeChange === 'ask';
-  return {
-    result: asks ? 'asks' : 'opens',
+  const shown = (result: 'opens' | 'asks', choice: Choice): Preview => ({
+    result,
     to: choice.to,
     elsewhere: choice.storeChange,
-  };
+  });
+  const own = forSite(settings, rule, answer);
+  const choice = choose(versions, current, own, oneStore);
+  if (choice && chooseWithoutAsking(versions, current, own, oneStore)) {
+    return shown('opens', choice);
+  }
+  if (own.storeChange === 'never') return { result: 'stays' };
+  const asked = choose(versions, current, anywhere(own, rule), oneStore);
+  return asked ? shown('asks', asked) : { result: 'stays' };
 }

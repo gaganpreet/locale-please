@@ -6,7 +6,7 @@ The goal is a browser extension that shows a website in the language you prefer,
 
 ## What it is meant to do
 
-- You set your languages, your home region and fallback regions.
+- It starts with the languages of your browser and the region of your time zone. You can change both, and list other regions you prefer.
 - On a site with a version that suits you better, it takes you there, using the site's own language versions.
 - If the switch would change the shop you are buying from, your setting decides: ask (with a small label on the page), always or never.
 - You can show the original, turn it off for a site, or pause it.

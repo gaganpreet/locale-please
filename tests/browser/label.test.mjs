@@ -144,6 +144,20 @@ describe(`label in ${BROWSER}`, { timeout: 150_000 }, () => {
     assert.deepEqual(names(await tab.label()), ['close', 'once']);
   });
 
+  it('offers a country that is not listed, also without "ask"', slow, async () => {
+    for (const storeChange of ['ask', 'always']) {
+      await extension.store({ settings: { ...ASK, fallback: [], storeChange } });
+      await settle();
+      const tab = await extension.openTab(GODADDY_NL);
+      assert.match((await tab.offers()).all, /\(Ireland site\)/);
+    }
+    // The answer allows that country for this site.
+    const tab = await switched();
+    await tab.pressLabel('always');
+    await tab.offers(/will open in English/);
+    await (await extension.openTab()).visit(GODADDY_NL, GODADDY_EN);
+  });
+
   it('does not come where there is nothing to offer', slow, async () => {
     sites.page('start.example/', `<iframe src="${GODADDY_NL}"></iframe>`);
     const addresses = [

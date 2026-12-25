@@ -1,5 +1,5 @@
 import { browser } from 'wxt/browser';
-import { domainOf, offerFor, remember, take } from '../../src/browser/answers';
+import { domainOf, findOffer, remember, take } from '../../src/browser/answers';
 import {
   addException,
   hasException,
@@ -9,6 +9,7 @@ import { languageOfVersion, siteName } from '../../src/browser/names';
 import { rules } from '../../src/browser/rules';
 import { load, save } from '../../src/browser/storage';
 import { readTab, writeTab } from '../../src/browser/tab-state';
+import { languageOf } from '../../src/core/choose';
 import { ruleFor, versionAt } from '../../src/core/locate';
 
 const element = (id: string) => document.getElementById(id) as HTMLElement;
@@ -36,7 +37,7 @@ async function look() {
   const switched = from && was && is && was !== is ? { from, was, is } : undefined;
   // Switched because the user took a suggestion.
   const once = switched && taken?.rule === rule?.id && taken?.from === from;
-  const offered = url ? await offerFor(tabId, url) : undefined;
+  const offered = url ? await findOffer(tabId, url) : undefined;
   // Taken before, but the site opened this page instead.
   const refused = offered && taken?.refused && taken.rule === rule?.id;
   const isPrivate = tab?.incognito === true;
@@ -115,6 +116,7 @@ function describe(view: View): Shown {
     );
   }
   if (offered) {
+    const refusedAll = settings.storeChange === 'never';
     const language = languageOfVersion(offered.to);
     const here = versionAt(rule, url);
     if (view.refused) {
@@ -126,14 +128,29 @@ function describe(view: View): Shown {
     }
     return shown(
       `${language} is available, on the ${siteName(offered.to)}`,
-      `${here ? `You’re on the ${languageOfVersion(here)} page. ` : ''}The ${language} one is for another region, so prices and delivery can differ.`,
+      `${here ? `You’re on the ${languageOfVersion(here)} page. ` : ''}${refusedAll ? 'You chose never to open the sites of other countries.' : `The ${language} one is for another country, so prices and delivery can differ.`}`,
       { once: `Switch to ${language}`, always: `Always on ${domain}`, never },
     );
   }
-  return shown('Nothing to change on this page', `${domain} is fine as it is.`, {
-    ...forget,
-    never,
-  });
+  const here = versionAt(rule, url);
+  const reads = settings.languages.some(
+    (tag) =>
+      here && languageOf(new Intl.Locale(tag)) === languageOf(new Intl.Locale(here)),
+  );
+  return here && reads
+    ? shown(
+        `This page is in ${languageOfVersion(here)}`,
+        'That is one of your languages.',
+        {
+          ...forget,
+          never,
+        },
+      )
+    : shown(
+        'Nothing to offer on this page',
+        'No version that you read was found, or it is a page that is left alone, such as login or payment.',
+        { ...forget, never },
+      );
 }
 
 let view: View;
@@ -156,7 +173,7 @@ async function show() {
     const saves = id === 'always' || id === 'again' || id === 'never';
     button.hidden = text === undefined || (isPrivate && saves);
     button.textContent = text ?? '';
-    button.classList.toggle('primary', id === Object.keys(buttons)[0]);
+    button.classList.toggle('primary', id !== 'never' && id === Object.keys(buttons)[0]);
   }
   element('pause').hidden = !settings || isPrivate;
   element('pause').textContent = paused ? 'Resume' : 'Pause everywhere';
@@ -185,7 +202,7 @@ const actions: Record<string, (view: View) => Promise<unknown>> = {
     const tab = await readTab(tabId);
     await writeTab(tabId, { ...tab, aside: tab.aside.filter((id) => id !== rule.id) });
     // Without a redirect for this site, the user has just answered the question.
-    const offered = await offerFor(tabId, url);
+    const offered = await findOffer(tabId, url);
     if (offered) await take(tabId, url, offered, false);
     else await browser.tabs.reload(tabId);
   },

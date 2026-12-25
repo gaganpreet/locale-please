@@ -196,7 +196,11 @@ describe(`exceptions in ${BROWSER}`, { timeout: 120_000 }, () => {
       await tab.page.evaluate((to) => history.pushState(null, '', to), path);
       await waitFor(async () => (await tab.badge()) === '', 'no badge');
       popup = await tab.popup();
-      assert.match((await popup.shows('never', 'pause')).body, /nothing/i, path);
+      assert.match(
+        (await popup.shows('never', 'pause')).body,
+        /nothing|page is in English/i,
+        path,
+      );
       await popup.close();
     }
   });

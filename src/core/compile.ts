@@ -240,7 +240,7 @@ function neverRedirectPrivatePages(domains: string[]): UrlRule[] {
 export function compile(rules: Rule[], settings: Settings, sites: Sites = {}): UrlRule[] {
   const used = rules.filter((rule) => sites[rule.id] !== 'off');
   const compiled = used.flatMap((rule) => {
-    const own = forSite(settings, sites[rule.id]);
+    const own = forSite(settings, rule, sites[rule.id]);
     return rule.switches.flatMap((sw) => compileSwitch(sw, rule.domains, own));
   });
   if (compiled.length === 0) return [];

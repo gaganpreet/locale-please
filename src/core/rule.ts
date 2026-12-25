@@ -297,3 +297,19 @@ export function parseRule(
 export function needsApproval(rule: Rule): boolean {
   return rule.domains.length > 1 || rule.switches.some((sw) => sw.type === 'cookie');
 }
+
+/** The versions that a switch can go to. */
+export function localesOf(sw: Switch): string[] {
+  switch (sw.type) {
+    case 'prefix':
+    case 'suffix':
+      return Object.keys(sw.versions);
+    case 'pages':
+      return sw.pages.flatMap((page) => Object.keys(page));
+    case 'query':
+      return [...Object.keys(sw.versions), ...(sw.default ? [sw.default] : [])];
+    case 'cookie':
+      // Not built yet, so it changes nothing.
+      return [];
+  }
+}

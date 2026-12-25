@@ -37,6 +37,15 @@ describe('preview', () => {
   it.each<[string, Rule, Partial<Settings>, 'always' | 'off' | undefined, object?]>([
     ['another region', abroad, {}, undefined, asks],
     ['without asking', abroad, { storeChange: 'always' }, undefined, opens],
+    ['not listed', abroad, { fallback: [] }, undefined, asks],
+    [
+      'not listed, without asking',
+      abroad,
+      { fallback: [], storeChange: 'always' },
+      undefined,
+      asks,
+    ],
+    ['not listed, answered "always"', abroad, { fallback: [] }, 'always', opens],
     ['never', abroad, { storeChange: 'never' }, undefined, stays],
     ['answered "always"', abroad, {}, 'always', opens],
     ['"always" over "never"', abroad, { storeChange: 'never' }, 'always', opens],

@@ -70,7 +70,14 @@ describe('parseSites', () => {
 
 describe('forSite', () => {
   it('switches without asking only where that was answered', () => {
-    expect(forSite(good, 'always').storeChange).toBe('always');
-    expect(forSite(good, undefined)).toEqual(good);
+    const rule = {
+      id: 'site',
+      domains: ['example.com'],
+      switches: [{ type: 'prefix' as const, versions: { 'en-IE': 'www.example.com' } }],
+    };
+    const always = forSite(good, rule, 'always');
+    expect(always.storeChange).toBe('always');
+    expect(always.others).toContain('IE');
+    expect(forSite(good, rule)).toEqual(good);
   });
 });
