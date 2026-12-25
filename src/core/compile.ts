@@ -2,7 +2,8 @@ import { chooseWithoutAsking } from './choose';
 import type { Rule, Switch } from './rule';
 import type { Settings } from './settings';
 
-// The result is used as the browsers' declarativeNetRequest rules.
+// The result is used as the browsers' declarativeNetRequest rules. Browsers match them
+// on the whole address, with the part after "#", so every pattern has to allow for it.
 
 type Redirect =
   | { regexSubstitution: string }
@@ -71,7 +72,6 @@ function urlRule(
 
 const escapeRegex = (s: string) => s.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&');
 const escapeSubstitution = (s: string) => s.replaceAll('\\', '\\\\');
-const anyOf = (values: string[]) => `(?:${values.map(escapeRegex).join('|')})`;
 
 /** The address each version goes to, for the versions that are redirected. */
 function targets(
@@ -118,21 +118,21 @@ function compilePrefix(sw: PrefixSwitch, domains: string[], settings: Settings) 
     const target = addresses[to.get(locale) ?? ''];
     return {
       text: address,
-      regex: `^https?://${escapeRegex(address)}([/?].*)?$`,
+      regex: `^https?://${escapeRegex(address)}([/?#].*)?$`,
       to: target === undefined ? undefined : `https://${escapeSubstitution(target)}\\1`,
     };
   });
   const isInside = (inner: string, outer: string) => inner.startsWith(`${outer}/`);
 
-  const excepted = (sw.except ?? []).length
-    ? Object.values(addresses).map((address) =>
-        urlRule(
-          PRIORITY.neverRedirect,
-          `^https?://${escapeRegex(address)}/${anyOf(sw.except ?? [])}([/?].*)?$`,
-          domains,
-        ),
-      )
-    : [];
+  const excepted = Object.values(addresses).flatMap((address) =>
+    (sw.except ?? []).map((path) =>
+      urlRule(
+        PRIORITY.neverRedirect,
+        `^https?://${escapeRegex(`${address}/${path}`)}(?:[/?#]|$)`,
+        domains,
+      ),
+    ),
+  );
   return [...excepted, ...longestFirst(parts, isInside, domains)];
 }
 
@@ -141,12 +141,12 @@ function compileSuffix(sw: SuffixSwitch, domains: string[], settings: Settings) 
   const to = targets(Object.keys(suffixes), settings, sw.oneStore);
   // A host alone needs a slash after it; a path given in "on" may end right there.
   const parts = sw.on.flatMap((address) => {
-    const before = `${escapeRegex(address)}${address.includes('/') ? '(?:/[^?]*)?' : '/[^?]*'}`;
+    const before = `${escapeRegex(address)}${address.includes('/') ? '(?:/[^?#]*)?' : '/[^?#]*'}`;
     return Object.entries(suffixes).map(([locale, suffix]) => {
       const target = suffixes[to.get(locale) ?? ''];
       return {
         text: suffix,
-        regex: `^https?://(${before})${escapeRegex(suffix)}(\\?.*)?$`,
+        regex: `^https?://(${before})${escapeRegex(suffix)}([?#].*)?$`,
         to:
           target === undefined
             ? undefined
@@ -165,7 +165,7 @@ function compilePages(sw: PagesSwitch, domains: string[], settings: Settings) {
     const to = targets(Object.keys(addresses), settings, sw.oneStore);
     return [...to].map(([from, target]) => {
       const source = escapeRegex((addresses[from] ?? '').replace(/\/$/, ''));
-      return urlRule(PRIORITY.exactPage, `^https?://${source}/?(\\?.*)?$`, domains, {
+      return urlRule(PRIORITY.exactPage, `^https?://${source}/?([?#].*)?$`, domains, {
         regexSubstitution: `https://${escapeSubstitution(addresses[target] ?? '')}\\1`,
       });
     });
@@ -176,7 +176,6 @@ function compileQuery(sw: QuerySwitch, domains: string[], settings: Settings) {
   const values = sw.versions;
   const locales = [...new Set([...Object.keys(values), sw.default ?? []].flat())];
   const to = targets(locales, settings, sw.oneStore);
-  const pages = `^https?://${anyOf(sw.on)}(?:/[^?]*)?`;
   const param = escapeRegex(sw.param);
 
   const change = (target: string): Redirect => {
@@ -192,25 +191,28 @@ function compileQuery(sw: QuerySwitch, domains: string[], settings: Settings) {
     };
   };
 
-  const rules: UrlRule[] = [];
-  for (const [locale, value] of Object.entries(values)) {
-    const target = to.get(locale);
-    if (target === undefined) continue;
-    const regex = `${pages}\\?(?:.*&)?${param}=${escapeRegex(value)}(?:&.*)?$`;
-    rules.push(urlRule(PRIORITY.replaceParam, regex, domains, change(target)));
-  }
+  return sw.on.flatMap((address) => {
+    const page = `^https?://${escapeRegex(address)}(?:/[^?#]*)?`;
+    const rules: UrlRule[] = [];
+    for (const [locale, value] of Object.entries(values)) {
+      const target = to.get(locale);
+      if (target === undefined) continue;
+      const regex = `${page}\\?(?:[^#]*&)?${param}=${escapeRegex(value)}(?:[&#]|$)`;
+      rules.push(urlRule(PRIORITY.replaceParam, regex, domains, change(target)));
+    }
 
-  const whenAbsent = sw.default === undefined ? undefined : to.get(sw.default);
-  if (whenAbsent !== undefined) {
-    // A regular expression cannot say "without this parameter", so one rule
-    // takes every page and a stronger one keeps those that have it.
-    const present = `${pages}\\?(?:.*&)?${param}(?:[=&].*)?$`;
-    rules.push(urlRule(PRIORITY.paramPresent, present, domains));
-    rules.push(
-      urlRule(PRIORITY.addParam, `${pages}(?:\\?.*)?$`, domains, change(whenAbsent)),
-    );
-  }
-  return rules;
+    const whenAbsent = sw.default === undefined ? undefined : to.get(sw.default);
+    if (whenAbsent !== undefined) {
+      // A regular expression cannot say "without this parameter", so one rule
+      // takes every page and a stronger one keeps those that have it.
+      const present = `${page}\\?(?:[^#]*&)?${param}(?:[=&#]|$)`;
+      rules.push(urlRule(PRIORITY.paramPresent, present, domains));
+      rules.push(
+        urlRule(PRIORITY.addParam, `${page}(?:[?#]|$)`, domains, change(whenAbsent)),
+      );
+    }
+    return rules;
+  });
 }
 
 function compileSwitch(sw: Switch, domains: string[], settings: Settings): UrlRule[] {
@@ -231,7 +233,7 @@ function compileSwitch(sw: Switch, domains: string[], settings: Settings): UrlRu
 function neverRedirectPrivatePages(domains: string[]): UrlRule[] {
   return PRIVATE_WORDS.flatMap((words) => [
     urlRule(PRIORITY.neverRedirect, `^https?://(?:${words})\\.`, domains),
-    urlRule(PRIORITY.neverRedirect, `^https?://[^?]*/(?:${words})(?:[/.?]|$)`, domains),
+    urlRule(PRIORITY.neverRedirect, `^https?://[^?#]*/(?:${words})(?:[/.?#]|$)`, domains),
   ]);
 }
 

@@ -6,6 +6,13 @@ import { isLanguageTag } from './language-tag';
 const SENSITIVE_NAME = /sess|auth|token|csrf|xsrf|jwt|login|passw/i;
 const HOST = /^[a-z0-9-]+(\.[a-z0-9-]+)*$/;
 const DOMAIN = /^[a-z0-9-]+(\.[a-z0-9-]+)+$/;
+// Endings such as "co.uk" are shared by unrelated sites.
+const SHARED_ENDING = /^(ac|co|com|edu|gov|net|org)\.[a-z]{2}$/;
+// Chromium refuses all rules when one regular expression gets too large. Measured:
+// every combination of these lengths still fits.
+const MAX_ADDRESS = 72;
+const MAX_ON = 40;
+const MAX_VALUE = 20;
 // Printable ASCII only, which is all that the browsers accept in a redirect rule.
 const PRINTABLE_ASCII = /^[!-~]+$/;
 
@@ -24,7 +31,7 @@ function isPlain(text: string): boolean {
 const hostOf = (address: string) => address.split('/', 1)[0] ?? '';
 
 function isAddress(address: string): boolean {
-  return isPlain(address) && HOST.test(hostOf(address));
+  return isPlain(address) && address.length <= MAX_ADDRESS && HOST.test(hostOf(address));
 }
 
 function isHttpsAddress(url: string): boolean {
@@ -40,7 +47,13 @@ const locale = v.pipe(
   v.string(),
   v.check(isLocale, 'is not a locale in standard form, such as "en-IE"'),
 );
-const page = v.pipe(v.string(), v.check(isAddress, 'must be a host, or a host and path'));
+const page = v.pipe(
+  v.string(),
+  v.check(
+    isAddress,
+    `must be a host, or a host and path, of at most ${MAX_ADDRESS} characters`,
+  ),
+);
 const prefix = v.pipe(
   page,
   v.check((s) => !s.endsWith('/'), 'must not end in a slash'),
@@ -48,12 +61,13 @@ const prefix = v.pipe(
 const exceptPath = v.pipe(
   v.string(),
   v.check(
-    (s) => isPlain(s) && !s.startsWith('/') && !s.endsWith('/'),
-    'must be a path without a slash at either end',
+    (s) => isPlain(s) && s.length <= MAX_VALUE && !s.startsWith('/') && !s.endsWith('/'),
+    `must be a path of at most ${MAX_VALUE} characters, without a slash at either end`,
   ),
 );
 const suffix = v.pipe(
   v.string(),
+  v.maxLength(MAX_VALUE, `must be at most ${MAX_VALUE} characters`),
   v.check(isPlain, 'must be the end of a path, such as ".en-gb.html"'),
 );
 
@@ -89,7 +103,10 @@ function atLeastTwo<T extends v.GenericSchema<string, string>>(value: T) {
 }
 
 const oneStore = v.optional(v.boolean());
-const on = v.pipe(v.array(prefix), v.minLength(1, 'must not be empty'));
+const on = v.pipe(
+  v.array(v.pipe(prefix, v.maxLength(MAX_ON, `must be at most ${MAX_ON} characters`))),
+  v.minLength(1, 'must not be empty'),
+);
 
 const prefixSwitch = v.strictObject({
   type: v.literal('prefix'),
@@ -112,16 +129,23 @@ const pagesSwitch = v.strictObject({
   oneStore,
 });
 
+const parameterValue = v.pipe(
+  text,
+  v.maxLength(MAX_VALUE, `must be at most ${MAX_VALUE} characters`),
+  v.regex(PRINTABLE_ASCII, 'may only hold plain letters, digits and signs'),
+);
+
 const querySwitch = v.pipe(
   v.strictObject({
     type: v.literal('query'),
     on,
     param: v.pipe(
       v.string(),
+      v.maxLength(MAX_VALUE, `must be at most ${MAX_VALUE} characters`),
       v.regex(/^[A-Za-z0-9_.-]+$/, 'may only hold letters, digits, "_", "." and "-"'),
       v.check((s) => !SENSITIVE_NAME.test(s), 'looks like a session or login parameter'),
     ),
-    versions: versions(text, (s) => s),
+    versions: versions(parameterValue, (s) => s),
     default: v.optional(locale),
     oneStore,
   }),
@@ -176,7 +200,13 @@ const verifiedSwitch = v.pipe(
 const ruleSchema = v.strictObject({
   id: v.pipe(v.string(), v.regex(/^[a-z0-9-]+$/, 'may only hold a-z, 0-9 and "-"')),
   domains: v.pipe(
-    v.array(v.pipe(v.string(), v.regex(DOMAIN, 'must be a domain with a dot'))),
+    v.array(
+      v.pipe(
+        v.string(),
+        v.regex(DOMAIN, 'must be a domain with a dot'),
+        v.check((s) => !SHARED_ENDING.test(s), 'is shared by unrelated sites'),
+      ),
+    ),
     v.minLength(1, 'must not be empty'),
   ),
   switches: v.pipe(

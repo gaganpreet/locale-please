@@ -56,9 +56,8 @@ function transformQuery(original: string, redirect: Redirect): string {
 /** The address the browser would redirect to, or undefined when it stays. */
 export function applyRules(rules: UrlRule[], address: string): string | undefined {
   const url = new URL(address);
-  const fragment = url.hash;
-  url.hash = '';
-  const bare = url.href;
+  // The fragment is part of what browsers match. Seen in Chromium and Firefox.
+  const full = url.href;
 
   const matching = rules.filter((rule) => {
     const { regexFilter, requestDomains } = rule.condition;
@@ -66,7 +65,7 @@ export function applyRules(rules: UrlRule[], address: string): string | undefine
     const onDomain = requestDomains.some(
       (domain) => url.hostname === domain || url.hostname.endsWith(`.${domain}`),
     );
-    return onDomain && new RegExp(regexFilter, 'i').test(bare);
+    return onDomain && new RegExp(regexFilter, 'i').test(full);
   });
   const priority = Math.max(...matching.map((rule) => rule.priority));
   const top = matching.filter((rule) => rule.priority === priority);
@@ -76,19 +75,19 @@ export function applyRules(rules: UrlRule[], address: string): string | undefine
     top.map(({ action, condition }) => {
       if (action.type !== 'redirect') throw new Error('unreachable');
       const { redirect } = action;
-      if (!('regexSubstitution' in redirect)) return transformQuery(bare, redirect);
-      const match = bare.match(new RegExp(condition.regexFilter, 'i'));
+      if (!('regexSubstitution' in redirect)) return transformQuery(full, redirect);
+      const match = full.match(new RegExp(condition.regexFilter, 'i'));
       if (!match) throw new Error('unreachable');
       const start = match.index ?? 0;
       const replaced =
-        bare.slice(0, start) +
+        full.slice(0, start) +
         substitute(redirect.regexSubstitution, match) +
-        bare.slice(start + match[0].length);
+        full.slice(start + match[0].length);
       return new URL(replaced).href;
     }),
   );
   // Browsers do not promise which of two equal rules wins.
   if (targets.size > 1) throw new Error(`Ambiguous rules for ${address}`);
   const [target] = targets;
-  return target === undefined ? undefined : target + fragment;
+  return target;
 }

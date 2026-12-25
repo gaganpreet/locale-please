@@ -28,10 +28,25 @@ The user can show the original once, turn a site off, or pause everything. Choos
 A site rule is a data file in `rules/`, one per service. It lists the versions a site has, without a direction, so any of them can be the start or the target:
 
     {
-      "type": "prefix",
-      "versions": { "nl-NL": "www.apple.com/nl", "en-IE": "www.apple.com/ie" },
-      "except": ["shop"]
+      "id": "apple",
+      "domains": ["apple.com"],
+      "switches": [
+        {
+          "type": "prefix",
+          "versions": { "nl-NL": "www.apple.com/nl", "en-IE": "www.apple.com/ie" },
+          "except": ["shop"]
+        }
+      ],
+      "examples": [
+        {
+          "prefer": "en-IE",
+          "from": "https://www.apple.com/nl/iphone/",
+          "to": "https://www.apple.com/ie/iphone/"
+        }
+      ]
     }
+
+The examples are tests. `prefer` is the visitor: here somebody who reads English and lives in Ireland.
 
 | Type | What decides the version |
 |---|---|

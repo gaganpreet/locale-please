@@ -228,6 +228,39 @@ describe('parseRule rejects', () => {
         /switch|version|prefix|example/i,
       ],
     ),
+    ['a shared ending as domain', { ...base, domains: ['co.uk'] }, /domains/],
+    ['a backslash', withPrefix('www.example.com/a\\b'), /version/],
+    [
+      'two versions that differ only in case',
+      withSwitch({
+        type: 'prefix',
+        versions: { nl: 'example.com/A', en: 'example.com/a' },
+      }),
+      /version/,
+    ],
+    // Each of these makes Chromium or Firefox refuse all rules, not only this one.
+    ['a long address', withPrefix(`www.example.com/${'a'.repeat(80)}`), /version/],
+    ['a long exception', withSwitch({ ...prefix, except: ['a'.repeat(21)] }), /except/],
+    [
+      'a long ending',
+      withSwitch({ ...suffix, versions: { nl: '.a', en: 'a'.repeat(21) } }),
+      /version/,
+    ],
+    [
+      'a long value',
+      withSwitch({ ...query, versions: { nl: 'a'.repeat(21) } }),
+      /version/,
+    ],
+    [
+      'a long address in on',
+      withSwitch({ ...query, on: [`example.com/${'a'.repeat(30)}`] }),
+      /on/,
+    ],
+    [
+      'a value with accents',
+      withSwitch({ ...query, versions: { fr: 'français' } }),
+      /version/,
+    ],
     ...secrets.map(
       (name): Bad => [
         `the cookie ${name}`,

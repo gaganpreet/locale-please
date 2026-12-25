@@ -108,7 +108,6 @@ describe('all rules', () => {
     ['kayak', 'prefix'],
     ['rabobank', 'pages'],
     ['expedia', 'query'],
-    ['reddit', 'query'],
     ['booking', 'suffix'],
     ['amazon', 'cookie'],
   ])('has %s with a %s switch', (id, type) => {
@@ -137,16 +136,28 @@ describe('for English, at home in NL with fallback IE', () => {
     ['https://www.kayak.nl/flights', 'https://www.kayak.ie/flights'],
     ['https://www.rabobank.nl/particulieren', 'https://www.rabobank.nl/en/personal'],
     ['https://www.expedia.nl/Hotels', 'https://www.expedia.nl/Hotels?langid=2057'],
-    [
-      'https://www.reddit.com/r/x/comments/1/?tl=nl',
-      'https://www.reddit.com/r/x/comments/1/',
-    ],
+    // The part after "#" is no way around a rule.
+    ['https://www.apple.com/nl/shop#x', undefined],
+    ['https://www.apple.com/nl/login#x', undefined],
+    ['https://www.klm.nl/account#x', undefined],
+    ['https://www.klm.nl/en#x', undefined],
+    ['https://www.rabobank.nl/particulieren#x', 'https://www.rabobank.nl/en/personal#x'],
+    ['https://www.expedia.nl/?langid=2057#x', undefined],
+    ['https://www.booking.com/x.nl.html#x', 'https://www.booking.com/x.en-gb.html#x'],
     [
       'https://www.booking.com/hotel/nl/x.nl.html',
       'https://www.booking.com/hotel/nl/x.en-gb.html',
     ],
   ])('%s', (from, to) => {
     expect(applyRules(compiled(), from)).toBe(to);
+  });
+
+  // Two Dutch pages share this English one, and the first in the file is used.
+  it('goes the other way for somebody who prefers Dutch', () => {
+    const dutch = compile(files.map(load), { ...prefs, languages: ['nl'] });
+    expect(applyRules(dutch, 'https://www.rabobank.nl/en/personal')).toBe(
+      'https://www.rabobank.nl/particulieren',
+    );
   });
 
   it('does not move to another store unasked', () => {
