@@ -1,0 +1,34 @@
+{
+  "id": "abnamro",
+  "domains": ["abnamro.nl"],
+  "switches": [
+    {
+      "type": "pages",
+      "pages": [
+        {
+          "nl-NL": "www.abnamro.nl/nl/prive/index.html",
+          "en-NL": "www.abnamro.nl/en/personal/index.html"
+        },
+        {
+          "nl-NL": "www.abnamro.nl/nl/prive/hypotheken/index.html",
+          "en-NL": "www.abnamro.nl/en/personal/mortgages/index.html"
+        },
+        {
+          "nl-NL": "www.abnamro.nl/nl/prive/sparen/index.html",
+          "en-NL": "www.abnamro.nl/en/personal/savings/index.html"
+        },
+        {
+          "nl-NL": "www.abnamro.nl/nl/prive/betalen/index.html",
+          "en-NL": "www.abnamro.nl/en/personal/payments/index.html"
+        }
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "prefer": "en-NL",
+      "from": "https://www.abnamro.nl/nl/prive/index.html",
+      "to": "https://www.abnamro.nl/en/personal/index.html"
+    }
+  ]
+}
