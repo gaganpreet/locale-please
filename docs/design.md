@@ -70,12 +70,12 @@ Contributed rules are limited, in CI and again when loaded:
 | Need | How |
 |---|---|
 | Redirects | The browser's own redirect rules (`declarativeNetRequest`), generated from the site rules and settings |
-| Exceptions | Higher-priority "allow" rules for one tab or site |
+| Exceptions | For one tab, a higher-priority "allow" rule. For a site that is off, its rules are left out |
 | Cookies | Set in the tab's own cookie store, read back, then one reload at most |
 | Language links | A content script |
 
 - **Redirect rules run in the browser, before the request.** The Back button stays clean and form posts are not touched. If a site sends the visitor straight back, the browser stops with an error, and an "allow" rule for that tab opens the original.
-- **Try once.** If the site or another add-on undoes a change, stop and say so in the popup.
+- **Try once.** If a change is undone, by the user on the site, by the site or by another add-on, open the original, leave that tab alone and say so in the popup.
 - **No interface inside web pages.** Blockers could hide or click it.
 - **Login, account and payment pages are never redirected.** A language cookie may still apply there.
 - **A cookie that already holds another region or currency is left alone.**

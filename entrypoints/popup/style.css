@@ -1,0 +1,13 @@
+body {
+  min-width: 17rem;
+  max-width: 22rem;
+}
+
+.actions {
+  display: grid;
+  gap: 0.5rem;
+}
+
+footer {
+  margin: 0.75rem 0 0;
+}
