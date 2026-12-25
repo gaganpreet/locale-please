@@ -1,0 +1,21 @@
+tests/unit/locate.test.ts
+  s_a23c7f5d787214::t_41fd86e83970cf 1-202
+tests/unit/settings.test.ts
+  s_a23c7f5d787214::t_db3611c2247e60 1-46
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "8b5210f5ece99c3a910dfdf34d503242e009861f",
+  "prompts": {},
+  "sessions": {
+    "s_a23c7f5d787214": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "20ababbc-3c30-4ea5-84f5-3cf8292a5618",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Gagan <815873+gaganpreet@users.noreply.github.com>"
+    }
+  }
+}
