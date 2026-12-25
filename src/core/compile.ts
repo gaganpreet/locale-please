@@ -1,6 +1,6 @@
 import { chooseWithoutAsking } from './choose';
 import type { Rule, Switch } from './rule';
-import type { Settings } from './settings';
+import { forSite, type Settings, type Sites } from './settings';
 
 // The result is used as the browsers' declarativeNetRequest rules. Browsers match them
 // on the whole address, with the part after "#", so every pattern has to allow for it.
@@ -237,10 +237,12 @@ function neverRedirectPrivatePages(domains: string[]): UrlRule[] {
   ]);
 }
 
-export function compile(rules: Rule[], settings: Settings): UrlRule[] {
-  const compiled = rules.flatMap((rule) =>
-    rule.switches.flatMap((sw) => compileSwitch(sw, rule.domains, settings)),
-  );
+export function compile(rules: Rule[], settings: Settings, sites: Sites = {}): UrlRule[] {
+  const used = rules.filter((rule) => sites[rule.id] !== 'off');
+  const compiled = used.flatMap((rule) => {
+    const own = forSite(settings, sites[rule.id]);
+    return rule.switches.flatMap((sw) => compileSwitch(sw, rule.domains, own));
+  });
   if (compiled.length === 0) return [];
 
   // Where two maps share a source address, the first one decides.
@@ -249,6 +251,6 @@ export function compile(rules: Rule[], settings: Settings): UrlRule[] {
     const { regexFilter } = rule.condition;
     if (!unique.has(regexFilter)) unique.set(regexFilter, rule);
   }
-  const domains = [...new Set(rules.flatMap((rule) => rule.domains))];
+  const domains = [...new Set(used.flatMap((rule) => rule.domains))];
   return [...neverRedirectPrivatePages(domains), ...unique.values()];
 }

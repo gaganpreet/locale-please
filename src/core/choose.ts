@@ -11,7 +11,7 @@ interface Version {
 }
 
 /** Language plus script, so that the two ways of writing a language stay apart. */
-function languageOf(locale: Intl.Locale): string {
+export function languageOf(locale: Intl.Locale): string {
   const { language, script } = locale.maximize();
   return `${language}-${script}`;
 }

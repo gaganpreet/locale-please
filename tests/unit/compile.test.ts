@@ -9,7 +9,13 @@ const settings = (
   home = 'NL',
   storeChange: Settings['storeChange'] = 'always',
   fallback: string[] = [],
-): Settings => ({ languages: [language], home, fallback, storeChange });
+): Settings => ({
+  languages: [language],
+  home,
+  fallback,
+  storeChange,
+  suggestions: true,
+});
 
 function rule(...switches: object[]) {
   const onlyForValidation = {
@@ -411,5 +417,27 @@ describe('compile', () => {
     if (!parsed.ok) return;
     const result = applyRules(compile([parsed.rule], settings('en')), `${W}/a.nl`);
     expect(result).toBe(new URL(`${W}/a.\\1`).href);
+  });
+});
+
+describe('answers per site', () => {
+  const sw = {
+    type: 'prefix',
+    versions: { 'nl-NL': 'www.example.com/nl', 'en-IE': 'www.example.com/en' },
+  };
+  const ask = settings('en', 'NL', 'ask', ['IE']);
+  const visit = (prefs: Settings, sites?: Parameters<typeof compile>[2]) =>
+    applyRules(compile([rule(sw)], prefs, sites), `${W}/nl`);
+
+  it('switches a site answered "always" without asking', () => {
+    expect(visit(ask)).toBeUndefined();
+    expect(visit(ask, { site: 'always' })).toBe(`${W}/en`);
+    expect(visit({ ...ask, storeChange: 'never' }, { site: 'always' })).toBe(`${W}/en`);
+    expect(visit(ask, { other: 'always' })).toBeUndefined();
+  });
+
+  it('has no rules for a site answered "off"', () => {
+    const always = { ...ask, storeChange: 'always' as const };
+    expect(compile([rule(sw)], always, { site: 'off' })).toEqual([]);
   });
 });

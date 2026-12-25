@@ -56,7 +56,11 @@ const sites = () => [
 
 // Addresses without "https://www.". A missing target means the page stays.
 type Visit = [from: string, to?: string];
-type Profile = [name: string, settings: Omit<Settings, 'storeChange'>, visits: Visit[]];
+type Profile = [
+  name: string,
+  settings: Omit<Settings, 'storeChange' | 'suggestions'>,
+  visits: Visit[],
+];
 
 const profiles: Profile[] = [
   [
@@ -134,7 +138,11 @@ const full = (path: string) => `https://www.${path}/item?id=1`;
 
 describe.each(profiles)('%s', (_, settings, visits) => {
   it.each(visits)('%s -> %s', (from, to) => {
-    const compiled = compile(sites(), { ...settings, storeChange: 'always' });
+    const compiled = compile(sites(), {
+      ...settings,
+      storeChange: 'always',
+      suggestions: true,
+    });
     expect(applyRules(compiled, full(from))).toBe(to && full(to));
     if (to) expect(applyRules(compiled, full(to))).toBeUndefined();
   });
