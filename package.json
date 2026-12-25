@@ -1,0 +1,32 @@
+{
+  "name": "locale-please",
+  "description": "Shows websites in the language you prefer, when the site offers it.",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@11.29.1+sha512.c13adfdbf6ba9addb9714ca4dc9538819d49c16ed3f142ff1d509c259df825378f6884aa6c673b0c67ded5d08e7ca5e052393a4d638f72ef3981472989836c73",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "pnpm build:chrome && pnpm build:firefox",
+    "build:chrome": "wxt build -b chrome --mv3",
+    "build:firefox": "wxt build -b firefox --mv3",
+    "typecheck": "wxt prepare && tsc --noEmit && tsc --noEmit -p src/core",
+    "lint": "biome check",
+    "test": "vitest run",
+    "test:browser": "node --test tests/browser/",
+    "zip": "wxt zip -b chrome --mv3 && wxt zip -b firefox --mv3",
+    "check:firefox": "web-ext lint --source-dir .output/firefox-mv3 --warnings-as-errors",
+    "check:sources": "node scripts/check-sources.mjs"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "puppeteer": "26.3.0",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2",
+    "web-ext": "10.10.0",
+    "wxt": "0.21.5"
+  }
+}

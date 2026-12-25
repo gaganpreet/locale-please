@@ -1,0 +1,46 @@
+name: New site
+description: Ask for a site to be supported.
+title: "New site: "
+labels: ["new site"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public. **Remove personal data from every address before you paste it**: names, email addresses, order or account numbers, and tokens. When in doubt, delete everything from the `?` onwards.
+  - type: input
+    id: site
+    attributes:
+      label: Site
+      placeholder: example.com
+    validations:
+      required: true
+  - type: textarea
+    id: addresses
+    attributes:
+      label: The same page in each language version
+      description: One per line, starting with the language and region. Use the site's own language switcher, and copy the address of each version you saw.
+      placeholder: |
+        nl-NL https://www.example.com/nl/shoes
+        en-IE https://www.example.com/ie/shoes
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: For example, the address stays the same when you switch language, or the prices or the shop change too.
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and version
+      placeholder: Chrome 156 on Linux
+    validations:
+      required: true
+  - type: input
+    id: date
+    attributes:
+      label: Date tested
+      description: Use YYYY-MM-DD.
+      placeholder: "2026-12-25"
+    validations:
+      required: true

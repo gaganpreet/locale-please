@@ -1,0 +1,13 @@
+{
+  // Type-checks the core alone, without DOM or extension globals.
+  "compilerOptions": {
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noEmit": true,
+    "target": "es2024",
+    "module": "preserve",
+    "lib": ["es2024"],
+    "types": []
+  },
+  "include": ["."]
+}

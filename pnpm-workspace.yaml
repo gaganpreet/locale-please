@@ -1,0 +1,18 @@
+# pnpm settings: https://pnpm.io/settings
+
+# Only use versions published at least 7 days ago (in minutes).
+minimumReleaseAge: 10080
+minimumReleaseAgeStrict: true
+# Refuse a version with weaker publishing evidence than an earlier one.
+trustPolicy: no-downgrade
+# Dependency install scripts are blocked; an unlisted one fails the install.
+strictDepBuilds: true
+# Puppeteer downloads browsers in its install script; we do that explicitly instead.
+allowBuilds:
+  puppeteer: false
+# Checked on 2026-12-25. Publishing moved from GitHub Actions to Google's Chromium pipeline, which
+# attaches no provenance. The compiled modules matched the source mirror, except the bundled
+# mapperTab.js, which was not checked. Used only by the browser tests, through puppeteer.
+# Exact version only: a new version must be checked again.
+trustPolicyExclude:
+  - chromium-bidi@157.0.8090-0

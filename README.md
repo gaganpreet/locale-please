@@ -1,0 +1,32 @@
+# Locale Please
+
+**Not usable yet.** The extension does nothing so far. See the [milestones](https://github.com/gaganpreet/locale-please/milestones).
+
+The goal is a browser extension that shows a website in the language you prefer, when the site offers it. It is meant for Chrome, Firefox and Firefox for Android.
+
+## What it is meant to do
+
+- You set your languages, your home region and fallback regions.
+- On a site with a version that suits you better, it takes you there, using the site's own language versions.
+- If the switch would change the shop you are buying from, your setting decides: ask, always or never.
+- You can show the original, turn it off for a site, or pause it.
+
+## What it does not do
+
+- It does not translate pages.
+- It cannot add a language that a site does not offer.
+- It does not redirect login, account or payment pages.
+
+The [design](docs/design.md) explains how and why.
+
+## Privacy
+
+It collects nothing and makes no network requests of its own. Settings stay in your browser. Nothing from a private window is saved.
+
+It asks for access to all websites, because it has to recognise and redirect pages on any of them. It also asks for cookies (some sites keep the language in one), redirect rules, navigation events and local storage.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). To report a security problem, see [SECURITY.md](SECURITY.md).
+
+[MIT licence](LICENSE).

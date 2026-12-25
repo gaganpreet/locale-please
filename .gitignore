@@ -1,0 +1,10 @@
+node_modules/
+.output/
+.wxt/
+.env*
+test-results/
+.claude/
+
+# Private notes and raw research: page captures, IP-based location, visitor ids. Never publish.
+IDEA.md
+research/

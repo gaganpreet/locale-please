@@ -1,0 +1,64 @@
+name: Broken site
+description: The extension sends you to the wrong page, loops, or breaks a site.
+title: "Broken: "
+labels: ["broken site"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public. **Remove personal data from every address before you paste it**: names, email addresses, order or account numbers, and tokens. When in doubt, delete everything from the `?` onwards.
+  - type: input
+    id: site
+    attributes:
+      label: Site
+      placeholder: example.com
+    validations:
+      required: true
+  - type: textarea
+    id: addresses
+    attributes:
+      label: Page addresses
+      description: The page you opened and the page you ended up on, one per line.
+      placeholder: |
+        Opened: https://www.example.com/nl/shoes
+        Ended up on: https://www.example.com/en/
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: input
+    id: preferences
+    attributes:
+      label: Your language and region settings
+      placeholder: "English, then Dutch. Home: Netherlands. Fallback: Ireland."
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and version
+      placeholder: Firefox 153 on Android
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Extension version
+      description: Shown in the toolbar popup.
+    validations:
+      required: true
+  - type: input
+    id: date
+    attributes:
+      label: Date tested
+      description: Sites change often. Use YYYY-MM-DD.
+      placeholder: "2026-12-25"
+    validations:
+      required: true
+  - type: input
+    id: addons
+    attributes:
+      label: Other add-ons that block or clean up
+      placeholder: uBlock Origin, Cookie AutoDelete

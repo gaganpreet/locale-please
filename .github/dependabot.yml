@@ -1,0 +1,24 @@
+# Security updates ignore the cooldown. See docs/releasing.md for what that means with pnpm.
+version: 2
+updates:
+  - package-ecosystem: npm # also covers pnpm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      tooling:
+        patterns: ["*"]
+        # Reviewed one by one: the build framework, the signing tool, the shipped code.
+        exclude-patterns: ["wxt", "@wxt-dev/*", "web-ext", "valibot"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
