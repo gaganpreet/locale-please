@@ -1,0 +1,14 @@
+{
+  "id": "aliexpress",
+  "domains": ["aliexpress.com"],
+  "switches": [
+    {
+      "type": "cookie",
+      "name": "aep_usuc_f",
+      "field": "b_locale",
+      "domain": ".aliexpress.com",
+      "versions": { "nl-NL": "nl_NL", "en-US": "en_US" },
+      "oneStore": true
+    }
+  ]
+}

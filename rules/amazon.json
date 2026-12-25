@@ -6,7 +6,9 @@
       "type": "cookie",
       "name": "lc-acbnl",
       "domain": ".amazon.nl",
-      "versions": { "nl-NL": "nl_NL", "en-NL": "en_GB" }
+      "versions": { "nl-NL": "nl_NL", "en-NL": "en_GB" },
+      "default": "nl-NL",
+      "oneStore": true
     }
   ]
 }

@@ -72,7 +72,7 @@ describe('preview', () => {
     expect(preview(rule, { ...ask, ...changed }, answer)).toEqual(expected);
   });
 
-  it('leaves out a site with only cookies', () => {
+  it('shows what a cookie switch opens', () => {
     const parsed = parseRule({
       id: 'site',
       domains: ['example.com'],
@@ -82,10 +82,16 @@ describe('preview', () => {
           name: 'lang',
           domain: '.example.com',
           versions: { 'nl-NL': 'nl', 'en-NL': 'en' },
+          default: 'nl-NL',
+          oneStore: true,
         },
       ],
     });
     if (!parsed.ok) throw new Error(parsed.errors.join('\n'));
-    expect(preview(parsed.rule, ask)).toBeUndefined();
+    expect(preview(parsed.rule, ask)).toEqual({
+      result: 'opens',
+      to: 'en-NL',
+      elsewhere: false,
+    });
   });
 });

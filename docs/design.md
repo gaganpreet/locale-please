@@ -54,7 +54,7 @@ The examples are tests. `prefer` is the visitor: here somebody who reads English
 | `pages` | An exact page, for sites that translate only some pages |
 | `query` | A parameter. `default` is the version shown without it |
 | `suffix` | The end of the path |
-| `cookie` | A cookie |
+| `cookie` | A cookie, or one `field` of it. `default` is the version shown without it |
 
 The region in a locale is the store: `en-GB` is the shop for the United Kingdom. With `"oneStore": true` it is only a dialect.
 
@@ -71,16 +71,17 @@ Contributed rules are limited, in CI and again when loaded:
 |---|---|
 | Redirects | The browser's own redirect rules (`declarativeNetRequest`), generated from the site rules and settings |
 | Exceptions | For one tab, a higher-priority "allow" rule. For a site that is off, its rules are left out |
-| Cookies | Set in the tab's own cookie store, read back, then one reload at most |
+| Cookies | Set in the tab's own cookie store when a page arrives, read back, then one reload at most |
 | Asking | A small label, injected (`scripting`) only into a page that has something to ask. The badge and the popup ask too |
 | Language links | A content script |
 
 - **Redirect rules run in the browser, before the request.** The Back button stays clean and form posts are not touched. If a site sends the visitor straight back, the browser stops with an error, and an "allow" rule for that tab opens the original.
+- **A cookie is changed once per browser session and cookie store**, so that a language picked on the site later stays. A page that came from a form, and a login, account or payment page, is not loaded again.
 - **Try once.** If a change is undone, by the user on the site, by the site or by another add-on, open the original, leave that tab alone and say so in the popup. A suggestion that the site undoes is not repeated.
 - **The only interface inside a page is that label.** With "ask" and nothing on the page, people did not learn that a version they can read exists. It is shown once per tab and site, goes by itself, can be turned off, sits in a closed shadow root and acts only on the user's own clicks. Blockers could still hide it, so the popup offers the same. It sends no address: the background reads that from the tab.
 - **What is asked is read from the redirect rules:** what they would do with every region accepted, where they do nothing now.
 - **Login, account and payment pages are never redirected.** A language cookie may still apply there.
-- **A cookie that already holds another region or currency is left alone.**
+- **A cookie value that the rule does not know is left alone.** With `field`, nothing else in the cookie changes, and a missing cookie or field is not made up.
 - **Nothing from a private window is saved.**
 
 ## Code

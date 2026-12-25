@@ -230,11 +230,19 @@ function compileSwitch(sw: Switch, domains: string[], settings: Settings): UrlRu
   }
 }
 
+const PRIVATE_PAGES = PRIVATE_WORDS.flatMap((words) => [
+  `^https?://(?:${words})\\.`,
+  `^https?://[^?#]*/(?:${words})(?:[/.?#]|$)`,
+]);
+
+/** Whether this is a login, account or payment page. */
+export const isPrivatePage = (url: string) =>
+  PRIVATE_PAGES.some((pattern) => new RegExp(pattern, 'i').test(url));
+
 function neverRedirectPrivatePages(domains: string[]): UrlRule[] {
-  return PRIVATE_WORDS.flatMap((words) => [
-    urlRule(PRIORITY.neverRedirect, `^https?://(?:${words})\\.`, domains),
-    urlRule(PRIORITY.neverRedirect, `^https?://[^?#]*/(?:${words})(?:[/.?#]|$)`, domains),
-  ]);
+  return PRIVATE_PAGES.map((pattern) =>
+    urlRule(PRIORITY.neverRedirect, pattern, domains),
+  );
 }
 
 export function compile(rules: Rule[], settings: Settings, sites: Sites = {}): UrlRule[] {

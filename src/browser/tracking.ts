@@ -4,6 +4,7 @@ import { type Browser, browser } from 'wxt/browser';
 import { ruleFor, versionAt } from '../core/locate';
 import type { Rule } from '../core/rule';
 import { offerFor } from './answers';
+import { applyCookie, forgetPrivateCookies, switchedByCookie } from './cookies';
 import { addException, removeExceptions } from './exceptions';
 import { queue } from './queue';
 import { rules } from './rules';
@@ -57,7 +58,7 @@ async function stepAside(tabId: number, tab: TabState, rule: Rule, address: stri
   return true;
 }
 
-async function arrived(tabId: number, url: string) {
+async function arrived(tabId: number, url: string, transition: string) {
   const tab = await readTab(tabId);
   const { asked, got: before, from: switchedFrom } = tab;
   const pending = tab.taken?.arrived || tab.taken?.refused ? undefined : tab.taken;
@@ -94,6 +95,9 @@ async function arrived(tabId: number, url: string) {
     }
   }
 
+  const byCookie = rule && (await applyCookie(tabId, url, rule, transition));
+  if (byCookie) badge = languageCode(byCookie);
+
   // A suggestion that was taken, and then not followed.
   if (pending && !pending.arrived && !pending.refused) delete tab.taken;
   if (await offerFor(tabId, url)) badge = MARK;
@@ -112,7 +116,7 @@ async function moved(tabId: number, url: string) {
   }
   if (await offerFor(tabId, url)) {
     await browser.action.setBadgeText({ tabId, text: MARK });
-  } else if (!tab.from) {
+  } else if (!tab.from && !(await switchedByCookie(tabId, url))) {
     await browser.action.setBadgeText({ tabId, text: '' });
   }
   tab.got = url;
@@ -164,7 +168,8 @@ export function trackTabs() {
   });
   webNavigation.onCommitted.addListener((details) => {
     if (!isPage(details)) return;
-    inOrder(() => arrived(details.tabId, details.url));
+    const { tabId, url, transitionType } = details;
+    inOrder(() => arrived(tabId, url, transitionType));
   });
   webNavigation.onDOMContentLoaded.addListener((details) => {
     if (!isPage(details)) return;
@@ -199,6 +204,7 @@ export function trackTabs() {
     inOrder(async () => {
       await removeExceptions(tabId);
       await forgetTab(tabId);
+      await forgetPrivateCookies();
     });
   });
 }

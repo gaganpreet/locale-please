@@ -19,7 +19,7 @@ export function preview(
   settings: Settings,
   answer?: Answer,
 ): Preview | undefined {
-  const switches = rule.switches.filter((sw) => sw.type !== 'cookie');
+  const { switches } = rule;
   const versions = [...new Set(switches.flatMap(localesOf))];
 
   // With one store, every version is for every region.

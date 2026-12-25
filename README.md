@@ -1,6 +1,6 @@
 # Locale Please
 
-**Early version.** It redirects the sites in [rules/](rules/) that keep their language in the address. It is not in any store yet: to try it, [build it yourself](CONTRIBUTING.md#set-up). What is still missing is in the [milestones](https://github.com/gaganpreet/locale-please/milestones).
+**Early version.** It switches the sites in [rules/](rules/), which keep their language in the address or in a cookie. It is not in any store yet: to try it, [build it yourself](CONTRIBUTING.md#set-up). What is still missing is in the [milestones](https://github.com/gaganpreet/locale-please/milestones).
 
 The goal is a browser extension that shows a website in the language you prefer, when the site offers it. It is meant for Chrome, Firefox and Firefox for Android.
 

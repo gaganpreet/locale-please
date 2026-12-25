@@ -179,7 +179,17 @@ const cookieSwitch = v.strictObject({
     v.string(),
     v.check((s) => HOST.test(s.replace(/^\./, '')), 'must be a host'),
   ),
+  /** For a cookie such as "a=1&b=2": the one field that is replaced. */
+  field: v.optional(
+    v.pipe(
+      cookieText,
+      v.check((s) => !/[=&]/.test(s), 'must not hold "=" or "&"'),
+      v.check((s) => !SENSITIVE_NAME.test(s), 'looks like a session or login field'),
+    ),
+  ),
   versions: atLeastTwo(cookieText),
+  /** The version shown without the cookie. */
+  default: v.optional(locale),
   oneStore,
 });
 
@@ -267,6 +277,15 @@ function crossCheck(rule: Rule): string[] {
   const errors = hostsIn(rule)
     .filter(([, host]) => !rule.domains.some((d) => host === d || host.endsWith(`.${d}`)))
     .map(([where, host]) => `${where}: ${host} is not in "domains"`);
+  rule.switches.forEach((sw, i) => {
+    if (sw.type !== 'cookie') return;
+    if (!sw.field && !sw.default) {
+      errors.push(`switches.${i}: needs "default", the version shown without the cookie`);
+    }
+    if (sw.field && Object.values(sw.versions).some((value) => value.includes('&'))) {
+      errors.push(`switches.${i}: a value of a field must not hold "&"`);
+    }
+  });
   const onlyCookies = rule.switches.every((sw) => sw.type === 'cookie');
   if (!onlyCookies && !rule.examples?.length) {
     errors.push('examples: at least one is needed');
@@ -303,13 +322,11 @@ export function localesOf(sw: Switch): string[] {
   switch (sw.type) {
     case 'prefix':
     case 'suffix':
+    case 'cookie':
       return Object.keys(sw.versions);
     case 'pages':
       return sw.pages.flatMap((page) => Object.keys(page));
     case 'query':
       return [...Object.keys(sw.versions), ...(sw.default ? [sw.default] : [])];
-    case 'cookie':
-      // Not built yet, so it changes nothing.
-      return [];
   }
 }

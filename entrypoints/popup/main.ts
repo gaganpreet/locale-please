@@ -1,6 +1,12 @@
 import { browser } from 'wxt/browser';
 import { domainOf, findOffer, remember, take } from '../../src/browser/answers';
 import {
+  cookieState,
+  forgetCookies,
+  redoCookie,
+  restoreCookie,
+} from '../../src/browser/cookies';
+import {
   addException,
   hasException,
   removeExceptions,
@@ -34,9 +40,11 @@ async function look() {
   const redirecting = settings && !paused && rule && answer !== 'off' && !excepted;
   const was = redirecting && from ? versionAt(rule, from) : undefined;
   const is = redirecting && got ? versionAt(rule, got) : undefined;
-  const switched = from && was && is && was !== is ? { from, was, is } : undefined;
+  const moved = from && was && is && was !== is ? { from, was, is } : undefined;
+  const cookie = redirecting ? await cookieState(tabId, url) : undefined;
+  const switched = moved ?? (cookie?.switched && { from: url, ...cookie.switched });
   // Switched because the user took a suggestion.
-  const once = switched && taken?.rule === rule?.id && taken?.from === from;
+  const once = moved && taken?.rule === rule?.id && taken?.from === from;
   const offered = url ? await findOffer(tabId, url) : undefined;
   // Taken before, but the site opened this page instead.
   const refused = offered && taken?.refused && taken.rule === rule?.id;
@@ -50,6 +58,7 @@ async function look() {
     answer,
     excepted,
     switched,
+    cookie,
     once,
     offered,
     refused,
@@ -91,11 +100,13 @@ function describe(view: View): Shown {
       again: 'Turn on for this site',
     });
   }
-  if (excepted) {
-    return shown('Showing the original page', 'In this tab only.', {
-      back: 'Use my language',
-      never,
-    });
+  const { cookie } = view;
+  if (excepted || cookie?.undone) {
+    return shown(
+      'Showing the original page',
+      excepted ? 'In this tab only.' : 'Until the browser is closed.',
+      { back: 'Use my language', never },
+    );
   }
   if (switched) {
     const was = languageOfVersion(switched.was);
@@ -132,7 +143,7 @@ function describe(view: View): Shown {
       { once: `Switch to ${language}`, always: `Always on ${domain}`, never },
     );
   }
-  const here = versionAt(rule, url);
+  const here = cookie?.here ?? versionAt(rule, url);
   const reads = settings.languages.some(
     (tag) =>
       here && languageOf(new Intl.Locale(tag)) === languageOf(new Intl.Locale(here)),
@@ -190,13 +201,23 @@ const actions: Record<string, (view: View) => Promise<unknown>> = {
     await remember(rule, 'always', sync);
     if (offered) await take(tabId, url, offered, false);
   },
-  async original({ tabId, rule, switched }) {
+  async original({ tabId, url, rule, switched, cookie }) {
     if (!rule || !switched) return;
+    if (cookie?.switched) {
+      await restoreCookie(tabId, url);
+      await browser.tabs.reload(tabId);
+      return;
+    }
     await addException(tabId, rule);
     await browser.tabs.update(tabId, { url: switched.from });
   },
-  async back({ tabId, url, rule }) {
+  async back({ tabId, url, rule, cookie }) {
     if (!rule) return;
+    if (cookie?.undone) {
+      await redoCookie(tabId, url);
+      await browser.tabs.reload(tabId);
+      return;
+    }
     await removeExceptions(tabId, rule);
     // The extension may step aside again, or a site that loops would show an error.
     const tab = await readTab(tabId);
@@ -209,12 +230,16 @@ const actions: Record<string, (view: View) => Promise<unknown>> = {
   async again({ tabId, rule }) {
     if (!rule) return;
     await remember(rule, undefined, sync);
+    await forgetCookies(rule);
     await browser.tabs.reload(tabId);
   },
-  async never({ tabId, rule, switched }) {
+  async never({ tabId, url, rule, switched, cookie }) {
     if (!rule) return;
     await remember(rule, 'off', sync);
-    if (switched) await browser.tabs.update(tabId, { url: switched.from });
+    if (cookie?.switched) {
+      await restoreCookie(tabId, url);
+      await browser.tabs.reload(tabId);
+    } else if (switched) await browser.tabs.update(tabId, { url: switched.from });
     else await browser.tabs.reload(tabId);
   },
   pause: ({ paused }) => save({ paused: !paused }),

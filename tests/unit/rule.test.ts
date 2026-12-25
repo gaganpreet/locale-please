@@ -26,6 +26,7 @@ const cookie = {
   name: 'locale',
   domain: 'example.com',
   versions: { 'nl-NL': 'site=a&b_locale=nl_NL', 'en-NL': 'site=a&b_locale=en_US' },
+  default: 'nl-NL',
 };
 const example = {
   prefer: 'en-NL',
