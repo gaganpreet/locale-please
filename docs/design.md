@@ -56,7 +56,7 @@ The examples are tests. `prefer` is the visitor: here somebody who reads English
 | `suffix` | The end of the path |
 | `cookie` | A cookie, or one `field` of it. `default` is the version shown without it |
 
-The region in a locale is the store: `en-GB` is the shop for the United Kingdom. With `"oneStore": true` it is only a dialect.
+The region in a locale is the store: `en-GB` is the shop for the United Kingdom. With `"oneStore": true` it is only a dialect, which a `cookie` switch requires.
 
 Rules contain no code and no regular expressions. They hold only versions that the site publishes or that somebody has seen. They ship inside a release and are never downloaded.
 

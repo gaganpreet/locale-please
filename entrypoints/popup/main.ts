@@ -237,7 +237,7 @@ const actions: Record<string, (view: View) => Promise<unknown>> = {
   async never({ tabId, url, rule, switched, cookie }) {
     if (!rule) return;
     await remember(rule, 'off', sync);
-    if (cookie?.switched) {
+    if (cookie) {
       await restoreCookie(tabId, url);
       await loadAgain(tabId);
     } else if (switched) await browser.tabs.update(tabId, { url: switched.from });

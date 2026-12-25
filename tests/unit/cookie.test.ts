@@ -2,77 +2,35 @@ import { describe, expect, it } from 'vitest';
 import { cookieValue, writeValue } from '../../src/core/cookie';
 import type { Settings } from '../../src/core/settings';
 
-const sw = {
-  type: 'cookie' as const,
-  name: 'locale',
-  domain: 'example.com',
-  versions: {
-    'nl-NL': 'region=NL&lang=nl_NL',
-    'en-NL': 'region=NL&lang=en_US',
-    'en-IE': 'region=IE&lang=en_IE',
-    'de-DE': 'region=DE&lang=de_DE',
-  },
-};
-
-const settings = (
-  language: string,
-  home = 'NL',
-  storeChange: Settings['storeChange'] = 'ask',
-  fallback: string[] = ['IE'],
-): Settings => ({
-  languages: [language],
-  home,
-  fallback,
-  storeChange,
+const settings = (...languages: string[]): Settings => ({
+  languages,
+  home: 'NL',
+  fallback: [],
+  // With one store there is nothing to ask, whatever this says.
+  storeChange: 'never',
   suggestions: true,
 });
 
 describe('cookieValue', () => {
+  const sw = {
+    type: 'cookie' as const,
+    name: 'locale',
+    domain: 'example.com',
+    versions: { 'nl-NL': 'nl_NL', 'en-GB': 'en_GB', 'de-DE': 'de_DE' },
+    default: 'nl-NL',
+    oneStore: true as const,
+  };
+
   it.each<[string, string | undefined, Settings, string | undefined]>([
-    ['absent', undefined, settings('en'), 'region=NL&lang=en_US'],
-    ['a known value', 'region=NL&lang=nl_NL', settings('en'), 'region=NL&lang=en_US'],
-    [
-      'its region decides',
-      'region=DE&lang=de_DE',
-      settings('en', 'IE', 'always', []),
-      'region=IE&lang=en_IE',
-    ],
-    ['already preferred', 'region=IE&lang=en_IE', settings('en'), undefined],
-    [
-      'another region and currency',
-      'region=FR&lang=fr_FR',
-      settings('en', 'NL', 'always'),
-      undefined,
-    ],
-    [
-      'the same value with one more field',
-      'region=NL&lang=nl_NL&cur=USD',
-      settings('en', 'NL', 'always'),
-      undefined,
-    ],
-    [
-      'ask before changing the store',
-      'region=DE&lang=de_DE',
-      settings('en', 'BE'),
-      undefined,
-    ],
-    ['absent, store change with ask', undefined, settings('en', 'BE'), undefined],
-    [
-      'absent, store change with always',
-      undefined,
-      settings('en', 'BE', 'always'),
-      'region=IE&lang=en_IE',
-    ],
-    ['never', 'region=DE&lang=de_DE', settings('en', 'BE', 'never'), undefined],
-    ['no such language', undefined, settings('fr', 'NL', 'always'), undefined],
+    ['another language', 'nl_NL', settings('en'), 'en_GB'],
+    ['the first language that there is', 'nl_NL', settings('fr', 'de', 'en'), 'de_DE'],
+    ['a language that is read already', 'en_GB', settings('en'), undefined],
+    ['absent', undefined, settings('en'), 'en_GB'],
+    ['absent, and the default is read', undefined, settings('nl'), undefined],
+    ['a value that the rule does not know', 'fr_FR', settings('en'), undefined],
+    ['no such language', 'nl_NL', settings('fr'), undefined],
   ])('%s', (_, current, prefs, expected) => {
     expect(cookieValue(sw, current, prefs)).toBe(expected);
-  });
-
-  it('allows any region when there is one store', () => {
-    expect(
-      cookieValue({ ...sw, oneStore: true }, 'region=NL&lang=nl_NL', settings('de')),
-    ).toBe('region=DE&lang=de_DE');
   });
 });
 
@@ -83,7 +41,7 @@ describe('cookieValue with a field', () => {
     field: 'lang',
     domain: 'example.com',
     versions: { 'nl-NL': 'nl_NL', 'en-US': 'en_US' },
-    oneStore: true,
+    oneStore: true as const,
   };
 
   it.each<[string, string | undefined, string | undefined]>([

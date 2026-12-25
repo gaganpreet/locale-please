@@ -140,6 +140,7 @@ describe('offer', () => {
       domain: '.example.com',
       versions: { 'nl-NL': 'nl', 'en-IE': 'en' },
       default: 'nl-NL',
+      oneStore: true,
     };
     expect(offer(rule(cookie), `${W}/`, ask)).toBeUndefined();
   });

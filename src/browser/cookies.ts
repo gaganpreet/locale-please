@@ -148,12 +148,15 @@ export async function cookieState(tabId: number, url: string) {
   const found = await findFor(tabId, url);
   if (!found) return undefined;
   const { sw, memory, cookie } = found;
+  const undone = memory?.undone === true;
+  // Not loaded again after the change, so the cookie does not tell what the page shows.
+  if (isPrivatePage(url)) return { undone };
   const here = versionOf(sw, readValue(sw, cookie?.value));
   const was = memory?.to === undefined ? undefined : versionOf(sw, memory.from);
   return {
     here,
     switched: holdsSwitch(found) && was && here ? { was, is: here } : undefined,
-    undone: memory?.undone === true,
+    undone,
   };
 }
 

@@ -405,6 +405,7 @@ describe('compile', () => {
       domain: 'example.com',
       versions: { nl: 'a', en: 'b' },
       default: 'nl',
+      oneStore: true,
     };
     expect(compile([rule(cookie)], settings('en'))).toEqual([]);
   });

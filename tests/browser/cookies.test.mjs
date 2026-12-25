@@ -119,13 +119,18 @@ describe(`cookie switches in ${BROWSER}`, { timeout: 90_000 }, () => {
 
   it('does not load a login or account page again', slow, async () => {
     aliexpress();
-    await extension.openTab(ALI_LOGIN);
+    const tab = await extension.openTab(ALI_LOGIN);
     await waitFor(
       async () => (await cookie(ALI, 'aep_usuc_f'))?.value === EN,
       'the cookie is changed',
     );
     await extension.sites.quiet();
     assert.equal(loads(ALI_LOGIN), 1);
+    // The page is still as it was, and the popup must not say otherwise.
+    const popup = await tab.popup();
+    const { body } = await popup.shows('never', 'pause');
+    assert.doesNotMatch(body, /English/);
+    await popup.close();
   });
 
   it('does not send a form again', slow, async () => {
@@ -153,6 +158,20 @@ describe(`cookie switches in ${BROWSER}`, { timeout: 90_000 }, () => {
     await extension.sites.quiet();
     assert.equal(loads(ALI), 1);
     assert.equal((await cookie(ALI, 'aep_usuc_f')).value, NL);
+  });
+
+  it('switches again after "Turn on" in the settings', slow, async () => {
+    aliexpress();
+    const tab = await extension.openTab(ALI);
+    await shows(tab, EN);
+    await press(tab, 'never', NL);
+    const options = await extension.openTab();
+    await options.visit(`${extension.base}/options.html`);
+    await waitFor(() => options.page.$('#answers li button'), 'the answer is listed');
+    await options.page.click('#answers li button');
+    await waitFor(async () => !(await options.page.$('#answers li')), 'it is gone');
+    await tab.visit(ALI);
+    await shows(tab, EN);
   });
 
   it('adds a cookie that is absent, and "Not on" takes it away', slow, async () => {

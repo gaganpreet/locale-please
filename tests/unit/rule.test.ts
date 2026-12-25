@@ -27,6 +27,7 @@ const cookie = {
   domain: 'example.com',
   versions: { 'nl-NL': 'site=a&b_locale=nl_NL', 'en-NL': 'site=a&b_locale=en_US' },
   default: 'nl-NL',
+  oneStore: true,
 };
 const example = {
   prefer: 'en-NL',
@@ -143,6 +144,11 @@ const bad: Bad[] = [
       pages: [{ nl: 'www.example.com/a?x=1', en: 'www.example.com/b' }],
     }),
     /page/i,
+  ],
+  [
+    'a cookie that changes the store',
+    withSwitch({ ...cookie, oneStore: undefined }),
+    /cookie|oneStore|switch/i,
   ],
   [
     'a cookie for another domain',

@@ -190,7 +190,8 @@ const cookieSwitch = v.strictObject({
   versions: atLeastTwo(cookieText),
   /** The version shown without the cookie. */
   default: v.optional(locale),
-  oneStore,
+  /** A cookie is changed without asking, so it must not change the store. */
+  oneStore: v.literal(true, 'must be true for a cookie'),
 });
 
 const example = v.strictObject({
