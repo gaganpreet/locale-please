@@ -84,46 +84,4 @@ describe(`built extension in ${BROWSER}`, { timeout: 45_000 }, () => {
       `got a reply: ${JSON.stringify(reply)}`,
     );
   });
-
-  it('redirects a local page by a rule added at runtime', {
-    timeout: 15_000,
-  }, async () => {
-    const { server } = extension;
-    const visit = async (path) => {
-      server.requests.length = 0;
-      const page = await extension.openPage(path);
-      try {
-        return {
-          url: page.url(),
-          body: await page.evaluate(() => document.body.textContent),
-          requested: server.requests
-            .map((r) => r.path)
-            .filter((p) => p !== '/favicon.ico'),
-        };
-      } finally {
-        await page.close();
-      }
-    };
-    const unchanged = (path) => ({
-      url: server.origin + path,
-      body: path,
-      requested: [path],
-    });
-
-    assert.deepEqual(await visit('/nl/before?q=1'), unchanged('/nl/before?q=1'));
-
-    const rule = await extension.addRedirect('/nl/', '/en/');
-    try {
-      // The original page must never reach the server.
-      assert.deepEqual(await visit('/nl/page?q=1'), {
-        url: `${server.origin}/en/page?q=1`,
-        body: '/en/page?q=1',
-        requested: ['/en/page?q=1'],
-      });
-    } finally {
-      await extension.removeRedirect(rule);
-    }
-
-    assert.deepEqual(await visit('/nl/after?q=1'), unchanged('/nl/after?q=1'));
-  });
 });

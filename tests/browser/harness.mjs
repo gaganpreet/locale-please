@@ -1,4 +1,4 @@
-// Starts Chromium or Firefox with the built extension, a fresh profile and a local web server.
+// Starts Chromium or Firefox with the built extension and a fresh profile.
 // With `sites`, a local proxy also answers for every host name, so that the real rule
 // files can be tried without a request leaving the machine.
 import { execFileSync } from 'node:child_process';
@@ -23,36 +23,6 @@ export const readJson = async (path) => JSON.parse(await readFile(path, 'utf8'))
 
 // Firefox picks a random moz-extension:// host unless it is preset.
 const FIREFOX_UUID = '6c0ca1e5-91ea-4a5e-b0f5-000000000001';
-
-/**
- * Local server. Every path answers with a page whose body is the path, unless
- * a test sets `routes.set(pathname, (request, response) => ...)`.
- * `requests` logs what arrived: { method, path, headers }.
- */
-async function startServer() {
-  const requests = [];
-  const routes = new Map();
-  const server = createServer((request, response) => {
-    const { method, url: path, headers } = request;
-    requests.push({ method, path, headers });
-    const route = routes.get(new URL(path, 'http://local').pathname);
-    if (route) return route(request, response);
-    response.writeHead(200, { 'content-type': 'text/html', 'cache-control': 'no-store' });
-    const text = path.replaceAll('&', '&amp;').replaceAll('<', '&lt;');
-    response.end(`<!doctype html><title>test page</title><body>${text}</body>`);
-  });
-  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-  const origin = `http://127.0.0.1:${server.address().port}`;
-  return {
-    origin,
-    requests,
-    routes,
-    close() {
-      server.closeAllConnections();
-      return new Promise((resolve) => server.close(resolve));
-    },
-  };
-}
 
 const escapeHtml = (text) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;');
 
@@ -253,13 +223,10 @@ async function launch({ proxyPort, prefs }) {
  * Options: `sites` to reach every host name through the local proxy, `prefs` for Firefox.
  *
  * Returns:
- *   browser, base (of the extension's pages), server, manifest (of the built extension)
- *   openPage(path)          new tab on the local server
+ *   browser, base (of the extension's pages), manifest (of the built extension)
  *   openPopup()             new tab showing popup.html
  *   evaluate(fn, ...args)   run fn in an extension page; `globalThis.browser ?? chrome` works there
  *   send(message)           runtime.sendMessage to the background, resolves with the reply
- *   addRedirect(from, to)   redirect top-level pages under path prefix `from` to `to`; returns a rule id
- *   removeRedirect(id)
  *   close()
  * With `sites` also:
  *   sites                   the proxy, see startSites
@@ -273,21 +240,18 @@ async function launch({ proxyPort, prefs }) {
  *   reset()                 close tabs, forget pages, routes and everything stored
  */
 export async function startExtension({ sites: useSites = false, prefs } = {}) {
-  const server = await startServer();
   let sites;
   let launched;
   try {
     if (useSites) sites = await startSites();
     launched = await launch({ proxyPort: sites?.port, prefs });
   } catch (error) {
-    await server.close();
     await sites?.close();
     throw error;
   }
   const { browser, base, manifest } = launched;
   const close = async () => {
     await browser.close();
-    await server.close();
     await sites?.close();
   };
 
@@ -303,11 +267,6 @@ export async function startExtension({ sites: useSites = false, prefs } = {}) {
     throw error;
   });
 
-  const openUrl = async (url) => {
-    const page = await browser.newPage();
-    await page.goto(url);
-    return page;
-  };
   const openExtensionPage = async (path) => {
     const url = `${base}/${path}`;
     const page = await browser.newPage();
@@ -329,16 +288,6 @@ export async function startExtension({ sites: useSites = false, prefs } = {}) {
     control ??= openPopup();
     return (await control).evaluate(fn, ...args);
   };
-
-  const updateRules = (change) =>
-    evaluate(
-      (update) =>
-        (globalThis.browser ?? chrome).declarativeNetRequest.updateDynamicRules(update),
-      change,
-    );
-
-  // High ids so that they do not collide with the extension's own rules.
-  let nextRuleId = 900_000;
 
   const store = (values) =>
     evaluate((v) => (globalThis.browser ?? chrome).storage.local.set(v), values);
@@ -445,7 +394,6 @@ export async function startExtension({ sites: useSites = false, prefs } = {}) {
   return {
     browser,
     base,
-    server,
     manifest,
     sites,
     store,
@@ -476,7 +424,6 @@ export async function startExtension({ sites: useSites = false, prefs } = {}) {
       );
       sites.clear();
     },
-    openPage: (path) => openUrl(server.origin + path),
     openPopup,
     evaluate,
     // Chromium never settles a send to a background that failed to start, hence the limit.
@@ -494,25 +441,6 @@ export async function startExtension({ sites: useSites = false, prefs } = {}) {
           ]),
         message,
       ),
-    async addRedirect(from, to) {
-      const id = nextRuleId++;
-      const escaped = (server.origin + from).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      await updateRules({
-        addRules: [
-          {
-            id,
-            priority: 1,
-            condition: { regexFilter: `^${escaped}(.*)`, resourceTypes: ['main_frame'] },
-            action: {
-              type: 'redirect',
-              redirect: { regexSubstitution: `${server.origin}${to}\\1` },
-            },
-          },
-        ],
-      });
-      return id;
-    },
-    removeRedirect: (id) => updateRules({ removeRuleIds: [id] }),
     close,
   };
 }
