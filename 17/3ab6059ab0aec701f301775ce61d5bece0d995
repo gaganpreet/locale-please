@@ -1,0 +1,29 @@
+entrypoints/options/main.ts
+  s_a23c7f5d787214::t_4ce24382ac019f 55-59,78-79
+entrypoints/options/style.css
+  s_a23c7f5d787214::t_53356061facb18 192-193,195-196
+package.json
+  s_a23c7f5d787214::t_67f070da16f921 26
+pnpm-lock.yaml
+  s_a23c7f5d787214::t_03374439ebc34a 18-20,812-814,2899-2900
+tests/browser/settings.test.mjs
+  s_a23c7f5d787214::t_2a9a9cc07b7c3a 211-214
+wxt.config.ts
+  s_a23c7f5d787214::t_4f7745dd90da28 1-2,5-6,35-45
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "173ab6059ab0aec701f301775ce61d5bece0d995",
+  "prompts": {},
+  "sessions": {
+    "s_a23c7f5d787214": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "20ababbc-3c30-4ea5-84f5-3cf8292a5618",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Gagan <815873+gaganpreet@users.noreply.github.com>"
+    }
+  }
+}
