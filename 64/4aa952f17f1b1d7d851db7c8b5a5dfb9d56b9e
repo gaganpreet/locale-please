@@ -1,0 +1,37 @@
+entrypoints/options/main.ts
+  s_a23c7f5d787214::t_789fb6b6e4d9fc 3,197
+entrypoints/popup/main.ts
+  s_a23c7f5d787214::t_4518527b4bb8ba 240
+src/browser/cookies.ts
+  s_a23c7f5d787214::t_52d3f3ba5544e8 151-153,159
+src/core/rule.ts
+  s_a23c7f5d787214::t_4adb9d42403808 193-194
+tests/browser/cookies.test.mjs
+  s_a23c7f5d787214::t_24831868b77567 122,129-133,163-176
+tests/unit/compile.test.ts
+  s_a23c7f5d787214::t_548758f0f039b8 408
+tests/unit/cookie.test.ts
+  s_a23c7f5d787214::t_df1f374bcb0f3d 5-10,15-23,25-31,44
+tests/unit/offer.test.ts
+  s_a23c7f5d787214::t_59e9998d60fb83 143
+tests/unit/rule.test.ts
+  s_a23c7f5d787214::t_13486282de2a12 30,148-152
+docs/design.md
+  s_a23c7f5d787214::t_306290304c1412 59
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "644aa952f17f1b1d7d851db7c8b5a5dfb9d56b9e",
+  "prompts": {},
+  "sessions": {
+    "s_a23c7f5d787214": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "20ababbc-3c30-4ea5-84f5-3cf8292a5618",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Gagan <815873+gaganpreet@users.noreply.github.com>"
+    }
+  }
+}
