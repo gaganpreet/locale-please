@@ -1,0 +1,33 @@
+tests/browser/exceptions.test.mjs
+  s_a23c7f5d787214::t_292c5f0fdd117f 12-13,44-46,60-61,75,94,100,104,113,116,137,160,190-191,199,211,223,240,321
+tests/browser/extension.test.mjs
+  s_a23c7f5d787214::t_11d9dcd2396399 35,52,57-59,61-64
+tests/browser/fixtures.mjs
+  s_a23c7f5d787214::t_b8c580b6150ec2 11-17
+tests/browser/harness.mjs
+  s_a23c7f5d787214::t_a72c01456f5767 5,160-171,180,185,189,226-229,232,240-282,298-299,302-306,311,316,320,353-357,394-406,408-422,425,427-440,451-452,454,459-489,521-561,583
+tests/browser/label.test.mjs
+  s_a23c7f5d787214::t_620db786982bf5 1-392
+tests/browser/pages.test.mjs
+  s_a23c7f5d787214::t_30a5848bbeff50 1,4-13,40-41,76-79,82-104,107-119,122-126,128-129,131-133,135-139,141-144,147-154
+tests/browser/redirects.test.mjs
+  s_a23c7f5d787214::t_b01a206a3a4b62 168-172,204-205,214-218,220
+tests/browser/settings.test.mjs
+  s_a23c7f5d787214::t_a19ef60d17d505 1-307
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "a2a986e2a2e29f22ae19d87228887c71c9bc8b3b",
+  "prompts": {},
+  "sessions": {
+    "s_a23c7f5d787214": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "20ababbc-3c30-4ea5-84f5-3cf8292a5618",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Gagan <815873+gaganpreet@users.noreply.github.com>"
+    }
+  }
+}
