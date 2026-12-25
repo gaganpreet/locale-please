@@ -10,7 +10,15 @@ interface Options {
   onChange: () => void;
 }
 
-export function orderedList({ list, select, add, values, name, onChange }: Options) {
+/** Returns a function that adds what is chosen in `select`, if anything. */
+export function orderedList({
+  list,
+  select,
+  add,
+  values,
+  name,
+  onChange,
+}: Options): () => void {
   const button = (text: string, label: string, act: () => void) => {
     const element = document.createElement('button');
     element.type = 'button';
@@ -65,12 +73,14 @@ export function orderedList({ list, select, add, values, name, onChange }: Optio
     );
   }
 
-  add.addEventListener('click', () => {
+  const addChosen = () => {
     const { value } = select;
+    select.value = '';
     if (!value || values.includes(value)) return;
     values.push(value);
-    select.value = '';
     changed();
-  });
+  };
+  add.addEventListener('click', addChosen);
   show();
+  return addChosen;
 }

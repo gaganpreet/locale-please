@@ -28,9 +28,14 @@ async function activeRule(url: string): Promise<Rule | undefined> {
 /** The version that the tab was switched to, if it was switched. */
 function switchedTo(rule: Rule, asked: string, got: string): string | undefined {
   if (ruleFor(rules, asked) !== rule) return undefined;
-  const version = versionAt(rule, got);
-  return version === versionAt(rule, asked) ? undefined : version;
+  const from = versionAt(rule, asked);
+  const to = versionAt(rule, got);
+  // An address without a version, such as the bare home page, is sent on by the site.
+  return from !== undefined && from !== to ? to : undefined;
 }
+
+const languageCode = (version: string | undefined) =>
+  version ? new Intl.Locale(version).language.toUpperCase() : '';
 
 /** Notes a switch, and says whether this address keeps being asked for. */
 function switchedAgain(tab: TabState, asked: string): boolean {
@@ -52,7 +57,7 @@ async function stepAside(tabId: number, tab: TabState, rule: Rule, address: stri
 
 async function arrived(tabId: number, url: string) {
   const tab = await readTab(tabId);
-  const { asked, got: before } = tab;
+  const { asked, got: before, from: switchedFrom } = tab;
   delete tab.asked;
   delete tab.from;
   tab.got = url;
@@ -60,7 +65,11 @@ async function arrived(tabId: number, url: string) {
 
   const rule = await activeRule(url);
   const version = asked && rule ? switchedTo(rule, asked, url) : undefined;
-  if (asked && rule && version) {
+  if (rule && switchedFrom && samePage(before, url) && samePage(asked, url)) {
+    // A reload of a switched page.
+    tab.from = switchedFrom;
+    badge = languageCode(versionAt(rule, url));
+  } else if (asked && rule && version) {
     // Back where the tab was: the site, or the user on the site, undid the switch.
     const undone = samePage(before, url);
     // Asking again for the address in the tab is a reload, which is the user's own
@@ -69,12 +78,25 @@ async function arrived(tabId: number, url: string) {
 
     if (!((undone || again) && (await stepAside(tabId, tab, rule, asked)))) {
       tab.from = asked;
-      badge = new Intl.Locale(version).language.toUpperCase();
+      badge = languageCode(version);
     }
   }
 
   await writeTab(tabId, tab);
   await browser.action.setBadgeText({ tabId, text: badge });
+}
+
+/** The address changed without loading a page. */
+async function moved(tabId: number, url: string) {
+  const tab = await readTab(tabId);
+  const path = (address: string) => address.split(/[?#]/, 1)[0];
+  if (tab.from && tab.got && path(tab.got) !== path(url)) {
+    // The address asked for was that of another page.
+    delete tab.from;
+    await browser.action.setBadgeText({ tabId, text: '' });
+  }
+  tab.got = url;
+  await writeTab(tabId, tab);
 }
 
 async function looped(tabId: number, url: string) {
@@ -89,8 +111,8 @@ async function looped(tabId: number, url: string) {
   await writeTab(tabId, tab);
 }
 
-async function change(tabId: number, values: Partial<TabState>) {
-  await writeTab(tabId, { ...(await readTab(tabId)), ...values });
+async function asks(tabId: number, url: string) {
+  await writeTab(tabId, { ...(await readTab(tabId)), asked: url });
 }
 
 /** A page that the user sees: not a frame, and not loaded ahead of time. */
@@ -104,7 +126,7 @@ export function trackTabs() {
 
   webNavigation.onBeforeNavigate.addListener((details) => {
     if (!isPage(details)) return;
-    inOrder(() => change(details.tabId, { asked: details.url }));
+    inOrder(() => asks(details.tabId, details.url));
   });
   webNavigation.onCommitted.addListener((details) => {
     if (!isPage(details)) return;
@@ -113,7 +135,7 @@ export function trackTabs() {
   // Sites that change the address without loading a page.
   webNavigation.onHistoryStateUpdated.addListener((details) => {
     if (!isPage(details)) return;
-    inOrder(() => change(details.tabId, { got: details.url }));
+    inOrder(() => moved(details.tabId, details.url));
   });
   webNavigation.onErrorOccurred.addListener(
     (details: Browser.webNavigation.WebNavigationFramedErrorCallbackDetails) => {

@@ -46,7 +46,7 @@ async function start() {
   home.value = settings?.home ?? '';
   store.value = settings?.storeChange === 'always' ? 'always' : 'never';
 
-  orderedList({
+  const addChosenLanguage = orderedList({
     list: element('languages'),
     select: addLanguage,
     add: element('add-language-button'),
@@ -54,7 +54,7 @@ async function start() {
     name: languageName,
     onChange: clearMessage,
   });
-  orderedList({
+  const addChosenRegion = orderedList({
     list: element('fallback'),
     select: addRegion,
     add: element('add-region-button'),
@@ -66,6 +66,9 @@ async function start() {
   store.addEventListener('change', clearMessage);
 
   element('save').addEventListener('click', async () => {
+    // Somebody who chose an entry and went straight to Save wants it as well.
+    addChosenLanguage();
+    addChosenRegion();
     const missing = [
       languages.length === 0 && 'add at least one language',
       !home.value && 'choose a home region',

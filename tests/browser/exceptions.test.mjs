@@ -164,10 +164,93 @@ describe(`exceptions in ${BROWSER}`, { timeout: 120_000 }, () => {
     await other.visit(ikea('nl', 'more'), ikea('en', 'more'));
   });
 
+  it('is not confused by a home page without a language', slow, async () => {
+    sites.redirect('www.netflix.com/', 'https://www.netflix.com/nl/');
+    sites.page(
+      'www.netflix.com/nl-en/',
+      '<a id="home" href="https://www.netflix.com/">home</a>',
+    );
+    const tab = await extension.openTab();
+    await tab.visit('https://www.netflix.com/nl/', 'https://www.netflix.com/nl-en/');
+    sites.requests.length = 0;
+    await tab.click('#home');
+    await waitFor(() => sites.requests.length > 1, 'the home page is asked for');
+    await sites.quiet();
+    assert.equal(await tab.url(), 'https://www.netflix.com/nl-en/');
+    assert.deepEqual(await extension.sessionRules(), []);
+  });
+
+  it('follows a site that changes its address without loading', slow, async () => {
+    const tab = await switched('p');
+    // Only the query: still the page that was switched.
+    await tab.page.evaluate(() => history.replaceState(null, '', '?clean=1'));
+    await tab.landsOn(ikea('en', 'p?clean=1'));
+    let popup = await tab.popup();
+    assert.match(
+      (await popup.shows('original', 'never', 'pause')).status,
+      /Dutch.*English/,
+    );
+    await popup.close();
+
+    for (const path of ['/nl/en/other', '/nl/nl/other', '/elsewhere']) {
+      await tab.page.evaluate((to) => history.pushState(null, '', to), path);
+      await waitFor(async () => (await tab.badge()) === '', 'no badge');
+      popup = await tab.popup();
+      assert.match((await popup.shows('never', 'pause')).status, /nothing/i, path);
+      await popup.close();
+    }
+  });
+
+  it('offers "Use my language" only where it helps', slow, async () => {
+    const tab = await switched('p');
+    await (
+      await press(tab, 'original', ['original', 'never', 'pause'], ikea('nl', 'p'))
+    ).close();
+    await extension.change({ paused: true });
+    const popup = await tab.popup();
+    await popup.shows('never', 'pause');
+    await popup.close();
+  });
+
+  it(
+    'steps aside again after "Use my language" on a site that sends you back',
+    slow,
+    async () => {
+      sites.redirect('www.ikea.com/nl/en/x', ikea('nl'));
+      const tab = await extension.openTab();
+      await tab.visit(ikea('nl'));
+      sites.requests.length = 0;
+      const popup = await press(tab, 'back', ['back', 'never', 'pause']);
+      await waitFor(() => sites.requests.length > 1, 'the switch is tried');
+      await sites.quiet();
+      await popup.close();
+      assert.equal(await tab.text(), ikea('nl'));
+    },
+  );
+
+  it('"Use my language" is about this site only', slow, async () => {
+    const tab = await switched('p');
+    await (
+      await press(tab, 'original', ['original', 'never', 'pause'], ikea('nl', 'p'))
+    ).close();
+    await tab.visit(NETFLIX_NL, NETFLIX_EN);
+    await (
+      await press(tab, 'original', ['original', 'never', 'pause'], NETFLIX_NL)
+    ).close();
+    await (await press(tab, 'back', ['back', 'never', 'pause'], NETFLIX_EN)).close();
+    await tab.visit(ikea('nl', 'p'));
+  });
+
   it('keeps switching after a reload', slow, async () => {
     const tab = await switched('p');
-    await tab.page.reload({ timeout: 5000 });
-    await tab.landsOn(ikea('en', 'p'));
+    for (let i = 0; i < 4; i++) {
+      await tab.page.reload({ timeout: 5000 });
+      await tab.landsOn(ikea('en', 'p'));
+    }
+    await waitFor(async () => (await tab.badge()) === 'EN', 'the badge is still there');
+    const popup = await tab.popup();
+    await popup.shows('original', 'never', 'pause');
+    await popup.close();
     assert.deepEqual(await extension.sessionRules(), []);
     await tab.visit(ikea('nl', 'q'), ikea('en', 'q'));
   });

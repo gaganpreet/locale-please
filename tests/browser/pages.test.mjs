@@ -149,6 +149,16 @@ describe(`popup and settings in ${BROWSER}`, { timeout: 90_000 }, () => {
     assert.deepEqual((await save(page)).settings, settings);
   });
 
+  it('saves what is chosen in a list but not added yet', slow, async () => {
+    await extension.store({ settings: { ...ENGLISH, languages: ['en'], fallback: [] } });
+    const page = await openSettings();
+    await waitFor(() => page.$eval('#home', (e) => e.value === 'NL'), 'the settings');
+    await page.select('#add-language', 'fr');
+    await page.select('#add-region', 'IE');
+    const { settings } = await save(page);
+    assert.deepEqual([settings.languages, settings.fallback], [['en', 'fr'], ['IE']]);
+  });
+
   it('shows a stored "ask" as staying in the same shop', slow, async () => {
     await extension.store({ settings: { ...ENGLISH, storeChange: 'ask' } });
     const page = await openSettings();
