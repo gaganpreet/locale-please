@@ -1,0 +1,19 @@
+assets/icon.svg
+  s_a23c7f5d787214::t_46d83c0008a5e2 1-10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "8dfe2ba048deb00a43bfe885b84ff636ac79b369",
+  "prompts": {},
+  "sessions": {
+    "s_a23c7f5d787214": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "20ababbc-3c30-4ea5-84f5-3cf8292a5618",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Gagan <815873+gaganpreet@users.noreply.github.com>"
+    }
+  }
+}
