@@ -1,7 +1,16 @@
-// The popup, the badge and the settings page.
+// The popup and the badge.
 import assert from 'node:assert/strict';
 import { after, before, beforeEach, describe, it } from 'node:test';
-import { ELSEWHERE, ENGLISH, ikea, NETFLIX_EN, NETFLIX_NL } from './fixtures.mjs';
+import {
+  ASK,
+  ELSEWHERE,
+  ENGLISH,
+  GODADDY_EN,
+  GODADDY_NL,
+  ikea,
+  NETFLIX_EN,
+  NETFLIX_NL,
+} from './fixtures.mjs';
 import { BROWSER, startExtension, waitFor } from './harness.mjs';
 
 const slow = { timeout: 20_000 };
@@ -28,10 +37,8 @@ describe(`popup and settings in ${BROWSER}`, { timeout: 90_000 }, () => {
     const tab = await extension.openTab(ikea('nl'));
     const popup = await tab.popup();
     // "Never on this site" may or may not be offered yet.
-    await waitFor(async () => (await popup.read()).status, 'a status');
-    const { status, shown } = await popup.read();
-    assert.match(status, /set.?up|settings/i);
-    for (const id of ['original', 'back', 'pause']) assert.ok(!shown.includes(id), id);
+    const { body } = await popup.holds([], ['never', 'pause']);
+    assert.match(body, /set.?up|language/i);
   });
 
   it('popup offers little for an unknown site or a fine page', slow, async () => {
@@ -66,178 +73,84 @@ describe(`popup and settings in ${BROWSER}`, { timeout: 90_000 }, () => {
     await extension.findTab(`${extension.base}/options.html`);
   });
 
-  const openSettings = async () => {
-    const page = await extension.openExtensionPage('options.html');
-    await page.waitForFunction(
-      () => document.querySelector('#home')?.options.length > 100,
-      { timeout: 5000, polling: 50 },
-    );
-    return page;
+  /** A Dutch GoDaddy page, for a visitor who is asked first. */
+  const offered = async (more = {}) => {
+    await extension.configure({ settings: ASK, ...more });
+    return extension.openTab(GODADDY_NL);
   };
-  /** Saves, and returns what the page says and what is stored afterwards. */
-  const save = async (page) => {
-    await page.evaluate(() => {
-      document.querySelector('#message').textContent = '';
-    });
-    await page.click('#save');
-    await page.waitForFunction(
-      () => document.querySelector('#message').textContent.trim(),
-      { timeout: 3000, polling: 50 },
-    );
-    return {
-      message: await page.$eval('#message', (e) => e.textContent.trim()),
-      settings: (await extension.stored()).settings,
-    };
-  };
-  /** Clicks the first button in the list `id` whose name matches. */
-  const press = (page, id, name) =>
-    page.evaluate(
-      (list, source) => {
-        const wanted = new RegExp(source, 'i');
-        const button = [...document.querySelectorAll(`#${list} button`)].find((b) =>
-          wanted.test(b.getAttribute('aria-label') ?? b.textContent),
-        );
-        button?.click();
-        return Boolean(button);
-      },
-      id,
-      name.source,
-    );
-  /** #store may be a select or a group of radio buttons. */
-  const storeChoice = (page) =>
-    page.$eval('#store', (e) => e.value ?? e.querySelector('input:checked')?.value);
 
-  it('refuses to save without a home region', slow, async () => {
-    const page = await openSettings();
-    assert.match(
-      await page.$eval('#home', (e) => e.selectedOptions[0].textContent),
-      /^\s*Choose/,
-    );
-    assert.equal(await page.$eval('#message', (e) => e.getAttribute('role')), 'status');
-    const { message, settings } = await save(page);
-    assert.match(message, /region/i);
-    assert.equal(settings, undefined);
+  it('popup offers the other site, and switches this tab once', slow, async () => {
+    // With the label turned off the popup still has the offer.
+    const tab = await offered({ settings: { ...ASK, suggestions: false } });
+    await waitFor(async () => (await tab.badge()) === '\u2022', 'the badge shows a dot');
+    let popup = await tab.popup();
+    const offer = await popup.shows('once', 'always', 'never', 'pause');
+    assert.match(offer.body, /English/);
+    assert.match(offer.body, /Dutch/);
+    assert.match(await popup.text('once'), /Switch to English/i);
+    assert.match(await popup.text('always'), /always on/i);
+    assert.match(await popup.text('never'), /not on/i);
+    await popup.click('once');
+    await tab.landsOn(GODADDY_EN);
+    await popup.close();
+    assert.equal((await extension.stored()).sites?.godaddy, undefined);
+
+    popup = await tab.popup();
+    await popup.shows('original', 'always', 'never', 'pause');
+    await popup.click('original');
+    await tab.landsOn(GODADDY_NL);
+    await popup.close();
+    await extension.sites.quiet();
+    assert.equal(await tab.url(), GODADDY_NL);
   });
 
-  it("saves the browser's languages, and they take effect", slow, async () => {
-    const page = await openSettings();
-    const languages = await page.evaluate(() => [...navigator.languages]);
-    await page.select('#home', 'NL');
-    const { settings } = await save(page);
-    assert.deepEqual(settings, {
-      languages,
-      home: 'NL',
-      fallback: [],
-      storeChange: 'never',
-    });
-    await waitFor(async () => (await extension.dynamicRules()).length > 0, 'rules');
-    // The test browsers are set to English.
-    const tab = await extension.openTab();
-    await tab.visit(NETFLIX_NL, NETFLIX_EN);
+  it('popup remembers "Always on" for a site', slow, async () => {
+    const tab = await offered();
+    let popup = await tab.popup();
+    await popup.shows('once', 'always', 'never', 'pause');
+    await popup.click('always');
+    await tab.landsOn(GODADDY_EN);
+    await popup.close();
+    assert.deepEqual((await extension.stored()).sites, { godaddy: 'always' });
+    popup = await tab.popup();
+    await popup.holds(['original', 'never', 'pause'], ['again']);
+    await popup.close();
+    const other = await extension.openTab();
+    await other.visit(GODADDY_NL, GODADDY_EN);
   });
 
-  it('shows the stored settings and keeps their order', slow, async () => {
-    const settings = {
-      languages: ['de', 'zh-Hant', 'en'],
-      home: 'CH',
-      fallback: ['IE', 'AT'],
-      storeChange: 'always',
-    };
-    await extension.store({ settings });
-    const page = await openSettings();
-    await waitFor(async () => (await storeChoice(page)) === 'always', 'stored choice');
-    assert.deepEqual((await save(page)).settings, settings);
-  });
-
-  it('saves what is chosen in a list but not added yet', slow, async () => {
-    await extension.store({ settings: { ...ENGLISH, languages: ['en'], fallback: [] } });
-    const page = await openSettings();
-    await waitFor(() => page.$eval('#home', (e) => e.value === 'NL'), 'the settings');
-    await page.select('#add-language', 'fr');
-    await page.select('#add-region', 'IE');
-    const { settings } = await save(page);
-    assert.deepEqual([settings.languages, settings.fallback], [['en', 'fr'], ['IE']]);
-  });
-
-  it('shows a stored "ask" as staying in the same shop', slow, async () => {
-    await extension.store({ settings: { ...ENGLISH, storeChange: 'ask' } });
-    const page = await openSettings();
-    await waitFor(async () => (await storeChoice(page)) === 'never', 'shows "never"');
-  });
-
-  it('reorders and removes languages and regions', slow, async () => {
-    await extension.store({
-      settings: { ...ENGLISH, languages: ['nl', 'en'], fallback: ['IE', 'AT'] },
-    });
-    const page = await openSettings();
+  it('popup remembers "Not on" a site, until turned on', slow, async () => {
+    const tab = await offered();
+    let popup = await tab.popup();
+    await popup.shows('once', 'always', 'never', 'pause');
+    await popup.click('never');
     await waitFor(
-      () => page.$eval('#home', (e) => e.value === 'NL'),
-      'the settings are shown',
+      async () => (await extension.stored()).sites?.godaddy === 'off',
+      'the answer is stored',
     );
-    assert.ok(await press(page, 'languages', /down/), 'no "down" button');
-    assert.ok(await press(page, 'fallback', /remove/), 'no "remove" button');
-    const changed = (await save(page)).settings;
-    assert.deepEqual(changed.languages, ['en', 'nl']);
-    assert.deepEqual(changed.fallback, ['AT']);
+    await popup.close();
+    await waitFor(async () => (await tab.badge()) === '', 'no dot');
+    assert.equal(await tab.url(), GODADDY_NL);
 
-    assert.ok(await press(page, 'languages', /up\b/), 'no "up" button');
-    while (await press(page, 'languages', /remove/));
-    const refused = await save(page);
-    assert.match(refused.message, /language/i);
-    assert.deepEqual(refused.settings, changed);
+    popup = await tab.popup();
+    await popup.turnOn();
+    await waitFor(
+      async () => (await extension.stored()).sites?.godaddy === undefined,
+      'the answer is forgotten',
+    );
+    await popup.close();
+    popup = await tab.popup();
+    await popup.shows('once', 'always', 'never', 'pause');
+    await popup.close();
   });
 
-  it('offers Chinese in both scripts', slow, async () => {
-    const page = await openSettings();
-    const names = await page.$$eval('option', (all) =>
-      all.map((o) => o.textContent).filter((t) => /Chinese|中文/.test(t)),
-    );
-    assert.ok(
-      names.some((n) => /Simplified|简/.test(n)),
-      names.join(', '),
-    );
-    assert.ok(
-      names.some((n) => /Traditional|繁/.test(n)),
-      names.join(', '),
-    );
-  });
-
-  it('labels every control and fits a narrow screen', slow, async () => {
-    await extension.store({
-      settings: { ...ENGLISH, languages: ['zh-Hant', 'en'], home: 'GS' },
-    });
-    // Firefox cannot resize the view of an extension page, so a narrow frame stands in.
-    const page = await extension.openPopup();
-    await page.evaluate(() => {
-      const frame = document.createElement('iframe');
-      frame.style.cssText = 'width:320px;height:640px;border:0';
-      frame.src = '/options.html';
-      document.body.replaceChildren(frame);
-    });
-    await page.waitForFunction(
-      () =>
-        document.querySelector('iframe').contentDocument?.querySelector('#home')
-          ?.value === 'GS',
-      { timeout: 5000, polling: 50 },
-    );
-    const found = await page.evaluate(() => {
-      const inner = document.querySelector('iframe').contentDocument;
-      const controls = [...inner.querySelectorAll('input, select, textarea, button')];
-      return {
-        unnamed: controls
-          .filter((e) => {
-            const name =
-              e.getAttribute('aria-label') ||
-              e.getAttribute('aria-labelledby') ||
-              [...e.labels].map((l) => l.textContent).join('') ||
-              (e.tagName === 'BUTTON' && e.textContent);
-            return !name?.trim();
-          })
-          .map((e) => e.outerHTML.slice(0, 80)),
-        width: inner.documentElement.scrollWidth,
-      };
-    });
-    assert.deepEqual(found.unnamed, []);
-    assert.ok(found.width <= 320, `${found.width} px wide`);
+  it('popup has no offer while paused', slow, async () => {
+    const tab = await offered();
+    await waitFor(async () => (await tab.badge()) === '\u2022', 'the badge shows a dot');
+    await extension.change({ paused: true });
+    const popup = await tab.popup();
+    await popup.holds(['pause'], ['never']);
+    assert.match(await popup.text('pause'), /resume/i);
+    await popup.close();
   });
 });

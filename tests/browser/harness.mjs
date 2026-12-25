@@ -2,7 +2,7 @@
 // With `sites`, a local proxy also answers for every host name, so that the real rule
 // files can be tried without a request leaving the machine.
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { createServer as createTlsServer } from 'node:https';
@@ -157,7 +157,18 @@ export async function waitFor(check, what, timeout = 5000) {
   }
 }
 
-async function launch({ proxyPort, prefs }) {
+/** A Firefox profile in which the extension may run in private windows. */
+function privateProfile(id) {
+  const dir = mkdtempSync(join(tmpdir(), 'locale-please-profile-'));
+  const granted = { permissions: ['internal:privateBrowsingAllowed'], origins: [] };
+  writeFileSync(
+    join(dir, 'extension-preferences.json'),
+    JSON.stringify({ [id]: { ...granted, data_collection: [] } }),
+  );
+  return dir;
+}
+
+async function launch({ proxyPort, prefs, allowPrivate }) {
   const manifest = await readJson(join(extensionDir, 'manifest.json')).catch((error) => {
     throw new Error(`No built extension in ${extensionDir}. Run the build first.`, {
       cause: error,
@@ -166,13 +177,16 @@ async function launch({ proxyPort, prefs }) {
   const headless = !process.env.HEADFUL;
 
   let options;
+  let profile;
   if (firefox) {
     const id = manifest.browser_specific_settings?.gecko?.id;
     if (!id)
       throw new Error('Firefox manifest has no browser_specific_settings.gecko.id');
+    if (allowPrivate) profile = privateProfile(id);
     options = {
       browser: 'firefox',
       headless,
+      ...(profile && { userDataDir: profile }),
       // Without this Firefox refuses to let automation open moz-extension:// pages.
       env: { ...process.env, MOZ_REMOTE_ALLOW_SYSTEM_ACCESS: '1' },
       acceptInsecureCerts: Boolean(proxyPort),
@@ -209,10 +223,13 @@ async function launch({ proxyPort, prefs }) {
 
   const browser = await puppeteer.launch(options);
   try {
-    const installed = await browser.installExtension(extensionDir);
+    // Firefox ignores the second argument; its profile says the same.
+    const installed = await browser.installExtension(extensionDir, {
+      enabledInIncognito: Boolean(allowPrivate),
+    });
     const id = typeof installed === 'string' ? installed : installed.id;
     const base = firefox ? `moz-extension://${FIREFOX_UUID}` : `chrome-extension://${id}`;
-    return { browser, base, manifest };
+    return { browser, base, manifest, profile };
   } catch (error) {
     await browser.close();
     throw error;
@@ -220,7 +237,49 @@ async function launch({ proxyPort, prefs }) {
 }
 
 /**
- * Options: `sites` to reach every host name through the local proxy, `prefs` for Firefox.
+ * Runs in the page's content script world, the only place from which the closed shadow
+ * root of the label can be reached. Returns null when no label is shown.
+ */
+function readLabel(untrustedClick) {
+  const host = document.querySelector(':root > locale-please');
+  if (!host) return null;
+  const root = globalThis.chrome?.dom?.openOrClosedShadowRoot
+    ? chrome.dom.openOrClosedShadowRoot(host)
+    : host.openOrClosedShadowRoot;
+  if (!root) return null;
+  const buttons = {};
+  for (const name of ['once', 'always', 'undo', 'close']) {
+    const button = root.querySelector(`.${name}`);
+    if (!button?.checkVisibility({ visibilityProperty: true })) continue;
+    if (untrustedClick === name) button.click();
+    const box = button.getBoundingClientRect();
+    buttons[name] = {
+      name: button.getAttribute('aria-label') || button.textContent.trim(),
+      x: box.x + box.width / 2,
+      y: box.y + box.height / 2,
+      left: box.left,
+      right: box.right,
+      top: box.top,
+      bottom: box.bottom,
+    };
+  }
+  const message = root.querySelector('.text');
+  if (!Object.keys(buttons).length && !message?.checkVisibility()) return null;
+  const shown = [...root.children].filter((e) => e.localName !== 'style');
+  // Typographic apostrophes and line breaks are not what the tests are about.
+  const plain = (text) => text.replaceAll('\u2019', "'").replace(/\s+/g, ' ').trim();
+  for (const button of Object.values(buttons)) button.name = plain(button.name);
+  return {
+    buttons,
+    message: plain(message?.textContent ?? ''),
+    all: plain(shown.map((e) => e.textContent).join(' ')),
+    focused: document.activeElement === host,
+  };
+}
+
+/**
+ * Options: `sites` to reach every host name through the local proxy, `prefs` for Firefox,
+ * `allowPrivate` to let the extension run in private windows.
  *
  * Returns:
  *   browser, base (of the extension's pages), manifest (of the built extension)
@@ -236,23 +295,29 @@ async function launch({ proxyPort, prefs }) {
  *   change(values)          store, then wait until the redirect rules differ
  *   dynamicRules(), sessionRules()
  *   findTab(url)            the id of a tab showing `url`, waiting for it
- *   openTab(url?)           see tabHandle
+ *   openTab(url?, options)  see tabHandle; `window: true` opens a window of its own
+ *   openPrivateTab()        a tab in a new private window; needs `allowPrivate`
  *   reset()                 close tabs, forget pages, routes and everything stored
  */
-export async function startExtension({ sites: useSites = false, prefs } = {}) {
+export async function startExtension({
+  sites: useSites = false,
+  prefs,
+  allowPrivate,
+} = {}) {
   let sites;
   let launched;
   try {
     if (useSites) sites = await startSites();
-    launched = await launch({ proxyPort: sites?.port, prefs });
+    launched = await launch({ proxyPort: sites?.port, prefs, allowPrivate });
   } catch (error) {
     await sites?.close();
     throw error;
   }
-  const { browser, base, manifest } = launched;
+  const { browser, base, manifest, profile } = launched;
   const close = async () => {
     await browser.close();
     await sites?.close();
+    if (profile) rmSync(profile, { recursive: true, force: true, maxRetries: 5 });
   };
 
   // The settings page opens by itself after installing. Firefox puts it in an empty
@@ -285,7 +350,11 @@ export async function startExtension({ sites: useSites = false, prefs } = {}) {
   // One extension page, kept open, is the way into the extension APIs in both browsers.
   let control;
   const evaluate = async (fn, ...args) => {
-    control ??= openPopup();
+    control ??= openPopup().then(async (page) => {
+      // Extension pages forbid eval, so the test runner puts the function there.
+      await page.evaluate(`globalThis.readLabel = ${readLabel}`);
+      return page;
+    });
     return (await control).evaluate(fn, ...args);
   };
 
@@ -322,22 +391,53 @@ export async function startExtension({ sites: useSites = false, prefs } = {}) {
     const read = () =>
       page.evaluate(() => ({
         status: document.getElementById('status')?.textContent.trim() ?? '',
-        shown: ['original', 'back', 'never', 'pause', 'settings'].filter((id) =>
-          document.getElementById(id)?.checkVisibility(),
-        ),
+        // Only what can be seen.
+        // biome-ignore lint/performance/useDomNodeTextContent: textContent has hidden text too.
+        body: document.body.innerText.replace(/\s+/g, ' '),
+        shown: [
+          'once',
+          'always',
+          'again',
+          'original',
+          'back',
+          'never',
+          'pause',
+          'settings',
+        ].filter((id) => document.getElementById(id)?.checkVisibility()),
       }));
+    /** Waits for a status, all of `ids`, and no other button except `optional` ones. */
+    const holds = async (ids, optional = []) => {
+      const wanted = ['settings', ...ids];
+      await waitFor(async () => {
+        const { status, shown } = await read();
+        return (
+          status &&
+          wanted.every((id) => shown.includes(id)) &&
+          shown.every((id) => wanted.includes(id) || optional.includes(id))
+        );
+      }, `popup shows ${wanted}`).catch(async (error) => {
+        throw new Error(`${error.message}; it has ${JSON.stringify(await read())}`);
+      });
+      return read();
+    };
     return {
       page,
+      holds,
       /** Waits for a status and for exactly these buttons, and returns what is shown. */
-      async shows(...ids) {
-        const wanted = ['settings', ...ids].sort().join();
-        await waitFor(async () => {
-          const { status, shown } = await read();
-          return status && shown.sort().join() === wanted;
-        }, `popup shows ${wanted}`).catch(async (error) => {
-          throw new Error(`${error.message}; it has ${JSON.stringify(await read())}`);
-        });
-        return read();
+      shows: (...ids) => holds(ids),
+      /** "Turn on for this site", whichever id it has. */
+      async turnOn() {
+        const id = await waitFor(
+          () =>
+            page.evaluate(
+              () =>
+                [...document.querySelectorAll('button')].find(
+                  (b) => b.checkVisibility() && /turn on/i.test(b.textContent),
+                )?.id,
+            ),
+          'a "Turn on" button',
+        );
+        await page.click(`#${id}`);
       },
       read,
       text: (id) =>
@@ -348,13 +448,45 @@ export async function startExtension({ sites: useSites = false, prefs } = {}) {
     };
   };
 
-  const tabHandle = async (url) => {
+  /** Returns the puppeteer page and the tab id of what `open` opens. */
+  const newTab = async (open) => {
     const before = new Set((await tabs()).map((t) => t.id));
-    const page = await browser.newPage();
+    const page = await open();
     const { id } = await waitFor(
       async () => (await tabs()).find((t) => !before.has(t.id)),
       'the new tab is listed',
     );
+    return { page, id };
+  };
+
+  const openPrivateTab = async () => {
+    const before = new Set(await browser.pages());
+    const opened = await newTab(async () => {
+      await evaluate(() =>
+        (globalThis.browser ?? chrome).windows.create({
+          incognito: true,
+          url: 'https://start.example/',
+        }),
+      );
+      return waitFor(
+        async () => (await browser.pages()).find((p) => !before.has(p)),
+        'the private window',
+      );
+    });
+    const tab = handle(opened);
+    await tab.landsOn('https://start.example/');
+    return tab;
+  };
+
+  const tabHandle = async (url, { window = false } = {}) => {
+    const tab = handle(
+      await newTab(() => browser.newPage(window ? { type: 'window' } : {})),
+    );
+    if (url) await tab.visit(url);
+    return tab;
+  };
+
+  const handle = ({ page, id }) => {
     const info = async () => (await tabs()).find((t) => t.id === id);
     const tab = {
       page,
@@ -386,8 +518,48 @@ export async function startExtension({ sites: useSites = false, prefs } = {}) {
           id,
         ),
       popup: () => popupHandle(id),
+
+      /** The label on the page: { buttons, message, all, focused }, or null. */
+      label: (untrustedClick = null) =>
+        evaluate(
+          async (tabId, click) => {
+            const api = globalThis.browser ?? chrome;
+            const [{ result }] = await api.scripting.executeScript({
+              target: { tabId },
+              func: globalThis.readLabel,
+              args: [click],
+            });
+            return result;
+          },
+          id,
+          untrustedClick,
+        ),
+      /** Waits for a label whose whole text matches, and returns it. */
+      async offers(pattern = /Read in English/) {
+        let last;
+        return waitFor(async () => {
+          last = await tab.label();
+          return last && pattern.test(last.all) && last;
+        }, `a label matching ${pattern}`).catch((error) => {
+          throw new Error(`${error.message}; it has ${JSON.stringify(last)}`, {
+            cause: error.cause,
+          });
+        });
+      },
+      noLabel: (timeout) =>
+        waitFor(async () => (await tab.label()) === null, 'the label is gone', timeout),
+      /** A real click with the mouse on a button of the label. */
+      async pressLabel(name) {
+        await page.bringToFront();
+        const { x, y } = await waitFor(
+          async () => (await tab.label())?.buttons[name],
+          `a "${name}" button in the label`,
+        );
+        await page.mouse.click(x, y);
+      },
+      /** Takes the pointer off the label, which would otherwise stay on the page. */
+      mouseAway: () => page.mouse.move(500, 100),
     };
-    if (url) await tab.visit(url);
     return tab;
   };
 
@@ -408,6 +580,7 @@ export async function startExtension({ sites: useSites = false, prefs } = {}) {
     findTab: (url) =>
       waitFor(async () => (await tabs()).find((t) => t.url === url), `a tab at ${url}`),
     openTab: tabHandle,
+    openPrivateTab,
     openExtensionPage,
     async reset() {
       await evaluate(async () => {

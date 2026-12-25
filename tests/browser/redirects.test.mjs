@@ -165,7 +165,11 @@ describe(`redirects in ${BROWSER}`, { timeout: 120_000 }, () => {
     for (let i = 0; i < 10; i++) {
       await extension.store({ settings: i % 2 ? DUTCH : ENGLISH, paused: i % 3 === 0 });
     }
-    await extension.store({ settings: ENGLISH, paused: false, off: ['ikea'] });
+    await extension.store({
+      settings: ENGLISH,
+      paused: false,
+      sites: { ikea: 'off' },
+    });
     // Long enough for every change that is still waiting its turn.
     await new Promise((resolve) => setTimeout(resolve, 700));
     const tab = await extension.openTab();
@@ -197,8 +201,8 @@ describe(`redirects in ${BROWSER}`, { timeout: 120_000 }, () => {
     }
     await tab.visit(ikea('nl'));
     const popup = await tab.popup();
-    const { status } = await popup.shows('never');
-    assert.match(status, /set.?up|settings/i);
+    const { body } = await popup.holds([], ['never', 'pause']);
+    assert.match(body, /set.?up|language/i);
     await popup.close();
 
     await extension.configure({ settings: ENGLISH });
@@ -207,11 +211,13 @@ describe(`redirects in ${BROWSER}`, { timeout: 120_000 }, () => {
 
   it('keeps working with other stored nonsense', slow, async () => {
     for (const values of [
-      { off: 'ikea' },
-      { off: [42, null, { id: 'ikea' }, 'no-such-site'] },
-      { off: { ikea: true }, paused: 'nonsense' },
+      { sites: 'ikea' },
+      { sites: ['ikea'] },
+      { sites: { ikea: true, netflix: 'sometimes', 'no-such-site': 'off' } },
+      // The key of an earlier version means nothing now.
+      { off: ['ikea'], paused: 'nonsense' },
     ]) {
-      await extension.store({ paused: false, off: [], settings: null });
+      await extension.store({ paused: false, sites: {}, settings: null });
       await waitFor(async () => (await extension.dynamicRules()).length === 0, 'reset');
       await extension.store({ settings: ENGLISH, ...values });
       // Whether a "paused" that is not a boolean pauses is not specified.

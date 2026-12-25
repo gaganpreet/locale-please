@@ -8,6 +8,13 @@ export const ENGLISH = {
   storeChange: 'always',
 };
 export const DUTCH = { ...ENGLISH, languages: ['nl'] };
+/** The same visitor, who is asked before another country's site is opened. */
+export const ASK = { ...ENGLISH, storeChange: 'ask' };
+
+// English exists only as the Irish shop, so switching changes the store.
+export const GODADDY_NL = 'https://www.godaddy.com/nl/domains';
+export const GODADDY_EN = 'https://www.godaddy.com/en/domains';
+export const APPLE_NL = 'https://www.apple.com/nl/iphone/';
 
 /** A page that no rule knows. */
 export const ELSEWHERE = 'https://start.example/';
