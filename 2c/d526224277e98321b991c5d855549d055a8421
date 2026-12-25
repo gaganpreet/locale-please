@@ -1,0 +1,21 @@
+docs/releasing.md
+  s_a23c7f5d787214::t_076c418a2924c8 9
+scripts/github-setup.sh
+  s_a23c7f5d787214::t_49e98350d517ad 81
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "2cd526224277e98321b991c5d855549d055a8421",
+  "prompts": {},
+  "sessions": {
+    "s_a23c7f5d787214": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "20ababbc-3c30-4ea5-84f5-3cf8292a5618",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Gagan <815873+gaganpreet@users.noreply.github.com>"
+    }
+  }
+}
