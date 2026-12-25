@@ -112,8 +112,10 @@ describe(`settings in ${BROWSER}`, { timeout: 90_000 }, () => {
     const expected = { ...ASK, fallback: [] };
 
     await page.select('#add-language', 'fr');
+    await page.click('#add-language-button');
     await saved({ ...expected, languages: ['en', 'fr'] });
     await page.select('#add-region', 'IE');
+    await page.click('#add-region-button');
     await saved({ ...expected, languages: ['en', 'fr'], fallback: ['IE'] });
     for (const storeChange of ['never', 'always']) {
       await page.click(`#store-${storeChange}`);

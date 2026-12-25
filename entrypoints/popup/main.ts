@@ -96,9 +96,13 @@ function describe(view: View): Shown {
   if (switched) {
     const was = languageOfVersion(switched.was);
     const is = languageOfVersion(switched.is);
+    const regionOf = (version: string) => new Intl.Locale(version).region;
+    const elsewhere =
+      !rule.switches.every((sw) => sw.oneStore) &&
+      regionOf(switched.was) !== regionOf(switched.is);
     return shown(
       `You’re reading this in ${is}`,
-      `Switched from ${was} to ${is}, on the ${siteName(switched.is)}.`,
+      `Switched from ${was} to ${is}${elsewhere ? `, on the ${siteName(switched.is)}` : ''}.`,
       {
         original: `Show the ${was} page`,
         ...(view.once && !answer && { always: `Always on ${domain}` }),

@@ -135,6 +135,20 @@ async function asks(tabId: number, url: string) {
   await writeTab(tabId, { ...(await readTab(tabId)), asked: url });
 }
 
+/** Puts the mark on the tabs that have an offer, and only on those. */
+async function markTabs() {
+  for (const { id, url } of await browser.tabs.query({})) {
+    if (id === undefined || !url) continue;
+    const marked = (await browser.action.getBadgeText({ tabId: id })) === MARK;
+    const offered = (await offerFor(id, url)) !== undefined;
+    if (marked === offered) continue;
+    await browser.action
+      .setBadgeText({ tabId: id, text: offered ? MARK : '' })
+      // The tab may be closed by now.
+      .catch(() => {});
+  }
+}
+
 /** A page that the user sees: not a frame, and not loaded ahead of time. */
 function isPage(details: { frameId: number; documentLifecycle?: string }) {
   return details.frameId === 0 && details.documentLifecycle !== 'prerender';
@@ -178,6 +192,9 @@ export function trackTabs() {
       inOrder(() => looped(details.tabId, details.url));
     },
   );
+  browser.storage.local.onChanged.addListener(() => {
+    inOrder(markTabs);
+  });
   browser.tabs.onRemoved.addListener((tabId) => {
     inOrder(async () => {
       await removeExceptions(tabId);
