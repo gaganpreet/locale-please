@@ -1,0 +1,33 @@
+{
+  "id": "trip",
+  "domains": ["trip.com"],
+  "switches": [
+    {
+      "type": "query",
+      "on": ["nl.trip.com"],
+      "param": "locale",
+      "versions": {
+        "nl-NL": "nl-NL",
+        "en-NL": "en-NL"
+      },
+      "default": "nl-NL"
+    }
+  ],
+  "examples": [
+    {
+      "prefer": "en-NL",
+      "from": "https://nl.trip.com/flights/",
+      "to": "https://nl.trip.com/flights/?locale=en-NL"
+    },
+    {
+      "prefer": "en-NL",
+      "from": "https://nl.trip.com/flights/?locale=nl-NL&curr=EUR",
+      "to": "https://nl.trip.com/flights/?locale=en-NL&curr=EUR"
+    },
+    {
+      "prefer": "en-NL",
+      "from": "https://nl.trip.com/?locale=nl-nl",
+      "to": "https://nl.trip.com/?locale=en-NL"
+    }
+  ]
+}

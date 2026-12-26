@@ -1,0 +1,20 @@
+{
+  "id": "singaporeair",
+  "domains": ["singaporeair.com"],
+  "switches": [
+    {
+      "type": "prefix",
+      "versions": {
+        "nl-NL": "www.singaporeair.com/nl_NL/nl",
+        "en-NL": "www.singaporeair.com/en_UK/nl"
+      }
+    }
+  ],
+  "examples": [
+    {
+      "prefer": "en-NL",
+      "from": "https://www.singaporeair.com/nl_NL/nl/home/",
+      "to": "https://www.singaporeair.com/en_UK/nl/home/"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "id": "ryanair",
+  "domains": ["ryanair.com"],
+  "switches": [
+    {
+      "type": "pages",
+      "pages": [
+        {
+          "nl-NL": "www.ryanair.com/nl/nl",
+          "en-IE": "www.ryanair.com/ie/en"
+        }
+      ]
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "nl-NL": "www.ryanair.com/nl/nl/trip",
+        "en-IE": "www.ryanair.com/ie/en/trip"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "nl-NL": "www.ryanair.com/nl/nl/lp",
+        "en-IE": "www.ryanair.com/ie/en/lp"
+      }
+    }
+  ],
+  "examples": [
+    {
+      "prefer": "en-IE",
+      "from": "https://www.ryanair.com/nl/nl",
+      "to": "https://www.ryanair.com/ie/en"
+    },
+    {
+      "prefer": "en-IE",
+      "from": "https://www.ryanair.com/nl/nl/lp/travel-updates",
+      "to": "https://www.ryanair.com/ie/en/lp/travel-updates"
+    }
+  ]
+}

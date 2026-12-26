@@ -1,0 +1,20 @@
+{
+  "id": "etihad",
+  "domains": ["etihad.com"],
+  "switches": [
+    {
+      "type": "prefix",
+      "versions": {
+        "nl-NL": "www.etihad.com/nl-nl",
+        "en-NL": "www.etihad.com/en-nl"
+      }
+    }
+  ],
+  "examples": [
+    {
+      "prefer": "en-NL",
+      "from": "https://www.etihad.com/nl-nl/offers",
+      "to": "https://www.etihad.com/en-nl/offers"
+    }
+  ]
+}

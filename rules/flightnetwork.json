@@ -1,0 +1,20 @@
+{
+  "id": "flightnetwork",
+  "domains": ["flightnetwork.com"],
+  "switches": [
+    {
+      "type": "prefix",
+      "versions": {
+        "nl-NL": "nl.flightnetwork.com",
+        "en-IE": "ie.flightnetwork.com"
+      }
+    }
+  ],
+  "examples": [
+    {
+      "prefer": "en-IE",
+      "from": "https://nl.flightnetwork.com/rf/cancellation-protection",
+      "to": "https://ie.flightnetwork.com/rf/cancellation-protection"
+    }
+  ]
+}
