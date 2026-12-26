@@ -1,0 +1,39 @@
+docs/design.md
+  s_a23c7f5d787214::t_96ec3b490e15b2 81-83
+entrypoints/popup/main.ts
+  s_a23c7f5d787214::t_efb7bc200d53a1 2-10,85,160,165,168-169,194-196,263
+src/browser/answers.ts
+  s_a23c7f5d787214::t_8a23516d6950a9 8,25-26,41-53,55,57,67-68,70-73,76,79,101-108
+src/browser/label.ts
+  s_a23c7f5d787214::t_8fcffee0ca9986 86-87,94-100,102-109,111-112
+src/browser/suggest.ts
+  s_a23c7f5d787214::t_548b904f433433 5,8,21-32,40-42,48,54-57,59-68,160-163
+src/browser/tab-state.ts
+  s_a23c7f5d787214::t_c6ee684cf06705 2,17,37-38
+src/browser/tracking.ts
+  s_a23c7f5d787214::t_e802dae994783e 65
+src/core/links.ts
+  s_a23c7f5d787214::t_1475142dfb5b2c 34-40,49,62-65,78-82
+src/core/settings.ts
+  s_a23c7f5d787214::t_f55070aac491f4 51-52,55-56
+tests/browser/links.test.mjs
+  s_a23c7f5d787214::t_ea76e75ac809f3 108-130,160-210,265-274
+tests/unit/links.test.ts
+  s_a23c7f5d787214::t_9bc7d26f280070 28,32-39
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "317e0ba9862415570bfabc4bb3ce8319dc046cc1",
+  "prompts": {},
+  "sessions": {
+    "s_a23c7f5d787214": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "20ababbc-3c30-4ea5-84f5-3cf8292a5618",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Gagan <815873+gaganpreet@users.noreply.github.com>"
+    }
+  }
+}
