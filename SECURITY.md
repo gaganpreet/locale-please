@@ -14,4 +14,4 @@ Things that matter most here:
 
 ## Supported versions
 
-Only the latest release.
+Only the latest release, and `main` until there is one.
