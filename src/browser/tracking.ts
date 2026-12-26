@@ -1,6 +1,7 @@
 // Follows what each tab asks for and gets, shows that on the toolbar button, and steps
 // aside when the site or the user does not want a switch.
 import { type Browser, browser } from 'wxt/browser';
+import { samePage } from '../core/links';
 import { ruleFor, versionAt } from '../core/locate';
 import type { Rule } from '../core/rule';
 import { offerFor } from './answers';
@@ -10,16 +11,10 @@ import { queue } from './queue';
 import { rules } from './rules';
 import { load } from './storage';
 import { isLabelMessage, labelAnswer, MARK, pageReady } from './suggest';
-import { forgetTab, readTab, type TabState, writeTab } from './tab-state';
+import { forgetTab, readTab, switchedAgain, type TabState, writeTab } from './tab-state';
 
-const REPEAT_MS = 10_000;
-const REPEAT_COUNT = 3;
 // A redirect loop, as Chromium names it and as Firefox numbers it (NS_ERROR_REDIRECT_LOOP).
 const LOOP_ERRORS = ['net::ERR_TOO_MANY_REDIRECTS', 'Error code 2152398879'];
-
-const withoutFragment = (url: string) => url.split('#', 1)[0] ?? '';
-const samePage = (a: string | undefined, b: string) =>
-  a !== undefined && withoutFragment(a) === withoutFragment(b);
 
 /** The rule for this address, unless redirects are off for it. */
 async function activeRule(url: string): Promise<Rule | undefined> {
@@ -40,15 +35,6 @@ function switchedTo(rule: Rule, asked: string, got: string): string | undefined 
 const languageCode = (version: string | undefined) =>
   version ? new Intl.Locale(version).language.toUpperCase() : '';
 
-/** Notes a switch, and says whether this address keeps being asked for. */
-function switchedAgain(tab: TabState, asked: string): boolean {
-  const now = Date.now();
-  const url = withoutFragment(asked);
-  tab.recent = tab.recent.filter((s) => now - s.at < REPEAT_MS);
-  tab.recent.push({ url, at: now });
-  return tab.recent.filter((s) => s.url === url).length >= REPEAT_COUNT;
-}
-
 /** Opens the address as the site has it. Once per tab and site, so it cannot loop. */
 async function stepAside(tabId: number, tab: TabState, rule: Rule, address: string) {
   if (tab.aside.includes(rule.id)) return false;
@@ -64,24 +50,33 @@ async function arrived(tabId: number, url: string, transition: string) {
   const pending = tab.taken?.arrived || tab.taken?.refused ? undefined : tab.taken;
   delete tab.asked;
   delete tab.from;
+  delete tab.link;
   tab.got = url;
+  tab.came = { asked, before, form: transition === 'form_submit' };
   let badge = '';
 
   const rule = await activeRule(url);
   const version = asked && rule ? switchedTo(rule, asked, url) : undefined;
   if (pending && samePage(asked, pending.address)) {
     // The user's own choice. If the site sends the tab elsewhere, leave it at that.
-    if (rule && versionAt(rule, url) === pending.to) {
+    if (pending.was) {
+      // Only the page itself can tell its language, once it is there: see `pageReady`.
+      pending.arrived = true;
+      pending.at = url;
+      tab.from = pending.from;
+      badge = languageCode(pending.to);
+    } else if (rule && versionAt(rule, url) === pending.to) {
       pending.arrived = true;
       tab.from = pending.from;
       badge = languageCode(pending.to);
-    } else if (rule?.id === pending.rule) {
+    } else if (rule?.id === pending.site) {
       pending.refused = true;
     }
-  } else if (rule && switchedFrom && samePage(before, url) && samePage(asked, url)) {
+  } else if (switchedFrom && samePage(before, url) && samePage(asked, url)) {
     // A reload of a switched page.
-    tab.from = switchedFrom;
-    badge = languageCode(versionAt(rule, url));
+    const version = tab.taken?.was ? tab.taken.to : rule && versionAt(rule, url);
+    if (version) tab.from = switchedFrom;
+    badge = languageCode(version);
   } else if (asked && rule && version) {
     // Back where the tab was: the site, or the user on the site, undid the switch.
     const undone = samePage(before, url);
@@ -100,7 +95,8 @@ async function arrived(tabId: number, url: string, transition: string) {
 
   // A suggestion that was taken, and then not followed.
   if (pending && !pending.arrived && !pending.refused) delete tab.taken;
-  if (await offerFor(tabId, url)) badge = MARK;
+  // What a page without a rule offers is known when its content is there.
+  if (rule && (await offerFor(tabId, url))) badge = MARK;
 
   await writeTab(tabId, tab);
   await browser.action.setBadgeText({ tabId, text: badge });

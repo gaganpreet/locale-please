@@ -2,7 +2,7 @@
 import { browser } from 'wxt/browser';
 
 export type Label =
-  | { kind: 'offer'; text: string; site: string; close: string }
+  | { kind: 'offer'; text: string; site?: string; close: string }
   | { kind: 'done'; text: string; always?: boolean; undo?: boolean };
 
 // The API as the injected function sees it, where `browser` can be an element of the page.
@@ -83,18 +83,33 @@ function draw(first: Label) {
   shadow.append(style, box);
 
   const leave = () => {
-    document.removeEventListener('visibilitychange', count);
+    clearTimeout(timer);
+    document.removeEventListener('visibilitychange', recount);
     host.remove();
   };
   // It goes by itself, but not while the user is on it or cannot see it.
   let timer: ReturnType<typeof setTimeout> | undefined;
   let hovered = false;
   let focused = false;
-  const count = () => {
-    clearTimeout(timer);
-    if (!hovered && !focused && !document.hidden) timer = setTimeout(leave, 8000);
+  // A cookie window of the site can lie over the label, or keep clicks from it.
+  const covered = () => {
+    const { x, y, width, height } = host.getBoundingClientRect();
+    return document.elementFromPoint(x + width / 2, y + height / 2) !== host;
   };
-  document.addEventListener('visibilitychange', count);
+  let wasCovered = false;
+  const count = (ms = 8000) => {
+    clearTimeout(timer);
+    if (hovered || focused || document.hidden) return;
+    timer = setTimeout(() => {
+      const isCovered = covered();
+      if (isCovered) count(1000);
+      else if (wasCovered) count();
+      else leave();
+      wasCovered = isCovered;
+    }, ms);
+  };
+  const recount = () => count();
+  document.addEventListener('visibilitychange', recount);
   box.addEventListener('pointerenter', () => {
     hovered = true;
     count();
@@ -136,8 +151,8 @@ function draw(first: Label) {
     // The button under the pointer or the focus may go away.
     focused = false;
     if (label.kind === 'offer') {
-      const text = element('span', 'text', `${label.text} `);
-      text.append(element('span', 'site', `(${label.site})`));
+      const text = element('span', 'text', label.text);
+      if (label.site) text.append(' ', element('span', 'site', `(${label.site})`));
       const once = button('once', '');
       once.append(text);
       // Closing the offer is the answer "off".

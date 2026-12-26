@@ -18,7 +18,7 @@ export interface Settings {
 
 /** What the user answered for one site: switch without asking, or leave it alone. */
 export type Answer = 'always' | 'off';
-/** The answers, by rule id. */
+/** The answers, by rule id, or by host name for a site without a rule. */
 export type Sites = Record<string, Answer>;
 
 const region = v.pipe(v.string(), v.regex(/^([A-Z]{2}|[0-9]{3})$/));
@@ -47,9 +47,12 @@ export function parseSites(input: unknown): Sites {
   );
 }
 
-/** Settings that accept the site of any region, those of the user's languages first. */
-export function anywhere(settings: Settings, rule: Rule): Settings {
-  const others = [...settings.languages, ...rule.switches.flatMap(localesOf)]
+/**
+ * Settings that accept the site of any region that `versions` names, those of the user's
+ * languages first.
+ */
+export function anywhere(settings: Settings, versions: string[]): Settings {
+  const others = [...settings.languages, ...versions]
     .map((tag) => new Intl.Locale(tag).region)
     .filter((region) => region !== undefined);
   return { ...settings, storeChange: 'always', others };
@@ -57,4 +60,4 @@ export function anywhere(settings: Settings, rule: Rule): Settings {
 
 /** The settings as they are for a site with this answer. */
 export const forSite = (settings: Settings, rule: Rule, answer?: Answer): Settings =>
-  answer === 'always' ? anywhere(settings, rule) : settings;
+  answer === 'always' ? anywhere(settings, rule.switches.flatMap(localesOf)) : settings;

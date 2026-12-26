@@ -1,5 +1,13 @@
 import { browser } from 'wxt/browser';
-import { domainOf, findOffer, remember, take } from '../../src/browser/answers';
+import {
+  findOffer,
+  linkOn,
+  placeOf,
+  remember,
+  siteOf,
+  stillAt,
+  take,
+} from '../../src/browser/answers';
 import {
   cookieState,
   forgetCookies,
@@ -12,12 +20,12 @@ import {
   hasException,
   removeExceptions,
 } from '../../src/browser/exceptions';
+import { readLinks } from '../../src/browser/links';
 import { languageOfVersion, siteName } from '../../src/browser/names';
-import { rules } from '../../src/browser/rules';
 import { load, save } from '../../src/browser/storage';
 import { readTab, writeTab } from '../../src/browser/tab-state';
 import { languageOf } from '../../src/core/choose';
-import { ruleFor, versionAt } from '../../src/core/locate';
+import { versionAt } from '../../src/core/locate';
 
 const element = (id: string) => document.getElementById(id) as HTMLElement;
 
@@ -34,28 +42,47 @@ async function look() {
   const tabId = tab?.id ?? -1;
   const url = tab?.url ?? '';
   const { settings, paused, sites } = await load();
-  const rule = url ? ruleFor(rules, url) : undefined;
-  const answer = rule && sites[rule.id];
-  const excepted = rule !== undefined && (await hasException(tabId, rule));
-  const { from, got, taken } = await readTab(tabId);
+  const state = await readTab(tabId);
+  const { from, got, taken } = state;
+  const here = siteOf(url);
+  if (here && !here.rule && !state.link) {
+    // The page was there before the extension, or came back with the Back button.
+    // Not saved: the background may be writing about this tab at the same time.
+    state.link = (await readLinks(tabId, url)).link;
+  }
+  // Switched to a version that the page before listed, which can be on another domain.
+  const linked = from && taken?.was && taken.from === from ? taken : undefined;
+  const site = linked ? siteOf(linked.from) : here;
+  const rule = site?.rule;
+  const answer = site && sites[site.id];
+  const link = here && !here.rule ? linkOn(state, url) : undefined;
+  const excepted = rule
+    ? await hasException(tabId, rule)
+    : answer === 'always' && link !== undefined && state.aside.includes(site?.id ?? '');
   const redirecting = settings && !paused && rule && answer !== 'off' && !excepted;
   const was = redirecting && from ? versionAt(rule, from) : undefined;
   const is = redirecting && got ? versionAt(rule, got) : undefined;
   const moved = from && was && is && was !== is ? { from, was, is } : undefined;
   const cookie = redirecting ? await cookieState(tabId, url) : undefined;
-  const switched = moved ?? (cookie?.switched && { from: url, ...cookie.switched });
+  const switched =
+    linked?.was && !paused && answer !== 'off'
+      ? { from: linked.from, was: linked.was, is: linked.to }
+      : (moved ?? (cookie?.switched && { from: url, ...cookie.switched }));
   // Switched because the user took a suggestion.
-  const once = moved && taken?.rule === rule?.id && taken?.from === from;
-  const offered = url ? await findOffer(tabId, url) : undefined;
+  const once = linked ?? (moved && taken?.site === rule?.id && taken?.from === from);
+  const offered = url ? await findOffer(tabId, url, state) : undefined;
   // Taken before, but the site opened this page instead.
-  const refused = offered && taken?.refused && taken.rule === rule?.id;
+  const refused = offered && taken?.refused && taken.site === site?.id;
   const isPrivate = tab?.incognito === true;
   return {
     tabId,
     url,
     settings,
     paused,
+    site,
     rule,
+    link,
+    stale: state.link !== undefined && !stillAt(state.link.url, url),
     answer,
     excepted,
     switched,
@@ -78,7 +105,7 @@ interface Shown {
 }
 
 function describe(view: View): Shown {
-  const { url, settings, paused, rule, answer, excepted, switched, offered } = view;
+  const { url, settings, paused, site, rule, answer, excepted, switched, offered } = view;
   const shown = (title: string, detail: string, buttons: Shown['buttons'] = {}) => ({
     title,
     detail,
@@ -89,11 +116,11 @@ function describe(view: View): Shown {
     return shown('Not set up yet', 'Choose your languages and home region in Settings.');
   }
   if (paused) return shown('Paused on every site', 'Pages open the way the sites want.');
-  if (!rule) {
-    return shown('Locale Please does not know this site', 'Nothing is changed here.');
+  if (!site) {
+    return shown('Nothing to do here', 'This is not a page of a website.');
   }
 
-  const domain = domainOf(rule, url);
+  const { domain } = site;
   const never = `Not on ${domain}`;
   const forget = answer === 'always' ? { again: `Ask me again on ${domain}` } : {};
   if (answer === 'off') {
@@ -114,6 +141,7 @@ function describe(view: View): Shown {
     const is = languageOfVersion(switched.is);
     const regionOf = (version: string) => new Intl.Locale(version).region;
     const elsewhere =
+      rule &&
       !rule.switches.every((sw) => sw.oneStore) &&
       regionOf(switched.was) !== regionOf(switched.is);
     return shown(
@@ -127,10 +155,26 @@ function describe(view: View): Shown {
       },
     );
   }
+  if (offered && !rule) {
+    const language = languageOfVersion(offered.to);
+    const place = placeOf(offered, url);
+    return shown(
+      view.refused ? `${domain} sent you back` : `${language} is available`,
+      view.refused
+        ? `It lists this page in ${language}, but opened another one instead.`
+        : `This page lists a version in ${language}${place ? `, on ${offered.store ? 'the ' : ''}${place}` : ''}.`,
+      {
+        once: view.refused ? `Try ${language} again` : `Switch to ${language}`,
+        ...(!view.refused && !answer && { always: `Always on ${domain}` }),
+        ...forget,
+        never,
+      },
+    );
+  }
   if (offered) {
     const refusedAll = settings.storeChange === 'never';
     const language = languageOfVersion(offered.to);
-    const here = versionAt(rule, url);
+    const here = rule && versionAt(rule, url);
     if (view.refused) {
       return shown(
         `${domain} sent you back`,
@@ -142,6 +186,15 @@ function describe(view: View): Shown {
       `${language} is available, on the ${siteName(offered.to)}`,
       `${here ? `You’re on the ${languageOfVersion(here)} page. ` : ''}${refusedAll ? 'You chose never to open the sites of other countries.' : `The ${language} one is for another country, so prices and delivery can differ.`}`,
       { once: `Switch to ${language}`, always: `Always on ${domain}`, never },
+    );
+  }
+  if (!rule) {
+    return shown(
+      'Nothing to offer on this page',
+      view.stale
+        ? 'It changed since it was loaded. Reload it to look again.'
+        : 'It lists no other version that suits you better.',
+      forget,
     );
   }
   const here = cookie?.here ?? versionAt(rule, url);
@@ -191,52 +244,64 @@ async function show() {
   element('pause').textContent = paused ? 'Resume' : 'Pause everywhere';
 }
 
+/** Notes whether the extension keeps out of a site in this tab. */
+async function setAside(tabId: number, id: string, on: boolean) {
+  const tab = await readTab(tabId);
+  const others = tab.aside.filter((other) => other !== id);
+  await writeTab(tabId, { ...tab, aside: on ? [...others, id] : others });
+}
+
 const sync = () => browser.runtime.sendMessage({ type: 'sync' });
 
 const actions: Record<string, (view: View) => Promise<unknown>> = {
   async once({ tabId, url, offered }) {
     if (offered) await take(tabId, url, offered, false);
   },
-  async always({ tabId, url, rule, offered }) {
-    if (!rule) return;
-    await remember(rule, 'always', sync);
+  async always({ tabId, url, site, offered }) {
+    if (!site) return;
+    await remember(site.id, 'always', sync);
+    await setAside(tabId, site.id, false);
     if (offered) await take(tabId, url, offered, false);
   },
-  async original({ tabId, url, rule, switched, cookie }) {
-    if (!rule || !switched) return;
+  async original({ tabId, url, site, rule, switched, cookie }) {
+    if (!site || !switched) return;
     if (cookie?.switched) {
       await restoreCookie(tabId, url);
       await loadAgain(tabId);
       return;
     }
-    await addException(tabId, rule);
+    if (rule) await addException(tabId, rule);
+    else await setAside(tabId, site.id, true);
     await browser.tabs.update(tabId, { url: switched.from });
   },
-  async back({ tabId, url, rule, cookie }) {
-    if (!rule) return;
+  async back({ tabId, url, site, rule, link, cookie }) {
+    if (!site) return;
     if (cookie?.undone) {
       await redoCookie(tabId, url);
       await loadAgain(tabId);
       return;
     }
-    await removeExceptions(tabId, rule);
     // The extension may step aside again, or a site that loops would show an error.
-    const tab = await readTab(tabId);
-    await writeTab(tabId, { ...tab, aside: tab.aside.filter((id) => id !== rule.id) });
+    await setAside(tabId, site.id, false);
+    if (!rule) {
+      if (link) await take(tabId, url, { ...link, site }, false);
+      return;
+    }
+    await removeExceptions(tabId, rule);
     // Without a redirect for this site, the user has just answered the question.
     const offered = await findOffer(tabId, url);
     if (offered) await take(tabId, url, offered, false);
     else await browser.tabs.reload(tabId);
   },
-  async again({ tabId, rule }) {
-    if (!rule) return;
-    await remember(rule, undefined, sync);
-    await forgetCookies(rule);
+  async again({ tabId, site, rule }) {
+    if (!site) return;
+    await remember(site.id, undefined, sync);
+    if (rule) await forgetCookies(rule);
     await loadAgain(tabId);
   },
-  async never({ tabId, url, rule, switched, cookie }) {
-    if (!rule) return;
-    await remember(rule, 'off', sync);
+  async never({ tabId, url, site, switched, cookie }) {
+    if (!site) return;
+    await remember(site.id, 'off', sync);
     if (cookie) {
       await restoreCookie(tabId, url);
       await loadAgain(tabId);
