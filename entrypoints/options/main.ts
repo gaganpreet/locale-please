@@ -1,5 +1,6 @@
 import { browser } from 'wxt/browser';
 import { remember } from '../../src/browser/answers';
+import { forgetCookies } from '../../src/browser/cookies';
 import { defaultSettings } from '../../src/browser/defaults';
 import {
   allLanguages,
@@ -193,6 +194,7 @@ async function start() {
       button.addEventListener('click', async () => {
         // The background brings the redirect rules up to date by itself.
         await remember(rule, undefined, async () => {});
+        await forgetCookies(rule);
         // Now, and not only when the change is reported, so that the focus has a place.
         await answersChanged();
         const next = element('answers').querySelector('button');

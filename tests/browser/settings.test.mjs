@@ -212,8 +212,8 @@ describe(`settings in ${BROWSER}`, { timeout: 90_000 }, () => {
       page.$$eval('img.flag', (all) => all.map((img) => [img.src, img.naturalWidth > 0]));
     await waitFor(async () => (await flags()).every(([, loaded]) => loaded), 'flags');
     assert.ok((await flags()).some(([src]) => src.endsWith('/flags/IE.svg')));
-    // Only a cookie switch, which is not built yet.
-    assert.equal(await about('amazon.nl'), null);
+    // A cookie switch never changes the store, so there is nothing to ask.
+    await means('amazon.nl', /^(?!.*ask).*open.*English/i);
 
     await page.click('#store-always');
     await means('godaddy.com', /^(?!.*ask).*open.*English/i);
