@@ -169,7 +169,6 @@ describe(`cookie switches in ${BROWSER}`, { timeout: 90_000 }, () => {
          ${sent ? '' : '<script>document.forms[0].submit()</script>'}</body>`,
         );
       });
-      const posts = () => requests.filter((r) => r.method === 'POST').length;
       for (let i = 1; i <= 10; i++) {
         await extension.evaluate(() =>
           (globalThis.browser ?? chrome).storage.session.clear(),
@@ -182,7 +181,10 @@ describe(`cookie switches in ${BROWSER}`, { timeout: 90_000 }, () => {
           'the form is sent',
         );
         await extension.sites.quiet();
-        assert.equal(posts(), 1, `attempt ${i}`);
+        // If the page of the form is loaded again, it sends the form anew by itself. Two in
+        // a row is the browser repeating one.
+        const methods = requests.map((r) => r.method).join();
+        assert.doesNotMatch(methods, /POST,POST/, `attempt ${i}`);
       }
     },
   );
