@@ -184,4 +184,30 @@ describe(`cookie switches in ${BROWSER}`, { timeout: 90_000 }, () => {
     await press(tab, 'never', 'none');
     assert.equal(await cookie(AMAZON, 'lc-acbnl'), null);
   });
+
+  // What Puppeteer calls a browser context is a container in Firefox.
+  it('"Not on" a site counts in every container', {
+    ...slow,
+    skip: BROWSER !== 'firefox',
+  }, async () => {
+    site('www.amazon.nl/', 'lc-acbnl');
+    const context = await extension.browser.createBrowserContext();
+    const contained = await extension.openTab(AMAZON, { context });
+    const shows = (tab, text) =>
+      waitFor(async () => (await tab.text()).includes(text), `the page shows ${text}`);
+    await shows(contained, 'en_GB');
+    // Not switched along: each has its own cookies.
+    assert.equal(await cookie(AMAZON, 'lc-acbnl'), null);
+    const plain = await extension.openTab(AMAZON);
+    await shows(plain, 'en_GB');
+
+    const popup = await plain.popup();
+    await popup.shows('original', 'never', 'pause');
+    await popup.click('never');
+    await shows(plain, 'none');
+    await popup.close();
+    await contained.visit(AMAZON);
+    await shows(contained, 'none');
+    await context.close();
+  });
 });

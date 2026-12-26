@@ -14,6 +14,7 @@ import {
   loadAgain,
   redoCookie,
   restoreCookie,
+  restoreCookies,
 } from '../../src/browser/cookies';
 import {
   addException,
@@ -82,7 +83,8 @@ async function look() {
     site,
     rule,
     link,
-    stale: state.link !== undefined && !stillAt(state.link.url, url),
+    // Firefox does not tell the address of its own pages.
+    stale: url !== '' && state.link !== undefined && !stillAt(state.link.url, url),
     answer,
     excepted,
     switched,
@@ -299,11 +301,11 @@ const actions: Record<string, (view: View) => Promise<unknown>> = {
     if (rule) await forgetCookies(rule);
     await loadAgain(tabId);
   },
-  async never({ tabId, url, site, switched, cookie }) {
+  async never({ tabId, url, site, rule, switched, cookie }) {
     if (!site) return;
     await remember(site.id, 'off', sync);
-    if (cookie) {
-      await restoreCookie(tabId, url);
+    if (rule && cookie) {
+      await restoreCookies(rule, url);
       await loadAgain(tabId);
     } else if (switched) await browser.tabs.update(tabId, { url: switched.from });
     else await browser.tabs.reload(tabId);

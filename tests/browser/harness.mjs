@@ -298,7 +298,8 @@ function readLabel(untrustedClick) {
  *   change(values)          store, then wait until the redirect rules differ
  *   dynamicRules(), sessionRules()
  *   findTab(url)            the id of a tab showing `url`, waiting for it
- *   openTab(url?, options)  see tabHandle; `window: true` opens a window of its own
+ *   openTab(url?, options)  see tabHandle; `window: true` opens a window of its own,
+ *                           `context` a container (Firefox) of `browser`
  *   openPrivateTab()        a tab in a new private window; needs `allowPrivate`
  *   reset()                 close tabs, forget pages, routes and everything stored
  */
@@ -481,9 +482,9 @@ export async function startExtension({
     return tab;
   };
 
-  const tabHandle = async (url, { window = false } = {}) => {
+  const tabHandle = async (url, { window = false, context = browser } = {}) => {
     const tab = handle(
-      await newTab(() => browser.newPage(window ? { type: 'window' } : {})),
+      await newTab(() => context.newPage(window ? { type: 'window' } : {})),
     );
     if (url) await tab.visit(url);
     return tab;

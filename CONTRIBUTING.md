@@ -16,7 +16,7 @@ Then load the extension:
 - Chrome: open `chrome://extensions`, turn on Developer mode, "Load unpacked", pick `.output/chrome-mv3`.
 - Firefox: open `about:debugging#/runtime/this-firefox`, "Load Temporary Add-on", pick `.output/firefox-mv3/manifest.json`.
 
-To try the build of a pull request, open its CI run on GitHub and download the Chrome or Firefox ZIP under "Artifacts" (you need to be signed in). Unpack it, then load the folder as above.
+To try the build of a pull request, open its CI run on GitHub and download the Chrome or Firefox ZIP under "Artifacts" (you need to be signed in). Unpack it, then load the folder as above. Read the changes first: the build runs with access to every site you visit.
 
 ## Add a site
 

@@ -11,7 +11,9 @@ For the maintainer.
        gh secret set AMO_JWT_ISSUER --env release
        gh secret set AMO_JWT_SECRET --env release
 
-For daily work and for AI agents, use a fine-grained token limited to this repository, without the Administration, Environments, Secrets and Deployments permissions.
+For daily work and for AI agents, use a fine-grained token limited to this repository, without the Administration, Environments, Secrets and Deployments permissions. A full `gh` login can approve a release by itself, so the approval protects nothing from whoever holds it.
+
+The Mozilla key does not expire. Replace it once a year: "Revoke and regenerate" on the page above, then store it again.
 
 ## Making a release
 
@@ -24,7 +26,7 @@ For daily work and for AI agents, use a fine-grained token limited to this repos
        git push origin v0.1.1
 
 4. Look at the changes in `pnpm-lock.yaml` since the last release. Build tools can change what is built.
-5. When `build` and `attest` are green, open the run and approve `release`. The signed Firefox file, the Chrome ZIP and the source ZIP appear in a GitHub release.
+5. When `build` and `attest` are green, open the run and approve `release`. Never approve a run that you did not start. The signed Firefox file, the Chrome ZIP and the source ZIP appear in a GitHub release.
 
 Signed files do not update themselves until the add-on is listed in a store.
 
