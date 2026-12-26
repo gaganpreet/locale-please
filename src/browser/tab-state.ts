@@ -1,4 +1,5 @@
 import { browser } from 'wxt/browser';
+import type { LinkedVersion } from '../core/links';
 
 export interface TabState {
   /** The address asked for by a navigation that has not arrived yet. */
@@ -13,7 +14,7 @@ export interface TabState {
    * What the page lists by itself, on a site without a rule. Without `found`, it has
    * been read and there is nothing for this user.
    */
-  link?: { url: string; found?: { was: string; to: string; address: string } };
+  link?: { url: string; found?: LinkedVersion };
   /** How the tab came to this page: the address asked for, and the page before. */
   came?: { asked?: string; before?: string; form: boolean };
   /** Ids of the sites for which the extension has stepped aside by itself. */
@@ -33,6 +34,8 @@ export interface TabState {
     from: string;
     /** Whether the offered page has been reached. */
     arrived?: boolean;
+    /** Where the tab arrived, if the page itself listed the version on offer. */
+    at?: string;
     /** Whether the site opened another version instead. */
     refused?: boolean;
     /** Whether the page has to say what happened. */

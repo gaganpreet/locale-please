@@ -5,6 +5,7 @@ import { type Offer, offer } from '../core/offer';
 import type { Rule } from '../core/rule';
 import type { Answer } from '../core/settings';
 import { hasException } from './exceptions';
+import { siteName } from './names';
 import { rules } from './rules';
 import { load, save } from './storage';
 import { readTab, type TabState, writeTab } from './tab-state';
@@ -21,6 +22,8 @@ export type Suggestion = Offer & {
   site: Site;
   /** The locale of the page, if the page itself lists the version on offer. */
   was?: string;
+  /** Whether the locale tells the store. Always so with a rule. */
+  store: boolean;
 };
 
 export function siteOf(url: string): Site | undefined {
@@ -35,11 +38,23 @@ export function siteOf(url: string): Site | undefined {
   return domain.includes('.') ? { id: domain, domain } : undefined;
 }
 
-const pathOf = (url: string) => url.split(/[?#]/, 1)[0];
+/**
+ * Whether this is still the page at `read`. Sites tidy up their address, which only
+ * leaves something out. Anything else can be another page, loaded by a script.
+ */
+export function stillAt(read: string, url: string): boolean {
+  const [before, now] = [new URL(read), new URL(url)];
+  const had = before.search.slice(1).split('&');
+  const has = now.search.slice(1).split('&').filter(Boolean);
+  return (
+    before.origin + before.pathname === now.origin + now.pathname &&
+    has.every((part) => had.includes(part))
+  );
+}
 
-/** What the page lists. Sites change the query or fragment without another page. */
+/** What the page lists. */
 export const linkOn = ({ link }: TabState, url: string) =>
-  link && pathOf(link.url) === pathOf(url) ? link.found : undefined;
+  link && stillAt(link.url, url) ? link.found : undefined;
 
 /** Another version of the page in this tab that the user has not agreed to yet. */
 export async function findOffer(
@@ -49,14 +64,19 @@ export async function findOffer(
 ): Promise<Suggestion | undefined> {
   const { settings, paused, sites } = await load();
   const site = siteOf(url);
-  if (!settings || paused || !site || sites[site.id]) return undefined;
+  if (!settings || paused || !site) return undefined;
+  const answer = sites[site.id];
   if (!site.rule) {
-    const found = linkOn(tab ?? (await readTab(tabId)), url);
+    const state = tab ?? (await readTab(tabId));
+    // With "always", a page that is not switched by itself is still worth asking about.
+    if (answer === 'off' || (answer && state.aside.includes(site.id))) return undefined;
+    const found = linkOn(state, url);
     return found && { ...found, site };
   }
+  if (answer) return undefined;
   if (await hasException(tabId, site.rule)) return undefined;
   const found = offer(site.rule, url, settings);
-  return found && { ...found, site };
+  return found && { ...found, site, store: true };
 }
 
 /** What there is to ask the user, unless they said never to ask. */
@@ -76,6 +96,14 @@ export async function remember(
   else delete sites[id];
   await save({ sites });
   await sync();
+}
+
+/** What to call the place that has the version on offer, if it is another one. */
+export function placeOf({ to, address, store }: Suggestion, url: string) {
+  if (store) return siteName(to);
+  // Without a region that can be trusted, another address is still a fact.
+  const { hostname } = new URL(address);
+  return hostname === new URL(url).hostname ? undefined : hostname.replace(/^www\./, '');
 }
 
 /** Opens what was offered. With `tell`, the new page says what happened. */

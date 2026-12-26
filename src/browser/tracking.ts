@@ -62,6 +62,7 @@ async function arrived(tabId: number, url: string, transition: string) {
     if (pending.was) {
       // Only the page itself can tell its language, once it is there: see `pageReady`.
       pending.arrived = true;
+      pending.at = url;
       tab.from = pending.from;
       badge = languageCode(pending.to);
     } else if (rule && versionAt(rule, url) === pending.to) {

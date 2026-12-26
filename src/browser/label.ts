@@ -83,18 +83,33 @@ function draw(first: Label) {
   shadow.append(style, box);
 
   const leave = () => {
-    document.removeEventListener('visibilitychange', count);
+    clearTimeout(timer);
+    document.removeEventListener('visibilitychange', recount);
     host.remove();
   };
   // It goes by itself, but not while the user is on it or cannot see it.
   let timer: ReturnType<typeof setTimeout> | undefined;
   let hovered = false;
   let focused = false;
-  const count = () => {
-    clearTimeout(timer);
-    if (!hovered && !focused && !document.hidden) timer = setTimeout(leave, 8000);
+  // A cookie window of the site can lie over the label, or keep clicks from it.
+  const covered = () => {
+    const { x, y, width, height } = host.getBoundingClientRect();
+    return document.elementFromPoint(x + width / 2, y + height / 2) !== host;
   };
-  document.addEventListener('visibilitychange', count);
+  let wasCovered = false;
+  const count = (ms = 8000) => {
+    clearTimeout(timer);
+    if (hovered || focused || document.hidden) return;
+    timer = setTimeout(() => {
+      const isCovered = covered();
+      if (isCovered) count(1000);
+      else if (wasCovered) count();
+      else leave();
+      wasCovered = isCovered;
+    }, ms);
+  };
+  const recount = () => count();
+  document.addEventListener('visibilitychange', recount);
   box.addEventListener('pointerenter', () => {
     hovered = true;
     count();

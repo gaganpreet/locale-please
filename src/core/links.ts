@@ -31,6 +31,13 @@ export const speaks = (languages: string[], wanted: string) =>
     (tag) => languageOf(new Intl.Locale(tag)) === languageOf(new Intl.Locale(wanted)),
   );
 
+export interface LinkedVersion extends Offer {
+  /** The locale of the page itself. */
+  was: string;
+  /** Whether the region in `to` tells the store. */
+  store: boolean;
+}
+
 /**
  * The version that suits the user better than the page at `url`. The regions only put
  * the versions in order: many sites name a region that says nothing about the store.
@@ -39,7 +46,7 @@ export function linkedVersion(
   head: PageHead,
   url: string,
   settings: Settings,
-): (Offer & { was: string }) | undefined {
+): LinkedVersion | undefined {
   const [was, ...others] = languagesOf(head, url);
   if (was === undefined || isPrivatePage(url)) return undefined;
 
@@ -52,7 +59,10 @@ export function linkedVersion(
   }
 
   const tags = [...versions.keys()];
-  const open = anywhere(settings, tags);
+  // Pages list their versions in no useful order, so where most people speak the
+  // language comes first.
+  const likely = settings.languages.map((tag) => new Intl.Locale(tag).maximize());
+  const open = anywhere(settings, [...likely.map(String), ...tags]);
   const from = (tag: string) => {
     const locale = new Intl.Locale(tag);
     // Without a region, the page is taken to be for where the user lives.
@@ -65,5 +75,9 @@ export function linkedVersion(
     return undefined;
   }
   // If anything says that the page is fine already, it is.
-  return others.every((tag) => from(tag)) ? { to, address, was } : undefined;
+  if (!others.every((tag) => from(tag))) return undefined;
+  // A region that is the only one for its language is often just a habit.
+  const regions = tags.filter((tag) => speaks([tag], to) && new Intl.Locale(tag).region);
+  const store = regions.length > 1 && regions.includes(to);
+  return { to, address, was, store };
 }

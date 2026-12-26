@@ -25,7 +25,16 @@ describe('linkedVersion', () => {
       to: 'en',
       address: at('en'),
       was: 'nl-NL',
+      store: false,
     });
+  });
+
+  it('trusts a region only next to another one', () => {
+    const store = (...tags: string[]) =>
+      linkedVersion(head('nl', ...tags), PAGE, settings)?.store;
+    expect(store('en-GB', 'nl-NL')).toBe(false);
+    expect(store('en-GB', 'en-US')).toBe(true);
+    expect(store('en', 'en-US', 'en-GB')).toBe(false);
   });
 
   it.each<[string, PageHead, Partial<Settings>, string | undefined]>([

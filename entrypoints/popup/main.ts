@@ -1,5 +1,13 @@
 import { browser } from 'wxt/browser';
-import { findOffer, linkOn, remember, siteOf, take } from '../../src/browser/answers';
+import {
+  findOffer,
+  linkOn,
+  placeOf,
+  remember,
+  siteOf,
+  stillAt,
+  take,
+} from '../../src/browser/answers';
 import {
   cookieState,
   forgetCookies,
@@ -74,6 +82,7 @@ async function look() {
     site,
     rule,
     link,
+    stale: state.link !== undefined && !stillAt(state.link.url, url),
     answer,
     excepted,
     switched,
@@ -148,15 +157,16 @@ function describe(view: View): Shown {
   }
   if (offered && !rule) {
     const language = languageOfVersion(offered.to);
-    const { hostname } = new URL(offered.address);
+    const place = placeOf(offered, url);
     return shown(
       view.refused ? `${domain} sent you back` : `${language} is available`,
       view.refused
         ? `It lists this page in ${language}, but opened another one instead.`
-        : `This page lists a version in ${language}${hostname === new URL(url).hostname ? '' : `, on ${hostname.replace(/^www\./, '')}`}.`,
+        : `This page lists a version in ${language}${place ? `, on ${offered.store ? 'the ' : ''}${place}` : ''}.`,
       {
         once: view.refused ? `Try ${language} again` : `Switch to ${language}`,
-        ...(!view.refused && { always: `Always on ${domain}` }),
+        ...(!view.refused && !answer && { always: `Always on ${domain}` }),
+        ...forget,
         never,
       },
     );
@@ -181,7 +191,9 @@ function describe(view: View): Shown {
   if (!rule) {
     return shown(
       'Nothing to offer on this page',
-      'It lists no other version that suits you better.',
+      view.stale
+        ? 'It changed since it was loaded. Reload it to look again.'
+        : 'It lists no other version that suits you better.',
       forget,
     );
   }
@@ -248,6 +260,7 @@ const actions: Record<string, (view: View) => Promise<unknown>> = {
   async always({ tabId, url, site, offered }) {
     if (!site) return;
     await remember(site.id, 'always', sync);
+    await setAside(tabId, site.id, false);
     if (offered) await take(tabId, url, offered, false);
   },
   async original({ tabId, url, site, rule, switched, cookie }) {

@@ -48,17 +48,12 @@ export function parseSites(input: unknown): Sites {
 }
 
 /**
- * Settings that accept the site of any region that `versions` names: those of the user's
- * languages first, then where most people speak them.
+ * Settings that accept the site of any region that `versions` names, those of the user's
+ * languages first.
  */
 export function anywhere(settings: Settings, versions: string[]): Settings {
-  const languages = settings.languages.map((tag) => new Intl.Locale(tag));
-  const others = [
-    ...languages,
-    ...languages.map((locale) => locale.maximize()),
-    ...versions.map((tag) => new Intl.Locale(tag)),
-  ]
-    .map((locale) => locale.region)
+  const others = [...settings.languages, ...versions]
+    .map((tag) => new Intl.Locale(tag).region)
     .filter((region) => region !== undefined);
   return { ...settings, storeChange: 'always', others };
 }

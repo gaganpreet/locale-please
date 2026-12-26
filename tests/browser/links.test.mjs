@@ -105,6 +105,29 @@ describe(`language links in ${BROWSER}`, { timeout: 120_000 }, () => {
     assert.deepEqual(await answers(), {});
   });
 
+  it('names the country when the page lists several', slow, async () => {
+    serve(NL, 'nl', { 'en-US': EN, 'en-GB': EN_AWAY });
+    const tab = await extension.openTab(NL);
+    assert.equal((await tab.offers()).message, 'Read in English (United States site)');
+  });
+
+  it('waits behind a cookie window', { timeout: 40_000 }, async () => {
+    const dialog = `<dialog><button id="ok">OK</button></dialog><script>
+      const dialog = document.querySelector('dialog');
+      dialog.showModal();
+      document.getElementById('ok').onclick = () => dialog.close();
+    </script>`;
+    serve(NL, 'nl', { en: EN }, dialog);
+    const tab = await extension.openTab();
+    await tab.visit(NL);
+    await tab.offers();
+    await new Promise((resolve) => setTimeout(resolve, 10_000));
+    await tab.click('#ok');
+    await new Promise((resolve) => setTimeout(resolve, 3000));
+    await tab.pressLabel('once');
+    await tab.landsOn(EN);
+  });
+
   it('switches by itself with "always", and Back skips the page', slow, async () => {
     await always();
     const tab = await extension.openTab(ELSEWHERE);
@@ -132,6 +155,57 @@ describe(`language links in ${BROWSER}`, { timeout: 120_000 }, () => {
     await popup.click('back');
     await tab.landsOn(EN);
     await popup.close();
+  });
+
+  it('respects the switcher when the site changes its addresses', slow, async () => {
+    sites.redirect('www.fiets.example/en/bikes', `${EN}/`);
+    serve(`${EN}/`, 'en', {}, `<a id="switch" href="${NL}">Nederlands</a>`);
+    await always();
+    const tab = await extension.openTab();
+    await tab.visit(NL, `${EN}/`);
+    await tab.click('#switch');
+    await staysOn(tab, NL);
+  });
+
+  it('asks before a search would get lost', slow, async () => {
+    await always();
+    const tab = await extension.openTab(`${NL}?q=red`);
+    await tab.offers();
+    assert.equal(await tab.url(), `${NL}?q=red`);
+    await badge(tab, DOT);
+    const popup = await tab.popup();
+    await popup.shows('once', 'again', 'never', 'pause');
+    await popup.close();
+  });
+
+  it('does not claim a switch when the site opens another page', slow, async () => {
+    const HOME = 'https://www.fiets.example/nl/home';
+    serve(HOME, 'nl');
+    sites.redirect('www.fiets.example/en/bikes', HOME);
+    await always();
+    const tab = await extension.openTab();
+    await tab.visit(NL, HOME);
+    await badge(tab, '');
+    const popup = await tab.popup();
+    await popup.shows('again', 'pause');
+    await popup.close();
+  });
+
+  it('"Always" counts again in a tab that showed the original', slow, async () => {
+    const tab = await extension.openTab(NL);
+    await tab.offers();
+    await tab.pressLabel('once');
+    await tab.landsOn(EN);
+    const popup = await tab.popup();
+    await popup.shows('original', 'always', 'never', 'pause');
+    await popup.click('original');
+    await tab.landsOn(NL);
+    await popup.shows('once', 'always', 'never', 'pause');
+    await popup.click('always');
+    await tab.landsOn(EN);
+    await popup.close();
+    await tab.visit(ELSEWHERE);
+    await tab.visit(NL, EN);
   });
 
   const bounces = {
@@ -188,14 +262,16 @@ describe(`language links in ${BROWSER}`, { timeout: 120_000 }, () => {
   });
 
   it('forgets the offer when the address changes to another page', slow, async () => {
-    const tab = await extension.openTab(NL);
-    await tab.offers();
-    // Sites tidy up their own address, which is still the same page.
-    await tab.page.evaluate(() => history.replaceState(null, '', '?ref=1'));
-    await settle();
-    assert.equal(await tab.badge(), DOT);
-    await tab.page.evaluate(() => history.pushState(null, '', '/nl/helmen'));
-    await badge(tab, '');
+    for (const next of ['?id=2', '/nl/helmen']) {
+      const tab = await extension.openTab(`${NL}?id=1&ref=mail`);
+      await tab.offers();
+      // Sites tidy up their own address, which is still the same page.
+      await tab.page.evaluate(() => history.replaceState(null, '', '?id=1'));
+      await settle();
+      assert.equal(await tab.badge(), DOT);
+      await tab.page.evaluate((to) => history.pushState(null, '', to), next);
+      await badge(tab, '');
+    }
   });
 
   it('popup offers it, turns the site off, and on again', slow, async () => {

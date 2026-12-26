@@ -2,10 +2,10 @@
 import { browser } from 'wxt/browser';
 import { samePage, speaks } from '../core/links';
 import { ruleFor, versionAt } from '../core/locate';
-import { offerFor, remember, type Suggestion, siteOf, take } from './answers';
+import { offerFor, placeOf, remember, siteOf, take } from './answers';
 import { type Label, showLabel } from './label';
 import { readLinks, replacePage } from './links';
-import { languageOfVersion, siteName } from './names';
+import { languageOfVersion } from './names';
 import { syncRedirects } from './redirects';
 import { rules } from './rules';
 import { load } from './storage';
@@ -18,6 +18,18 @@ type Type = (typeof TYPES)[number];
 export const isLabelMessage = (type: unknown): type is Type =>
   TYPES.includes(type as Type);
 
+/** Whether the site, or the user on the site, went back from the listed version. */
+function wentBack({ came, taken }: TabState, url: string, listed: string): boolean {
+  if (samePage(listed, came?.asked)) return true;
+  if (!came?.before || samePage(came.before, url)) return false;
+  // The site can add to the address that it listed, or change it.
+  const path = (address: string) => address.split(/[?#]/, 1)[0]?.replace(/\/$/, '');
+  return (
+    path(came.before) === path(listed) ||
+    (samePage(came.before, taken?.at) && samePage(listed, taken?.address))
+  );
+}
+
 /**
  * Reads what a page lists, on a site without a rule. Opens the other version if the user
  * chose "always" for the site, and then returns true.
@@ -25,30 +37,35 @@ export const isLabelMessage = (type: unknown): type is Type =>
 async function linksReady(tabId: number, tab: TabState, url: string, id: string) {
   const { languages, link } = await readLinks(tabId, url);
   tab.link = link;
-  const { taken, came } = tab;
-  if (taken?.was && taken.arrived && taken.tell && !samePage(url, taken.address)) {
+  const { taken } = tab;
+  const other = taken?.was && taken.arrived && samePage(url, taken.at);
+  if (other && !samePage(url, taken.address)) {
     // The site opened something else than what it listed.
     if (languages.length && !speaks(languages, taken.to)) {
       taken.arrived = false;
       taken.refused = true;
       delete tab.from;
+      if (!taken.tell && !tab.aside.includes(id)) tab.aside.push(id);
     }
   }
 
   const found = link?.found;
   const { sites } = await load();
-  const always = found && sites[id] === 'always' && !tab.aside.includes(id);
-  if (always && !came?.form) {
-    // Back from that version: the site, or the user on the site, undid the switch.
-    const undone =
-      samePage(found.address, came?.asked) || samePage(found.address, came?.before);
-    if (undone || switchedAgain(tab, url)) {
+  if (found && sites[id] === 'always' && !tab.aside.includes(id)) {
+    // Without asking, nothing that the user typed or searched for may get lost.
+    const loses = new URL(url).search !== '' && new URL(found.address).search === '';
+    if (wentBack(tab, url, found.address)) {
       tab.aside.push(id);
-    } else {
-      tab.taken = { site: id, ...found, from: url, tell: false };
-      await writeTab(tabId, tab);
-      await replacePage(tabId, found.address);
-      return true;
+    } else if (!tab.came?.form && !loses) {
+      if (switchedAgain(tab, url)) {
+        tab.aside.push(id);
+      } else {
+        const { was, to, address } = found;
+        tab.taken = { site: id, was, to, address, from: url, tell: false };
+        await writeTab(tabId, tab);
+        await replacePage(tabId, address);
+        return true;
+      }
     }
   }
   await writeTab(tabId, tab);
@@ -57,14 +74,6 @@ async function linksReady(tabId: number, tab: TabState, url: string, id: string)
     await browser.action.setBadgeText({ tabId, text });
   }
   return false;
-}
-
-/** What to call the place that has the version on offer. */
-function placeOf({ site, to, address }: Suggestion, url: string): string | undefined {
-  if (site.rule) return siteName(to);
-  // The region that a page names says little, but another address is a fact.
-  const { hostname } = new URL(address);
-  return hostname === new URL(url).hostname ? undefined : hostname.replace(/^www\./, '');
 }
 
 /** Shows what there is to say about a page whose content has just arrived. */
@@ -148,6 +157,10 @@ export async function labelAnswer(
   // "Always do this" comes after "once", on a page that has nothing left to offer.
   if (incognito || !(found || (type === 'always' && taken))) return null;
   await remember(site.id, type, syncRedirects);
+  if (type === 'always' && tab.aside.includes(site.id)) {
+    tab.aside = tab.aside.filter((other) => other !== site.id);
+    await writeTab(id, tab);
+  }
   if (type === 'off') {
     await badge('');
     return { kind: 'done', text: `Won't offer this on ${site.domain}.`, undo: true };
