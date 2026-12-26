@@ -241,8 +241,11 @@ describe(`settings in ${BROWSER}`, { timeout: 90_000 }, () => {
     await extension.store({ sites: { godaddy: 'always', ikea: 'off' } });
     await waitFor(async () => (await rows()).length === 2, 'two answers');
     const listed = await rows();
-    assert.match(listed.find((r) => r.text.includes('godaddy.com')).button, /Ask again/);
-    assert.match(listed.find((r) => r.text.includes('ikea.com')).button, /Turn on/);
+    assert.match(
+      listed.find((r) => /^godaddy\.com/.test(r.text.trim())).button,
+      /Ask again/,
+    );
+    assert.match(listed.find((r) => /^ikea\.com/.test(r.text.trim())).button, /Turn on/);
 
     for (const left of [1, 0]) {
       await page.click('#answers li button');

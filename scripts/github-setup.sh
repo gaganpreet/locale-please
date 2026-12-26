@@ -30,6 +30,9 @@ gh api -X PATCH "repos/$REPO" --input - <<'JSON'
    "secret_scanning_push_protection": {"status": "enabled"}}}
 JSON
 
+# Looks for security mistakes in the code and the workflows
+gh api -X PATCH "repos/$REPO/code-scanning/default-setup" -f state=configured -f query_suite=default
+
 # A published release and its tag can no longer be changed
 gh api -X PUT "repos/$REPO/immutable-releases"
 

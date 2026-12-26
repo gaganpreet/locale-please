@@ -330,4 +330,14 @@ describe(`language links in ${BROWSER}`, { timeout: 120_000 }, () => {
     assert.deepEqual(names(await tab.offers(/Opened in English/)), ['undo']);
     assert.deepEqual(await answers(), {});
   });
+
+  it("popup works on the browser's own pages", slow, async () => {
+    const tab = await extension.openTab(NL);
+    await tab.offers();
+    const own = BROWSER === 'firefox' ? 'about:robots' : 'chrome://version/';
+    await tab.page.goto(own, { timeout: 5000 }).catch(() => {});
+    const popup = await tab.popup();
+    assert.match((await popup.shows('pause')).status, /Nothing to do here/);
+    await popup.close();
+  });
 });

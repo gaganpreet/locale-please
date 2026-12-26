@@ -24,7 +24,7 @@ interface Memory {
 }
 
 /** The cookie switch of the rule for this page, with all that is needed to use it. */
-async function find(tabId: number, url: string, rule: Rule) {
+async function findIn(storeId: string, url: string, rule: Rule) {
   const { hostname } = new URL(url);
   const sw = rule.switches.find((s): s is CookieSwitch => {
     if (s.type !== 'cookie') return false;
@@ -32,10 +32,6 @@ async function find(tabId: number, url: string, rule: Rule) {
     return hostname === domain || hostname.endsWith(`.${domain}`);
   });
   if (!sw) return undefined;
-  const stores = await browser.cookies.getAllCookieStores();
-  const storeId = stores.find((store) => store.tabIds.includes(tabId))?.id;
-  // The tab may be closed by now.
-  if (storeId === undefined) return undefined;
   const key = `${PREFIX}${rule.id}:${storeId}`;
   const stored = await browser.storage.session.get(key);
   const cookie = await browser.cookies.get({ url, name: sw.name, storeId });
@@ -47,6 +43,14 @@ async function find(tabId: number, url: string, rule: Rule) {
     memory: stored[key] as Memory | undefined,
     cookie: cookie ?? undefined,
   };
+}
+
+/** As `findIn`, for the cookie store of a tab. */
+async function find(tabId: number, url: string, rule: Rule) {
+  const stores = await browser.cookies.getAllCookieStores();
+  const storeId = stores.find((store) => store.tabIds.includes(tabId))?.id;
+  // The tab may be closed by now.
+  return storeId === undefined ? undefined : findIn(storeId, url, rule);
 }
 
 type Found = NonNullable<Awaited<ReturnType<typeof find>>>;
@@ -160,11 +164,9 @@ export async function cookieState(tabId: number, url: string) {
   };
 }
 
-/** Puts back what the site had, and leaves it that way. */
-export async function restoreCookie(tabId: number, url: string): Promise<void> {
-  const found = await findFor(tabId, url);
+async function restore(found: Found | undefined): Promise<void> {
   if (!found?.memory || !holdsSwitch(found)) return;
-  const { sw, storeId, key, memory, cookie } = found;
+  const { sw, url, storeId, key, memory, cookie } = found;
   if (memory.from === undefined) {
     await browser.cookies.remove({ url, name: sw.name, storeId });
   } else {
@@ -172,6 +174,24 @@ export async function restoreCookie(tabId: number, url: string): Promise<void> {
     if (value !== undefined) await write(found, value);
   }
   await keep(key, { ...memory, undone: true });
+}
+
+/** Puts back what the site had, and leaves it that way. */
+export const restoreCookie = async (tabId: number, url: string): Promise<void> =>
+  restore(await findFor(tabId, url));
+
+/** The same in every cookie store: a private window or a container has its own. */
+export async function restoreCookies(rule: Rule, url: string): Promise<void> {
+  const start = `${PREFIX}${rule.id}:`;
+  for (const key of Object.keys(await browser.storage.session.get(null))) {
+    if (!key.startsWith(start)) continue;
+    try {
+      await restore(await findIn(key.slice(start.length), url, rule));
+    } catch (error) {
+      // Its last window may be closed.
+      console.warn('The cookie was not put back.', error);
+    }
+  }
 }
 
 /** The user's language again, after `restoreCookie`. */
