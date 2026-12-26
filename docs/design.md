@@ -1,6 +1,6 @@
 # Design
 
-How Locale Please works and why. Parts that are not built yet are in the [milestones](https://github.com/gaganpreet/locale-please/milestones).
+How Locale Please works and why.
 
 ## The problem
 
@@ -60,10 +60,11 @@ The region in a locale is the store: `en-GB` is the shop for the United Kingdom.
 
 Rules contain no code and no regular expressions. They hold only versions that the site publishes or that somebody has seen. They ship inside a release and are never downloaded.
 
-Contributed rules are limited, in CI and again when loaded:
+Contributed rules are limited. Checked in CI, and again when the extension loads them:
 - https only, and targets stay inside the site's listed domains.
-- A rule that sets a cookie or crosses to another domain needs the maintainer's explicit approval.
 - Cookies for sessions and logins are refused.
+
+Checked in CI only: a rule that sets a cookie or crosses to another domain needs the maintainer's explicit approval, in `rules/approved.json`.
 
 ## In the browser
 

@@ -5,6 +5,6 @@ node_modules/
 test-results/
 .claude/
 
-# Private notes and raw research: page captures, IP-based location, visitor ids. Never publish.
+# Local notes
 IDEA.md
 research/

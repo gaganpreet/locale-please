@@ -15,7 +15,7 @@ For daily work and for AI agents, use a fine-grained token limited to this repos
 
 ## Making a release
 
-1. In a pull request, raise `version` in `package.json`. Numbers only. Mozilla accepts each version once.
+1. In a pull request, raise `version` in `package.json`, unless that version was never released. Numbers only. Mozilla accepts each version once, also one that was uploaded by hand.
 2. Try the CI build by hand, see the checklist below.
 3. After the merge, tag the commit:
 
