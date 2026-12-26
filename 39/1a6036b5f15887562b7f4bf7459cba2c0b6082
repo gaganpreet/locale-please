@@ -1,0 +1,41 @@
+README.md
+  s_a23c7f5d787214::t_419c601aec46f6 27
+package.json
+  s_a23c7f5d787214::t_db416d250a2ddc 4
+rules/approved.json
+  s_a23c7f5d787214::t_f92d83d1514807 1
+rules/etihad.json
+  s_a23c7f5d787214::t_8870fa40957022 1-20
+rules/flightnetwork.json
+  s_a23c7f5d787214::t_d93d63b0b0042a 1-20
+rules/gotogate.json
+  s_a23c7f5d787214::t_cc242fead577e7 1-20
+rules/hostelworld.json
+  s_a23c7f5d787214::t_1c91b8493548b3 1-21
+rules/mytrip.json
+  s_a23c7f5d787214::t_132ddcc660e4ca 1-20
+rules/ryanair.json
+  s_a23c7f5d787214::t_3cfe237a0532cb 1-41
+rules/singaporeair.json
+  s_a23c7f5d787214::t_2668a6f0cfbf4a 1-20
+rules/skyscanner.json
+  s_a23c7f5d787214::t_0c21a5bdc3b717 1-17
+rules/trip.json
+  s_a23c7f5d787214::t_31606ac17b910e 1-33
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "391a6036b5f15887562b7f4bf7459cba2c0b6082",
+  "prompts": {},
+  "sessions": {
+    "s_a23c7f5d787214": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "20ababbc-3c30-4ea5-84f5-3cf8292a5618",
+        "model": "unknown"
+      },
+      "human_author": "Gagan <815873+gaganpreet@users.noreply.github.com>"
+    }
+  }
+}
