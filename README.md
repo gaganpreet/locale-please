@@ -1,6 +1,6 @@
 # Locale Please
 
-**Early version.** It switches the sites in [rules/](rules/), which keep their language in the address or in a cookie. It is not in any store yet: to try it, [build it yourself](CONTRIBUTING.md#set-up). What is still missing is in the [milestones](https://github.com/gaganpreet/locale-please/milestones).
+**Early version.** It switches the sites in [rules/](rules/), which keep their language in the address or in a cookie. On other sites, it offers the version in your language if the page links to one. It is not in any store yet: to try it, [build it yourself](CONTRIBUTING.md#set-up). What is still missing is in the [milestones](https://github.com/gaganpreet/locale-please/milestones).
 
 The goal is a browser extension that shows a website in the language you prefer, when the site offers it. It is meant for Chrome, Firefox and Firefox for Android.
 
@@ -23,7 +23,7 @@ The [design](docs/design.md) explains how and why.
 
 It collects nothing and makes no network requests of its own. Settings stay in your browser. Nothing from a private window is saved.
 
-It asks for access to all websites, because it has to recognise and redirect pages on any of them. It also asks for cookies (some sites keep the language in one), redirect rules, navigation events, local storage, and scripting, to put the label on a page.
+It asks for access to all websites, because it has to recognise and redirect pages on any of them. It also asks for cookies (some sites keep the language in one), redirect rules, navigation events, local storage, and scripting, to read which languages a page links to and to put the label on it.
 
 ## Contributing
 

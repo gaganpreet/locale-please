@@ -13,7 +13,6 @@ import {
 import { rules } from '../../src/browser/rules';
 import { load, save } from '../../src/browser/storage';
 import { type Preview, preview } from '../../src/core/preview';
-import type { Rule } from '../../src/core/rule';
 import type { Settings, Sites } from '../../src/core/settings';
 import { orderedList } from './ordered-list';
 
@@ -181,20 +180,23 @@ async function start() {
   }
 
   function showAnswers() {
-    const items = byDomain.flatMap((rule: Rule) => {
-      const answer = answers[rule.id];
-      if (!answer) return [];
-      const domain = rule.domains[0] ?? rule.id;
-      const text =
-        answer === 'always' ? 'Opens another country’s site' : 'Stays as it is';
+    const entries = Object.entries(answers).map(([id, answer]) => {
+      // A site without a rule goes by its host name.
+      const rule = rules.find((rule) => rule.id === id);
+      return { id, answer, rule, domain: rule?.domains[0] ?? id };
+    });
+    entries.sort((a, b) => a.domain.localeCompare(b.domain));
+    const items = entries.map(({ id, answer, rule, domain }) => {
+      const opens = rule ? 'Opens another country’s site' : 'Opens in your language';
+      const text = answer === 'always' ? opens : 'Stays as it is';
       const button = document.createElement('button');
       button.type = 'button';
       button.textContent = answer === 'always' ? 'Ask again' : 'Turn on';
       button.setAttribute('aria-label', `${button.textContent}: ${domain}`);
       button.addEventListener('click', async () => {
         // The background brings the redirect rules up to date by itself.
-        await remember(rule, undefined, async () => {});
-        await forgetCookies(rule);
+        await remember(id, undefined, async () => {});
+        if (rule) await forgetCookies(rule);
         // Now, and not only when the change is reported, so that the focus has a place.
         await answersChanged();
         const next = element('answers').querySelector('button');
@@ -202,7 +204,7 @@ async function start() {
       });
       const item = entry(domain, text);
       item.append(button);
-      return [item];
+      return item;
     });
     element('answers').replaceChildren(...items);
     element('no-answers').hidden = items.length > 0;

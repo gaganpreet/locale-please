@@ -2,7 +2,7 @@
 import { browser } from 'wxt/browser';
 
 export type Label =
-  | { kind: 'offer'; text: string; site: string; close: string }
+  | { kind: 'offer'; text: string; site?: string; close: string }
   | { kind: 'done'; text: string; always?: boolean; undo?: boolean };
 
 // The API as the injected function sees it, where `browser` can be an element of the page.
@@ -136,8 +136,8 @@ function draw(first: Label) {
     // The button under the pointer or the focus may go away.
     focused = false;
     if (label.kind === 'offer') {
-      const text = element('span', 'text', `${label.text} `);
-      text.append(element('span', 'site', `(${label.site})`));
+      const text = element('span', 'text', label.text);
+      if (label.site) text.append(' ', element('span', 'site', `(${label.site})`));
       const once = button('once', '');
       once.append(text);
       // Closing the offer is the answer "off".

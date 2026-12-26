@@ -48,6 +48,6 @@ export function preview(
     return shown('opens', choice);
   }
   if (own.storeChange === 'never') return { result: 'stays' };
-  const asked = choose(versions, current, anywhere(own, rule), oneStore);
+  const asked = choose(versions, current, anywhere(own, versions), oneStore);
   return asked ? shown('asks', asked) : { result: 'stays' };
 }

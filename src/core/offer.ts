@@ -3,7 +3,7 @@
 // longest match and the priorities are the same as in the browser.
 import { compile, type UrlRule } from './compile';
 import { ruleFor, versionAt } from './locate';
-import type { Rule } from './rule';
+import { localesOf, type Rule } from './rule';
 import { anywhere, type Settings } from './settings';
 
 export interface Offer {
@@ -64,7 +64,8 @@ export function offer(
   if (ruleFor([rule], address) !== rule) return undefined;
   if (redirectTarget(compile([rule], settings), address) !== undefined) return undefined;
 
-  const target = redirectTarget(compile([rule], anywhere(settings, rule)), address);
+  const open = anywhere(settings, rule.switches.flatMap(localesOf));
+  const target = redirectTarget(compile([rule], open), address);
   if (target === undefined) return undefined;
   const to = versionAt(rule, target);
   return to === undefined ? undefined : { to, address: target };

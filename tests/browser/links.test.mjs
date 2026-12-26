@@ -1,0 +1,257 @@
+// Sites without a rule, where the page itself lists its other versions (`hreflang`).
+import assert from 'node:assert/strict';
+import { after, before, beforeEach, describe, it } from 'node:test';
+import { ASK, ELSEWHERE } from './fixtures.mjs';
+import { BROWSER, startExtension, waitFor } from './harness.mjs';
+
+const slow = { timeout: 20_000 };
+const DOT = '\u2022';
+const NL = 'https://www.fiets.example/nl/fietsen';
+const EN = 'https://www.fiets.example/en/bikes';
+/** As above, on another domain. */
+const EN_AWAY = 'https://www.bike.example/bikes';
+
+// As in label.test.mjs: a label that comes is there well within this.
+const settle = () => new Promise((resolve) => setTimeout(resolve, 700));
+const names = (label) => Object.keys(label.buttons).sort();
+
+describe(`language links in ${BROWSER}`, { timeout: 120_000 }, () => {
+  let extension;
+  let sites;
+
+  before(async () => {
+    extension = await startExtension({ sites: true, allowPrivate: true });
+    sites = extension.sites;
+  });
+  after(() => extension?.close());
+
+  /** Serves a page in `lang` that lists `links`, a map of language to address. */
+  const serve = (address, lang, links = {}, body = '') => {
+    const { host, pathname } = new URL(address);
+    const list = Object.entries(links).map(
+      ([tag, href]) => `<link rel="alternate" hreflang="${tag}" href="${href}">`,
+    );
+    sites.routes.set(host + pathname, (_request, response) => {
+      response.writeHead(200, {
+        'content-type': 'text/html',
+        'cache-control': 'no-store',
+      });
+      response.end(
+        `<!doctype html><html lang="${lang}"><title>test</title>${list.join('')}<body>${body}</body>`,
+      );
+    });
+  };
+
+  beforeEach(async () => {
+    await extension.reset();
+    await extension.configure({ settings: ASK });
+    const links = { nl: NL, en: EN };
+    serve(NL, 'nl', links, `<a id="switch" href="${EN}">English</a>`);
+    serve(EN, 'en', links, `<a id="switch" href="${NL}">Nederlands</a>`);
+  });
+
+  const answers = async () => (await extension.stored()).sites ?? {};
+  const badge = (tab, text) =>
+    waitFor(async () => (await tab.badge()) === text, `the badge shows "${text}"`);
+  const always = async () => {
+    await extension.store({ sites: { 'fiets.example': 'always' } });
+    // Nothing on a page tells when it is stored: the background reads it each time.
+    await settle();
+  };
+  const staysOn = async (tab, address) => {
+    await sites.quiet();
+    await tab.landsOn(address);
+    assert.equal((await tab.label())?.buttons.once, undefined, 'offered again');
+  };
+
+  it('offers the listed version, opens it, and goes back', slow, async () => {
+    const tab = await extension.openTab(NL);
+    const label = await tab.offers();
+    assert.equal(label.message, 'Read in English');
+    assert.equal(label.buttons.close.name, "Don't offer this on fiets.example");
+    await badge(tab, DOT);
+
+    await tab.pressLabel('once');
+    await tab.landsOn(EN);
+    assert.deepEqual(names(await tab.offers(/Opened in English\./)), ['always', 'undo']);
+    await badge(tab, 'EN');
+    await tab.pressLabel('undo');
+    await staysOn(tab, NL);
+    await badge(tab, DOT);
+    assert.deepEqual(await answers(), {});
+  });
+
+  it('names another domain, and remembers the answer for the first', slow, async () => {
+    serve(NL, 'nl', { nl: NL, 'en-GB': EN_AWAY });
+    serve(EN_AWAY, 'en', { nl: NL, 'en-GB': EN_AWAY });
+    const tab = await extension.openTab(NL);
+    assert.equal((await tab.offers()).message, 'Read in English (bike.example)');
+    await tab.pressLabel('once');
+    await tab.landsOn(EN_AWAY);
+    await tab.offers(/Opened in English\./);
+    await tab.pressLabel('always');
+    await tab.offers(/^fiets\.example will open in English/);
+    assert.deepEqual(await answers(), { 'fiets.example': 'always' });
+
+    const other = await extension.openTab();
+    await other.visit(NL, EN_AWAY);
+    const popup = await other.popup();
+    const { status } = await popup.shows('original', 'again', 'never', 'pause');
+    assert.match(status, /Switched from Dutch to English/);
+    await popup.close();
+
+    await tab.pressLabel('undo');
+    await staysOn(tab, NL);
+    assert.deepEqual(await answers(), {});
+  });
+
+  it('switches by itself with "always", and Back skips the page', slow, async () => {
+    await always();
+    const tab = await extension.openTab(ELSEWHERE);
+    await tab.visit(NL, EN);
+    await badge(tab, 'EN');
+    assert.equal(await tab.label(), null);
+    await tab.page.goBack({ timeout: 5000 }).catch(() => {});
+    await staysOn(tab, ELSEWHERE);
+  });
+
+  it("respects the site's own language switcher", slow, async () => {
+    await always();
+    const tab = await extension.openTab();
+    await tab.visit(NL, EN);
+    await tab.click('#switch');
+    await staysOn(tab, NL);
+    await tab.page.reload({ timeout: 5000 });
+    await staysOn(tab, NL);
+
+    const popup = await tab.popup();
+    assert.match(
+      (await popup.shows('back', 'never', 'pause')).status,
+      /Showing the original page/,
+    );
+    await popup.click('back');
+    await tab.landsOn(EN);
+    await popup.close();
+  });
+
+  const bounces = {
+    'over HTTP': () => sites.redirect('www.fiets.example/en/bikes', NL),
+    'by script': () =>
+      serve(EN, 'en', {}, `<script>location.replace(${JSON.stringify(NL)})</script>`),
+    'to an address that changes': () => {
+      let count = 0;
+      sites.routes.set('www.fiets.example/nl/fietsen', (_request, response) => {
+        count += 1;
+        response.writeHead(200, { 'content-type': 'text/html' });
+        response.end(
+          `<!doctype html><html lang="nl"><link rel="alternate" hreflang="en" href="${EN}?n=${count}">`,
+        );
+      });
+      sites.redirect('www.fiets.example/en/bikes', NL);
+    },
+  };
+  for (const [how, bounce] of Object.entries(bounces)) {
+    it(`does not loop when the site goes back ${how}`, slow, async () => {
+      bounce();
+      await always();
+      const tab = await extension.openTab();
+      await tab.page.goto(NL, { timeout: 5000 }).catch(() => {});
+      await staysOn(tab, NL);
+      assert.ok(sites.requests.length <= 8, `${sites.requests.length} requests`);
+    });
+  }
+
+  it('says so when the site sends you back', slow, async () => {
+    sites.redirect('www.fiets.example/en/bikes', NL);
+    const tab = await extension.openTab(NL);
+    await tab.offers();
+    await tab.pressLabel('once');
+    await tab.offers(/fiets\.example sent you back\./);
+    const popup = await tab.popup();
+    await popup.shows('once', 'never', 'pause');
+    await popup.close();
+  });
+
+  it('stays silent where there is nothing to offer', slow, async () => {
+    const LOGIN = 'https://www.fiets.example/nl/login';
+    serve(LOGIN, 'nl', { en: EN });
+    const tabs = [];
+    for (const address of [EN, LOGIN, ELSEWHERE]) {
+      tabs.push(await extension.openTab(address));
+    }
+    await (await extension.openTab(NL)).offers();
+    await settle();
+    for (const tab of tabs) {
+      assert.equal(await tab.label(), null, await tab.url());
+      assert.equal(await tab.badge(), '', await tab.url());
+    }
+  });
+
+  it('forgets the offer when the address changes to another page', slow, async () => {
+    const tab = await extension.openTab(NL);
+    await tab.offers();
+    // Sites tidy up their own address, which is still the same page.
+    await tab.page.evaluate(() => history.replaceState(null, '', '?ref=1'));
+    await settle();
+    assert.equal(await tab.badge(), DOT);
+    await tab.page.evaluate(() => history.pushState(null, '', '/nl/helmen'));
+    await badge(tab, '');
+  });
+
+  it('popup offers it, turns the site off, and on again', slow, async () => {
+    const tab = await extension.openTab(NL);
+    await tab.offers();
+    const popup = await tab.popup();
+    const { status } = await popup.shows('once', 'always', 'never', 'pause');
+    assert.match(status, /English is available/);
+    await popup.click('never');
+    await waitFor(async () => (await answers())['fiets.example'] === 'off', 'saved');
+    await badge(tab, '');
+
+    const settings = await extension.openExtensionPage('options.html');
+    await waitFor(
+      () =>
+        settings.$eval('#answers', (e) => /fiets\.example.*Turn on/s.test(e.textContent)),
+      'the settings list the site',
+    );
+    await settings.click('#answers button');
+    await waitFor(async () => Object.keys(await answers()).length === 0, 'forgotten');
+  });
+
+  it('popup works on a page that was not read when it loaded', slow, async () => {
+    await extension.store({ paused: true });
+    await settle();
+    const tab = await extension.openTab(NL);
+    await settle();
+    await extension.evaluate(() =>
+      (globalThis.browser ?? chrome).storage.session.clear(),
+    );
+    await extension.store({ paused: false });
+    const popup = await tab.popup();
+    await popup.shows('once', 'always', 'never', 'pause');
+    await popup.click('once');
+    await tab.landsOn(EN);
+    await popup.close();
+  });
+
+  it('popup shows the original of a switched page', slow, async () => {
+    await always();
+    const tab = await extension.openTab();
+    await tab.visit(NL, EN);
+    const popup = await tab.popup();
+    await popup.shows('original', 'again', 'never', 'pause');
+    await popup.click('original');
+    await staysOn(tab, NL);
+    await popup.close();
+  });
+
+  it('saves nothing from a private window', slow, async () => {
+    const tab = await extension.openPrivateTab();
+    await tab.visit(NL);
+    await tab.offers();
+    await tab.pressLabel('once');
+    await tab.landsOn(EN);
+    assert.deepEqual(names(await tab.offers(/Opened in English/)), ['undo']);
+    assert.deepEqual(await answers(), {});
+  });
+});
