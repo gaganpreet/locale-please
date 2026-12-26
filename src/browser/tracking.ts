@@ -44,7 +44,12 @@ async function stepAside(tabId: number, tab: TabState, rule: Rule, address: stri
   return true;
 }
 
-async function arrived(tabId: number, url: string, transition: string) {
+async function arrived(
+  tabId: number,
+  url: string,
+  transition: string,
+  isLatest: () => boolean,
+) {
   const tab = await readTab(tabId);
   const { asked, got: before, from: switchedFrom } = tab;
   const pending = tab.taken?.arrived || tab.taken?.refused ? undefined : tab.taken;
@@ -90,7 +95,10 @@ async function arrived(tabId: number, url: string, transition: string) {
     }
   }
 
-  const byCookie = rule && (await applyCookie(tabId, url, rule, transition));
+  // Loading the result of a form again would send the form twice. That page can also be
+  // the next one, already on its way.
+  const mayReload = () => transition !== 'form_submit' && isLatest();
+  const byCookie = rule && (await applyCookie(tabId, url, rule, mayReload));
   if (byCookie) badge = languageCode(byCookie);
 
   // A suggestion that was taken, and then not followed.
@@ -157,15 +165,20 @@ function isPage(details: { frameId: number; documentLifecycle?: string }) {
 export function trackTabs() {
   const inOrder = queue();
   const { webNavigation } = browser;
+  // Counted as it happens, and not in order: how often each tab started to load a page.
+  const starts = new Map<number, number>();
 
   webNavigation.onBeforeNavigate.addListener((details) => {
     if (!isPage(details)) return;
+    starts.set(details.tabId, (starts.get(details.tabId) ?? 0) + 1);
     inOrder(() => asks(details.tabId, details.url));
   });
   webNavigation.onCommitted.addListener((details) => {
     if (!isPage(details)) return;
     const { tabId, url, transitionType } = details;
-    inOrder(() => arrived(tabId, url, transitionType));
+    const start = starts.get(tabId);
+    const isLatest = () => starts.get(tabId) === start;
+    inOrder(() => arrived(tabId, url, transitionType, isLatest));
   });
   webNavigation.onDOMContentLoaded.addListener((details) => {
     if (!isPage(details)) return;
@@ -197,6 +210,7 @@ export function trackTabs() {
     inOrder(markTabs);
   });
   browser.tabs.onRemoved.addListener((tabId) => {
+    starts.delete(tabId);
     inOrder(async () => {
       await removeExceptions(tabId);
       await forgetTab(tabId);

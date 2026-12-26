@@ -1,0 +1,21 @@
+{
+  "id": "hostelworld",
+  "domains": ["hostelworld.com"],
+  "switches": [
+    {
+      "type": "prefix",
+      "versions": {
+        "nl": "www.hostelworld.com/nl/hostels",
+        "en": "www.hostelworld.com/hostels"
+      },
+      "oneStore": true
+    }
+  ],
+  "examples": [
+    {
+      "prefer": "en",
+      "from": "https://www.hostelworld.com/nl/hostels/europa/nederland/amsterdam/",
+      "to": "https://www.hostelworld.com/hostels/europa/nederland/amsterdam/"
+    }
+  ]
+}

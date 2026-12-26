@@ -1,0 +1,20 @@
+{
+  "id": "gotogate",
+  "domains": ["gotogate.com"],
+  "switches": [
+    {
+      "type": "prefix",
+      "versions": {
+        "nl-NL": "nl.gotogate.com",
+        "en-IE": "ie.gotogate.com"
+      }
+    }
+  ],
+  "examples": [
+    {
+      "prefer": "en-IE",
+      "from": "https://nl.gotogate.com/rf/cancellation-protection",
+      "to": "https://ie.gotogate.com/rf/cancellation-protection"
+    }
+  ]
+}

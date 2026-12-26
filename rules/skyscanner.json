@@ -1,0 +1,17 @@
+{
+  "id": "skyscanner",
+  "domains": ["skyscanner.nl"],
+  "switches": [
+    {
+      "type": "cookie",
+      "name": "ssculture",
+      "domain": "www.skyscanner.nl",
+      "versions": {
+        "nl-NL": "locale:::nl-NL&market:::NL&currency:::EUR",
+        "en-GB": "locale:::en-GB&market:::NL&currency:::EUR"
+      },
+      "default": "nl-NL",
+      "oneStore": true
+    }
+  ]
+}

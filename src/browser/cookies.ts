@@ -103,13 +103,13 @@ function holdsSwitch({ sw, memory, cookie }: Found): boolean {
 /**
  * Called for every page of a site. Switches at most once, so that a language picked on
  * the site stays, and so that there can be no loop. Returns the locale that the page
- * was switched to, if it was.
+ * was switched to, if it was. `mayReload` is asked at the last moment.
  */
 export async function applyCookie(
   tabId: number,
   url: string,
   rule: Rule,
-  transition: string,
+  mayReload: () => boolean,
 ): Promise<string | undefined> {
   const { settings } = await load();
   const found = await find(tabId, url, rule);
@@ -130,8 +130,8 @@ export async function applyCookie(
   // Noted first: whatever happens next, this is not tried again.
   await keep(key, { ...done, languages, incognito });
   if (next === undefined || !(await write(found, next))) return undefined;
-  // Loading again would send a form twice, or disturb a login or a payment.
-  if (transition !== 'form_submit' && !isPrivatePage(url)) {
+  // Loading again would disturb a login or a payment.
+  if (!isPrivatePage(url) && mayReload()) {
     await loadAgain(tabId);
   }
   return undefined;
