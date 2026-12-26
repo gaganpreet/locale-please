@@ -317,6 +317,8 @@ describe(`exceptions in ${BROWSER}`, { timeout: 120_000 }, () => {
       ).close();
       const other = await own.openTab();
       await other.visit(ikea('nl', 'o'), ikea('en', 'o'));
+      // Shown once the switch is noted. A browser does not stop a script before that.
+      await waitFor(async () => (await other.badge()) === 'EN', 'the switch is noted');
 
       await (firefox ? untilSuspended(own) : stopWorker(own));
 
