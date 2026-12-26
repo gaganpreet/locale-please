@@ -1,0 +1,23 @@
+src/browser/cookies.ts
+  s_a23c7f5d787214::t_4b4ac226084e9c 106,112,133-134
+src/browser/tracking.ts
+  s_a23c7f5d787214::t_3e2de7f584e88e 47-52,98-101,168-169,173,179-181,213
+tests/browser/cookies.test.mjs
+  s_a23c7f5d787214::t_7010bce5d2825b 154-189
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "dc660c0ffa7f4b8ccbdc54a50b6c44281ee67c97",
+  "prompts": {},
+  "sessions": {
+    "s_a23c7f5d787214": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "20ababbc-3c30-4ea5-84f5-3cf8292a5618",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Gagan <815873+gaganpreet@users.noreply.github.com>"
+    }
+  }
+}
