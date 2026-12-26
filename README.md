@@ -4,7 +4,16 @@ Shows a website in the language you prefer, when the site offers it. For Chrome,
 
 ![A Dutch web shop with a small label in the corner: Read in English](assets/label.png)
 
-**Early version.** It is not in any store yet: to try it, [build it yourself](CONTRIBUTING.md#set-up). It has not been tried on Android yet.
+**Early version.** It is not in any store yet and does not update itself. It has not been tried on Android yet.
+
+## Install
+
+Download it from the [latest release](https://github.com/gaganpreet/locale-please/releases/latest):
+
+- **Firefox:** open the `.xpi` file. Mozilla has signed it.
+- **Chrome:** unpack the `-chrome.zip` file, open `chrome://extensions`, turn on "Developer mode", choose "Load unpacked" and pick the folder.
+
+Or [build it yourself](CONTRIBUTING.md#set-up).
 
 ## What it does
 

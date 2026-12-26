@@ -30,6 +30,8 @@ The Mozilla key does not expire. Replace it once a year: "Revoke and regenerate"
 
 Signed files do not update themselves until the add-on is listed in a store.
 
+The text for the store page is in [store-listing.md](store-listing.md).
+
 ## Manual checklist
 
 - Chrome, Firefox, and Firefox for Android on a phone.
