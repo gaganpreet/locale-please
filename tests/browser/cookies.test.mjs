@@ -151,6 +151,42 @@ describe(`cookie switches in ${BROWSER}`, { timeout: 90_000 }, () => {
     );
   });
 
+  it(
+    'does not send a form again that is sent while the cookie changes',
+    slow,
+    async () => {
+      const { requests, routes } = extension.sites;
+      routes.set('www.aliexpress.com/', (request, response) => {
+        const sent = request.method === 'POST';
+        response.writeHead(200, {
+          'content-type': 'text/html',
+          ...(!sent && {
+            'set-cookie': `aep_usuc_f=${NL}; Domain=.aliexpress.com; Path=/; Max-Age=3600`,
+          }),
+        });
+        response.end(
+          `<!doctype html><body>${sent ? 'sent' : ''}<form method="post" action="/"></form>
+         ${sent ? '' : '<script>document.forms[0].submit()</script>'}</body>`,
+        );
+      });
+      const posts = () => requests.filter((r) => r.method === 'POST').length;
+      for (let i = 1; i <= 10; i++) {
+        await extension.evaluate(() =>
+          (globalThis.browser ?? chrome).storage.session.clear(),
+        );
+        requests.length = 0;
+        const tab = await extension.openTab();
+        await tab.page.goto(ALI, { waitUntil: [] }).catch(() => {});
+        await waitFor(
+          async () => (await tab.text()).includes('sent'),
+          'the form is sent',
+        );
+        await extension.sites.quiet();
+        assert.equal(posts(), 1, `attempt ${i}`);
+      }
+    },
+  );
+
   it('does nothing on a site that is off', slow, async () => {
     aliexpress();
     await extension.store({ sites: { aliexpress: 'off' } });
