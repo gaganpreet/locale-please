@@ -57,7 +57,7 @@ function draw(first: Label) {
       outline: 3px solid light-dark(#a35f00, #ffd04a);
       outline-offset: -3px;
     }
-    svg { flex: none; width: 18px; height: 18px; margin-left: 12px; }
+    svg { flex: none; margin-left: 12px; }
     .done { padding: 10px 8px 10px 8px; }
     .done:last-child { padding-right: 14px; }
     .once { padding: 4px 4px 4px 8px; text-align: left; }
@@ -136,7 +136,12 @@ function draw(first: Label) {
       made.setAttribute(name, value);
     return made;
   };
-  const icon = drawing('svg', { viewBox: '0 0 128 128', 'aria-hidden': 'true' });
+  const icon = drawing('svg', {
+    viewBox: '0 0 128 128',
+    width: '18',
+    height: '18',
+    'aria-hidden': 'true',
+  });
   icon.append(
     drawing('rect', { width: '128', height: '128', rx: '28', fill: '#17594a' }),
     drawing('path', { fill: '#fff', d: 'M56 8h16v112H56z' }),

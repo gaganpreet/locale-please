@@ -165,7 +165,9 @@ async function markTabs() {
 async function switchPage(tab: Browser.tabs.Tab | undefined) {
   const view = await look(tab);
   if (!view.site || (await toggle(view))) return;
-  const text = view.paused ? 'Paused on every site.' : 'No other language to offer here.';
+  let text = 'No other language to offer here.';
+  if (view.paused) text = 'Paused on every site.';
+  else if (view.answer === 'off') text = `Turned off on ${view.site.domain}.`;
   showLabel(view.tabId, { kind: 'done', text });
 }
 

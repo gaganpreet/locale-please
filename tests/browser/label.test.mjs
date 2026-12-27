@@ -453,7 +453,7 @@ describe(`label in ${BROWSER}`, { timeout: 150_000 }, () => {
     await extension.store({ sites: { godaddy: 'off' } });
     await tab.visit(GODADDY_NL);
     await press(tab);
-    await tab.offers(/^No other language to offer here/);
+    await tab.offers(/^Turned off on godaddy\.com/);
     assert.equal(await tab.url(), GODADDY_NL);
   });
 });
