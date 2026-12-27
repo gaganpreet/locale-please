@@ -1,7 +1,7 @@
 {
   "name": "locale-please",
   "description": "Open webpages in your language when offered by the provider. Open source and completely free (with no tracking).",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "license": "MIT",
   "type": "module",
