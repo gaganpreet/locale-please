@@ -137,6 +137,19 @@ describe(`cookie switches in ${BROWSER}`, { timeout: 90_000 }, () => {
     aliexpress();
     await extension.store({ paused: true });
     const tab = await extension.openTab(ALI);
+    // Otherwise the page itself may be switched, and loaded again during the click.
+    await waitFor(
+      () =>
+        extension.evaluate(
+          async (key, url) => {
+            const { session } = (globalThis.browser ?? chrome).storage;
+            return (await session.get(key))[key]?.got === url;
+          },
+          `tab:${tab.id}`,
+          ALI,
+        ),
+      'the extension has seen the page',
+    );
     await extension.store({ paused: false });
     extension.sites.requests.length = 0;
     await tab.click('button');
