@@ -208,6 +208,30 @@ describe(`settings in ${BROWSER}`, { timeout: 90_000 }, () => {
     assert.equal((await settings()).languages.length, 1);
   });
 
+  it('lists a few sites, and the rest when asked', slow, async () => {
+    const page = await openStored(ASK);
+    const seen = () =>
+      page.$$eval('#preview tr', (all) => all.filter((e) => e.checkVisibility()).length);
+    const button = () => page.$eval('#all-sites', (e) => e.textContent);
+    assert.equal(await seen(), 8);
+    const all = Number(/^Show all (\d+) sites$/.exec(await button())?.[1]);
+    await page.click('#all-sites');
+    assert.equal(await seen(), all);
+    await page.click('#store-always');
+    assert.ok((await seen()) > 8, 'a change keeps the list open');
+    assert.equal(await button(), 'Show fewer');
+    await page.click('#all-sites');
+    assert.equal(await seen(), 8);
+
+    // The answers come first, once there are any.
+    const answered = () => page.$eval('#answered', (e) => e.checkVisibility());
+    assert.equal(await answered(), false);
+    await extension.store({ sites: { ikea: 'off' } });
+    await waitFor(answered, 'the answers are shown');
+    const top = (id) => page.$eval(id, (e) => e.getBoundingClientRect().top);
+    assert.ok((await top('#answered')) < (await top('#meaning')));
+  });
+
   it('says what the settings mean for real sites', slow, async () => {
     const page = await openStored(ASK);
     /** What the preview says about a site, without its name. */

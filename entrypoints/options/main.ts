@@ -88,6 +88,9 @@ function previewRow(
   return row;
 }
 
+/** So many sites are listed at first, as the list grows with every rule. */
+const FIRST_SITES = 8;
+
 async function start() {
   const { settings, sites } = await load();
   let answers: Sites = sites;
@@ -113,6 +116,13 @@ async function start() {
     suggestions: suggestions.checked,
   });
 
+  const allSites = element('all-sites');
+  allSites.addEventListener('click', () => {
+    const expanded = allSites.getAttribute('aria-expanded') === 'true';
+    allSites.setAttribute('aria-expanded', String(!expanded));
+    showPreview();
+  });
+
   function showPreview() {
     const now = current();
     suggestions.disabled = now.storeChange === 'never';
@@ -123,7 +133,11 @@ async function start() {
         ? [previewRow(rule.domains[0] ?? rule.id, found, now.home)]
         : [];
     });
+    const expanded = allSites.getAttribute('aria-expanded') === 'true';
+    for (const row of items.slice(FIRST_SITES)) row.hidden = !expanded;
     element('preview').replaceChildren(...items);
+    allSites.hidden = items.length <= FIRST_SITES;
+    allSites.textContent = expanded ? 'Show fewer' : `Show all ${items.length} sites`;
     // Nothing happens before there are languages and a home region.
     element('meaning').hidden = items.length === 0 || missing().length > 0;
   }
@@ -212,6 +226,8 @@ async function start() {
     });
     element('answers').replaceChildren(...items);
     element('no-answers').hidden = items.length > 0;
+    // Once shown it stays, so that the last answer does not take the focus along.
+    if (items.length > 0) element('answered').hidden = false;
   }
 
   async function answersChanged() {

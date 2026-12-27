@@ -70,6 +70,14 @@
       </div>
 
       <div class="results">
+        <section id="answered" hidden>
+          <h2 id="answers-title" tabindex="-1">Your answers per site</h2>
+          <p class="hint" id="no-answers">
+            None yet. Sites appear here once you choose “Always on” or “Not on” for them.
+          </p>
+          <ul id="answers" aria-labelledby="answers-title"></ul>
+        </section>
+
         <section id="meaning">
           <h2 id="preview-title">What this means</h2>
           <table aria-labelledby="preview-title">
@@ -82,14 +90,7 @@
             </thead>
             <tbody id="preview"></tbody>
           </table>
-        </section>
-
-        <section>
-          <h2 id="answers-title" tabindex="-1">Your answers per site</h2>
-          <p class="hint" id="no-answers">
-            None yet. Sites appear here once you choose “Always on” or “Not on” for them.
-          </p>
-          <ul id="answers" aria-labelledby="answers-title"></ul>
+          <button type="button" id="all-sites" aria-expanded="false"></button>
         </section>
 
         <p class="hint">
