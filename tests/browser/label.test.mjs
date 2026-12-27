@@ -423,6 +423,54 @@ describe(`label in ${BROWSER}`, { timeout: 150_000 }, () => {
     assert.equal(await tab.badge(), 'EN');
   });
 
+  // Only Chromium lets a test act as a phone.
+  it('waits on a phone until the page is touched', {
+    timeout: 40_000,
+    skip: firefox,
+  }, async () => {
+    const tab = await extension.openTab();
+    await tab.page.setViewport({
+      width: 400,
+      height: 800,
+      isMobile: true,
+      hasTouch: true,
+    });
+    await tab.visit(GODADDY_NL);
+    await tab.offers();
+    await new Promise((resolve) => setTimeout(resolve, 10_000));
+    assert.ok(await tab.label(), 'gone before the page was touched');
+    await tab.page.touchscreen.tap(200, 300);
+    await settle();
+    assert.ok(await tab.label(), 'gone right after the touch');
+    await tab.noLabel(11_000);
+  });
+
+  it('shows the page after a choice in the popup on a phone', {
+    ...slow,
+    skip: firefox,
+  }, async () => {
+    const tab = await extension.openTab();
+    await tab.visit(GODADDY_NL);
+    await tab.offers();
+    const popup = await tab.popup();
+    await popup.page.setViewport({
+      width: 400,
+      height: 800,
+      isMobile: true,
+      hasTouch: true,
+    });
+    await popup.click('pause');
+    await settle();
+    assert.equal(popup.page.isClosed(), false, 'closed by "Pause everywhere"');
+    await popup.click('pause');
+    await popup.shows('once', 'always', 'never', 'pause');
+    // The page can be gone before the click is answered.
+    await popup.click('once').catch(() => {});
+    await tab.landsOn(GODADDY_EN);
+    await settle();
+    assert.equal(popup.page.isClosed(), true, 'still covers the page');
+  });
+
   // Test tools cannot press a shortcut of the browser itself, and only Chromium lets a test
   // send the command in its place.
   it('switches there and back with the shortcut', {
