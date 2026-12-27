@@ -8,6 +8,220 @@
         "nl-NL": "www.ikea.com/nl/nl",
         "en-NL": "www.ikea.com/nl/en"
       }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "ar-AE": "www.ikea.com/ae/ar",
+        "en-AE": "www.ikea.com/ae/en"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "de-AT": "www.ikea.com/at/de",
+        "en-AT": "www.ikea.com/at/en"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "fr-BE": "www.ikea.com/be/fr",
+        "nl-BE": "www.ikea.com/be/nl",
+        "en-BE": "www.ikea.com/be/en"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "en-BH": "www.ikea.com/bh/en",
+        "ar-BH": "www.ikea.com/bh/ar"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "fr-CA": "www.ikea.com/ca/fr",
+        "en-CA": "www.ikea.com/ca/en"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "fr-CH": "www.ikea.com/ch/fr",
+        "en-CH": "www.ikea.com/ch/en",
+        "de-CH": "www.ikea.com/ch/de",
+        "it-CH": "www.ikea.com/ch/it"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "cs-CZ": "www.ikea.com/cz/cs",
+        "en-CZ": "www.ikea.com/cz/en"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "de-DE": "www.ikea.com/de/de",
+        "en-DE": "www.ikea.com/de/en"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "et-EE": "www.ikea.com/ee/et",
+        "en-EE": "www.ikea.com/ee/en",
+        "ru-EE": "www.ikea.com/ee/ru"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "ar-EG": "www.ikea.com/eg/ar",
+        "en-EG": "www.ikea.com/eg/en"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "ca-ES": "www.ikea.com/es/ca",
+        "es-ES": "www.ikea.com/es/es",
+        "en-ES": "www.ikea.com/es/en",
+        "gl-ES": "www.ikea.com/es/gl",
+        "eu-ES": "www.ikea.com/es/eu"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "fi-FI": "www.ikea.com/fi/fi",
+        "en-FI": "www.ikea.com/fi/en",
+        "sv-FI": "www.ikea.com/fi/sv"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "en-JO": "www.ikea.com/jo/en",
+        "ar-JO": "www.ikea.com/jo/ar"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "en-JP": "www.ikea.com/jp/en",
+        "ja-JP": "www.ikea.com/jp/ja"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "en-KR": "www.ikea.com/kr/en",
+        "ko-KR": "www.ikea.com/kr/ko"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "ar-KW": "www.ikea.com/kw/ar",
+        "en-KW": "www.ikea.com/kw/en"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "lt-LT": "www.ikea.com/lt/lt",
+        "ru-LT": "www.ikea.com/lt/ru",
+        "en-LT": "www.ikea.com/lt/en"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "lv-LV": "www.ikea.com/lv/lv",
+        "en-LV": "www.ikea.com/lv/en",
+        "ru-LV": "www.ikea.com/lv/ru"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "en-MA": "www.ikea.com/ma/en",
+        "fr-MA": "www.ikea.com/ma/fr",
+        "ar-MA": "www.ikea.com/ma/ar"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "en-MX": "www.ikea.com/mx/en",
+        "es-MX": "www.ikea.com/mx/es"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "ms-MY": "www.ikea.com/my/ms",
+        "en-MY": "www.ikea.com/my/en"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "nb-NO": "www.ikea.com/no/no",
+        "en-NO": "www.ikea.com/no/en"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "en-OM": "www.ikea.com/om/en",
+        "ar-OM": "www.ikea.com/om/ar"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "en-PT": "www.ikea.com/pt/en",
+        "pt-PT": "www.ikea.com/pt/pt"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "ar-QA": "www.ikea.com/qa/ar",
+        "en-QA": "www.ikea.com/qa/en"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "ar-SA": "www.ikea.com/sa/ar",
+        "en-SA": "www.ikea.com/sa/en"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "en-SE": "www.ikea.com/se/en",
+        "sv-SE": "www.ikea.com/se/sv"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "th-TH": "www.ikea.com/th/th",
+        "en-TH": "www.ikea.com/th/en"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "en-US": "www.ikea.com/us/en",
+        "es-US": "www.ikea.com/us/es"
+      }
     }
   ],
   "examples": [
@@ -15,6 +229,31 @@
       "prefer": "en-NL",
       "from": "https://www.ikea.com/nl/nl/",
       "to": "https://www.ikea.com/nl/en/"
+    },
+    {
+      "prefer": "fr-BE",
+      "from": "https://www.ikea.com/be/nl/cat/beds-bm003/",
+      "to": "https://www.ikea.com/be/fr/cat/beds-bm003/"
+    },
+    {
+      "prefer": "en-DE",
+      "from": "https://www.ikea.com/de/de/",
+      "to": "https://www.ikea.com/de/en/"
+    },
+    {
+      "prefer": "it-CH",
+      "from": "https://www.ikea.com/ch/de/",
+      "to": "https://www.ikea.com/ch/it/"
+    },
+    {
+      "prefer": "es-US",
+      "from": "https://www.ikea.com/us/en/",
+      "to": "https://www.ikea.com/us/es/"
+    },
+    {
+      "prefer": "ar-AE",
+      "from": "https://www.ikea.com/ae/en/",
+      "to": "https://www.ikea.com/ae/ar/"
     }
   ]
 }

@@ -7,7 +7,44 @@
       "pages": [
         {
           "nl-NL": "www.ryanair.com/nl/nl",
-          "en-IE": "www.ryanair.com/ie/en"
+          "en-IE": "www.ryanair.com/ie/en",
+          "en-GB": "www.ryanair.com/gb/en",
+          "en-AL": "www.ryanair.com/al/en",
+          "de-AT": "www.ryanair.com/at/de",
+          "en-BA": "www.ryanair.com/ba/en",
+          "fr-BE": "www.ryanair.com/be/fr",
+          "nl-BE": "www.ryanair.com/be/nl",
+          "bg-BG": "www.ryanair.com/bg/bg",
+          "zh-CN": "www.ryanair.com/cn/zh",
+          "en-CY": "www.ryanair.com/cy/en",
+          "cs-CZ": "www.ryanair.com/cz/cs",
+          "de-DE": "www.ryanair.com/de/de",
+          "da-DK": "www.ryanair.com/dk/da",
+          "en-EE": "www.ryanair.com/ee/en",
+          "ca-ES": "www.ryanair.com/es/ca",
+          "es-ES": "www.ryanair.com/es/es",
+          "en-FI": "www.ryanair.com/fi/en",
+          "fr-FR": "www.ryanair.com/fr/fr",
+          "el-GR": "www.ryanair.com/gr/el",
+          "en-HR": "www.ryanair.com/hr/en",
+          "hu-HU": "www.ryanair.com/hu/hu",
+          "it-IT": "www.ryanair.com/it/it",
+          "lt-LT": "www.ryanair.com/lt/lt",
+          "fr-LU": "www.ryanair.com/lu/fr",
+          "en-LV": "www.ryanair.com/lv/en",
+          "lv-LV": "www.ryanair.com/lv/lv",
+          "fr-MA": "www.ryanair.com/ma/fr",
+          "en-ME": "www.ryanair.com/me/en",
+          "en-MT": "www.ryanair.com/mt/en",
+          "nb-NO": "www.ryanair.com/no/no",
+          "pl-PL": "www.ryanair.com/pl/pl",
+          "pt-PT": "www.ryanair.com/pt/pt",
+          "ro-RO": "www.ryanair.com/ro/ro",
+          "sv-SE": "www.ryanair.com/se/sv",
+          "en-SK": "www.ryanair.com/sk/en",
+          "en-TR": "www.ryanair.com/tr/en",
+          "uk-UA": "www.ryanair.com/ua/uk",
+          "en-US": "www.ryanair.com/us/en"
         }
       ]
     },
@@ -15,7 +52,44 @@
       "type": "prefix",
       "versions": {
         "nl-NL": "www.ryanair.com/nl/nl/trip",
-        "en-IE": "www.ryanair.com/ie/en/trip"
+        "en-IE": "www.ryanair.com/ie/en/trip",
+        "en-GB": "www.ryanair.com/gb/en/trip",
+        "en-AL": "www.ryanair.com/al/en/trip",
+        "de-AT": "www.ryanair.com/at/de/trip",
+        "en-BA": "www.ryanair.com/ba/en/trip",
+        "fr-BE": "www.ryanair.com/be/fr/trip",
+        "nl-BE": "www.ryanair.com/be/nl/trip",
+        "bg-BG": "www.ryanair.com/bg/bg/trip",
+        "zh-CN": "www.ryanair.com/cn/zh/trip",
+        "en-CY": "www.ryanair.com/cy/en/trip",
+        "cs-CZ": "www.ryanair.com/cz/cs/trip",
+        "de-DE": "www.ryanair.com/de/de/trip",
+        "da-DK": "www.ryanair.com/dk/da/trip",
+        "en-EE": "www.ryanair.com/ee/en/trip",
+        "ca-ES": "www.ryanair.com/es/ca/trip",
+        "es-ES": "www.ryanair.com/es/es/trip",
+        "en-FI": "www.ryanair.com/fi/en/trip",
+        "fr-FR": "www.ryanair.com/fr/fr/trip",
+        "el-GR": "www.ryanair.com/gr/el/trip",
+        "en-HR": "www.ryanair.com/hr/en/trip",
+        "hu-HU": "www.ryanair.com/hu/hu/trip",
+        "it-IT": "www.ryanair.com/it/it/trip",
+        "lt-LT": "www.ryanair.com/lt/lt/trip",
+        "fr-LU": "www.ryanair.com/lu/fr/trip",
+        "en-LV": "www.ryanair.com/lv/en/trip",
+        "lv-LV": "www.ryanair.com/lv/lv/trip",
+        "fr-MA": "www.ryanair.com/ma/fr/trip",
+        "en-ME": "www.ryanair.com/me/en/trip",
+        "en-MT": "www.ryanair.com/mt/en/trip",
+        "nb-NO": "www.ryanair.com/no/no/trip",
+        "pl-PL": "www.ryanair.com/pl/pl/trip",
+        "pt-PT": "www.ryanair.com/pt/pt/trip",
+        "ro-RO": "www.ryanair.com/ro/ro/trip",
+        "sv-SE": "www.ryanair.com/se/sv/trip",
+        "en-SK": "www.ryanair.com/sk/en/trip",
+        "en-TR": "www.ryanair.com/tr/en/trip",
+        "uk-UA": "www.ryanair.com/ua/uk/trip",
+        "en-US": "www.ryanair.com/us/en/trip"
       }
     },
     {
@@ -23,6 +97,27 @@
       "versions": {
         "nl-NL": "www.ryanair.com/nl/nl/lp",
         "en-IE": "www.ryanair.com/ie/en/lp"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "fr-BE": "www.ryanair.com/be/fr/lp",
+        "nl-BE": "www.ryanair.com/be/nl/lp"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "ca-ES": "www.ryanair.com/es/ca/lp",
+        "es-ES": "www.ryanair.com/es/es/lp"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "en-LV": "www.ryanair.com/lv/en/lp",
+        "lv-LV": "www.ryanair.com/lv/lv/lp"
       }
     }
   ],
@@ -36,6 +131,26 @@
       "prefer": "en-IE",
       "from": "https://www.ryanair.com/nl/nl/lp/travel-updates",
       "to": "https://www.ryanair.com/ie/en/lp/travel-updates"
+    },
+    {
+      "prefer": "fr-BE",
+      "from": "https://www.ryanair.com/be/nl",
+      "to": "https://www.ryanair.com/be/fr"
+    },
+    {
+      "prefer": "de-DE",
+      "from": "https://www.ryanair.com/gb/en/trip/flights/select?adults=1",
+      "to": "https://www.ryanair.com/de/de/trip/flights/select?adults=1"
+    },
+    {
+      "prefer": "ca-ES",
+      "from": "https://www.ryanair.com/es/es/lp/travel-updates",
+      "to": "https://www.ryanair.com/es/ca/lp/travel-updates"
+    },
+    {
+      "prefer": "pt-PT",
+      "from": "https://www.ryanair.com/es/es",
+      "to": "https://www.ryanair.com/pt/pt"
     }
   ]
 }

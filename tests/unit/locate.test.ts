@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { chooseWithoutAsking } from '../../src/core/choose';
 import { compile } from '../../src/core/compile';
 import { leftToLinks, ruleFor, versionAt } from '../../src/core/locate';
-import { parseRule, type Rule } from '../../src/core/rule';
+import { localesOf, parseRule, type Rule } from '../../src/core/rule';
 import type { Settings } from '../../src/core/settings';
 import { applyRules } from './dnr';
 
@@ -53,7 +53,7 @@ describe('versionAt', () => {
     ['ikea', 'https://www.ikea.com/nl/en/cat/x?q=1#f', 'en-NL'],
     ['ikea', 'http://WWW.IKEA.COM/NL/EN/', 'en-NL'],
     ['ikea', 'https://www.ikea.com/nl/nlx', undefined],
-    ['ikea', 'https://www.ikea.com/de/de/', undefined],
+    ['ikea', 'https://www.ikea.com/fr/fr/', undefined],
     ['ikea', 'https://shop.www.ikea.com/nl/nl/', undefined],
     ['ikea', 'https://www.ikea.com/?u=www.ikea.com/nl/nl', undefined],
     ['ikea', 'https://www.ikea.com/#/nl/nl', undefined],
@@ -64,7 +64,7 @@ describe('versionAt', () => {
     ['klm', 'https://www.klm.nl/english', 'nl-NL'],
     ['booking', 'https://www.booking.com/x.nl.html?a=1#f', 'nl'],
     ['booking', 'https://www.booking.com/X.EN-GB.HTML', 'en-GB'],
-    ['booking', 'https://www.booking.com/x.de.html', undefined],
+    ['booking', 'https://www.booking.com/x.en-us.html', undefined],
     ['booking', 'https://www.booking.com/x?u=y.nl.html', undefined],
     ['expedia', 'https://www.expedia.nl/', 'nl-NL'],
     ['expedia', 'https://www.expedia.nl/Hotels?a=1#langid=2057', 'nl-NL'],
@@ -164,20 +164,22 @@ describe('versionAt agrees with the compiled rules', () => {
     return [...found];
   }
 
-  const localesOf = (rule: Rule) => [
-    ...new Set(
-      rule.switches.flatMap((sw) => {
-        if (sw.type === 'cookie') return [];
-        if (sw.type === 'pages') return sw.pages.flatMap((p) => Object.keys(p));
-        const extra = sw.type === 'query' && sw.default ? [sw.default] : [];
-        return [...Object.keys(sw.versions), ...extra];
-      }),
-    ),
-  ];
+  /**
+   * Where the rule should send a page: each switch chooses among its own versions, such as
+   * those of one country, and the first in the file that goes anywhere decides.
+   */
+  function expected(rule: Rule, address: string, prefs: Settings): string | undefined {
+    for (const sw of rule.switches) {
+      const before = versionAt({ ...rule, switches: [sw] }, address);
+      if (before === undefined) continue;
+      const to = chooseWithoutAsking(localesOf(sw), before, prefs, sw.oneStore);
+      if (to !== undefined) return to;
+    }
+    return undefined;
+  }
 
   it.each(rules.map((r) => r.id))('%s', (id) => {
     const rule = byId(id);
-    const locales = localesOf(rule);
     for (const prefer of ['en-NL', 'en-IE', 'nl-NL']) {
       const prefs = settings(prefer);
       const compiled = compile([rule], prefs);
@@ -187,15 +189,10 @@ describe('versionAt agrees with the compiled rules', () => {
         const at = `${address} for ${prefer}`;
         if (result !== undefined) {
           expect(before, at).toBeDefined();
-          expect(versionAt(rule, result), at).toBe(
-            chooseWithoutAsking(locales, before, prefs, rule.switches[0]?.oneStore),
-          );
+          expect(versionAt(rule, result), at).toBe(expected(rule, address, prefs));
         } else if (before !== undefined && !PAYMENT_PAGE.test(address)) {
           // Elsewhere, staying means that there is nothing better to go to.
-          expect(
-            chooseWithoutAsking(locales, before, prefs, rule.switches[0]?.oneStore),
-            at,
-          ).toBeUndefined();
+          expect(expected(rule, address, prefs), at).toBeUndefined();
         }
       }
     }

@@ -6,7 +6,24 @@
       "type": "prefix",
       "versions": {
         "nl": "www.hostelworld.com/nl/hostels",
-        "en": "www.hostelworld.com/hostels"
+        "en": "www.hostelworld.com/hostels",
+        "cs": "www.hostelworld.com/cs/ubytovny",
+        "da": "www.hostelworld.com/da/vandrerhjem",
+        "de": "www.hostelworld.com/de/jugendherbergen",
+        "es": "www.hostelworld.com/es/albergues",
+        "fi": "www.hostelworld.com/fi/hostellit",
+        "fr": "www.hostelworld.com/fr/auberges-de-jeunesse",
+        "it": "www.hostelworld.com/it/ostelli",
+        "ja": "www.hostelworld.com/ja/hosuteru",
+        "ko": "www.hostelworld.com/ko/hoseuterdeur",
+        "nb": "www.hostelworld.com/no/vandrerhjem",
+        "pl": "www.hostelworld.com/pl/schroniska",
+        "ru": "www.hostelworld.com/ru/khostely",
+        "sv": "www.hostelworld.com/sv/vandrarhem",
+        "tr": "www.hostelworld.com/tr/hostels",
+        "zh-CN": "www.hostelworld.com/zh/lushe",
+        "pt-PT": "www.hostelworld.com/pt/albergues",
+        "pt-BR": "www.hostelworld.com/br/hostels"
       },
       "oneStore": true
     }
@@ -16,6 +33,21 @@
       "prefer": "en",
       "from": "https://www.hostelworld.com/nl/hostels/europa/nederland/amsterdam/",
       "to": "https://www.hostelworld.com/hostels/europa/nederland/amsterdam/"
+    },
+    {
+      "prefer": "de-AT",
+      "from": "https://www.hostelworld.com/hostels/europe/netherlands/amsterdam/",
+      "to": "https://www.hostelworld.com/de/jugendherbergen/europe/netherlands/amsterdam/"
+    },
+    {
+      "prefer": "fr-BE",
+      "from": "https://www.hostelworld.com/nl/hostels/p/644/the-bulldog/",
+      "to": "https://www.hostelworld.com/fr/auberges-de-jeunesse/p/644/the-bulldog/"
+    },
+    {
+      "prefer": "pt-BR",
+      "from": "https://www.hostelworld.com/es/albergues/p/644/the-bulldog/",
+      "to": "https://www.hostelworld.com/br/hostels/p/644/the-bulldog/"
     }
   ]
 }

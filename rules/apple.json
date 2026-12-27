@@ -16,6 +16,233 @@
         "nl-NL": "support.apple.com/nl-nl",
         "en-IE": "support.apple.com/en-ie"
       }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "ar-AE": "www.apple.com/ae-ar",
+        "en-AE": "www.apple.com/ae"
+      },
+      "except": ["shop"]
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "fr-BE": "www.apple.com/befr",
+        "nl-BE": "www.apple.com/benl",
+        "en-IE": "www.apple.com/ie"
+      },
+      "except": ["shop"]
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "ar-BH": "www.apple.com/bh-ar",
+        "en-BH": "www.apple.com/bh"
+      },
+      "except": ["shop"]
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "en-CA": "www.apple.com/ca",
+        "fr-CA": "www.apple.com/ca/fr"
+      },
+      "except": ["shop"]
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "de-CH": "www.apple.com/chde",
+        "fr-CH": "www.apple.com/chfr",
+        "en-IE": "www.apple.com/ie"
+      },
+      "except": ["shop"]
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "ar-EG": "www.apple.com/eg-ar",
+        "en-EG": "www.apple.com/eg"
+      },
+      "except": ["shop"]
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "zh-HK": "www.apple.com/hk",
+        "en-HK": "www.apple.com/hk/en"
+      },
+      "except": ["shop"]
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "ar-JO": "www.apple.com/jo-ar",
+        "en-JO": "www.apple.com/jo"
+      },
+      "except": ["shop"]
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "ar-KW": "www.apple.com/kw-ar",
+        "en-KW": "www.apple.com/kw"
+      },
+      "except": ["shop"]
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "ar-OM": "www.apple.com/om-ar",
+        "en-OM": "www.apple.com/om"
+      },
+      "except": ["shop"]
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "ar-QA": "www.apple.com/qa-ar",
+        "en-QA": "www.apple.com/qa"
+      },
+      "except": ["shop"]
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "ar-SA": "www.apple.com/sa-ar",
+        "en-SA": "www.apple.com/sa"
+      },
+      "except": ["shop"]
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "en-AE": "support.apple.com/en-ae",
+        "ar-AE": "support.apple.com/ar-ae"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "fr-BE": "support.apple.com/fr-be",
+        "nl-BE": "support.apple.com/nl-be",
+        "en-IE": "support.apple.com/en-ie"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "en-BH": "support.apple.com/en-bh",
+        "ar-BH": "support.apple.com/ar-bh"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "fr-CA": "support.apple.com/fr-ca",
+        "en-CA": "support.apple.com/en-ca"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "de-CH": "support.apple.com/de-ch",
+        "fr-CH": "support.apple.com/fr-ch",
+        "en-IE": "support.apple.com/en-ie"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "ar-EG": "support.apple.com/ar-eg",
+        "en-EG": "support.apple.com/en-eg"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "en-HK": "support.apple.com/en-hk",
+        "zh-HK": "support.apple.com/zh-hk"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "en-IL": "support.apple.com/en-il",
+        "he-IL": "support.apple.com/he-il"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "en-JO": "support.apple.com/en-jo",
+        "ar-JO": "support.apple.com/ar-jo"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "ar-KW": "support.apple.com/ar-kw",
+        "en-KW": "support.apple.com/en-kw"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "de-LU": "support.apple.com/de-lu",
+        "fr-LU": "support.apple.com/fr-lu",
+        "en-IE": "support.apple.com/en-ie"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "ro-MD": "support.apple.com/ro-md",
+        "en-MD": "support.apple.com/en-md"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "zh-MO": "support.apple.com/zh-mo",
+        "en-MO": "support.apple.com/en-mo"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "en-OM": "support.apple.com/en-om",
+        "ar-OM": "support.apple.com/ar-om"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "en-QA": "support.apple.com/en-qa",
+        "ar-QA": "support.apple.com/ar-qa"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "en-SA": "support.apple.com/en-sa",
+        "ar-SA": "support.apple.com/ar-sa"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "en-US": "support.apple.com/en-us",
+        "es-US": "support.apple.com/es-us"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "en-VN": "support.apple.com/en-vn",
+        "vi-VN": "support.apple.com/vi-vn"
+      }
     }
   ],
   "examples": [
@@ -28,6 +255,36 @@
       "prefer": "en-IE",
       "from": "https://support.apple.com/nl-nl/iphone",
       "to": "https://support.apple.com/en-ie/iphone"
+    },
+    {
+      "prefer": "fr-BE",
+      "from": "https://www.apple.com/benl/iphone/",
+      "to": "https://www.apple.com/befr/iphone/"
+    },
+    {
+      "prefer": "de-CH",
+      "from": "https://www.apple.com/chfr/mac/",
+      "to": "https://www.apple.com/chde/mac/"
+    },
+    {
+      "prefer": "fr-CA",
+      "from": "https://www.apple.com/ca/iphone/",
+      "to": "https://www.apple.com/ca/fr/iphone/"
+    },
+    {
+      "prefer": "en-HK",
+      "from": "https://www.apple.com/hk/iphone/",
+      "to": "https://www.apple.com/hk/en/iphone/"
+    },
+    {
+      "prefer": "es-US",
+      "from": "https://support.apple.com/en-us/109054",
+      "to": "https://support.apple.com/es-us/109054"
+    },
+    {
+      "prefer": "en-IE",
+      "from": "https://www.apple.com/befr/iphone/",
+      "to": "https://www.apple.com/ie/iphone/"
     }
   ]
 }

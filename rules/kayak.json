@@ -1,12 +1,124 @@
 {
   "id": "kayak",
-  "domains": ["kayak.nl", "kayak.ie"],
+  "domains": ["kayak.nl", "kayak.ie", "kayak.com", "kayak.ch", "kayak.de", "kayak.co.th"],
   "switches": [
     {
       "type": "prefix",
       "versions": {
         "nl-NL": "www.kayak.nl",
         "en-IE": "www.kayak.ie"
+      }
+    },
+    {
+      "type": "pages",
+      "pages": [
+        {
+          "nl-BE": "www.be.kayak.com",
+          "fr-BE": "www.fr.be.kayak.com"
+        }
+      ]
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "nl-BE": "www.be.kayak.com/flights",
+        "fr-BE": "www.fr.be.kayak.com/flights"
+      }
+    },
+    {
+      "type": "pages",
+      "pages": [
+        {
+          "en-CA": "www.ca.kayak.com",
+          "fr-CA": "www.fr.ca.kayak.com"
+        }
+      ]
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "en-CA": "www.ca.kayak.com/flights",
+        "fr-CA": "www.fr.ca.kayak.com/flights"
+      }
+    },
+    {
+      "type": "pages",
+      "pages": [
+        {
+          "de-CH": "www.kayak.ch",
+          "fr-CH": "www.fr.kayak.ch"
+        }
+      ]
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "de-CH": "www.kayak.ch/flights",
+        "fr-CH": "www.fr.kayak.ch/flights"
+      }
+    },
+    {
+      "type": "pages",
+      "pages": [
+        {
+          "de-DE": "www.kayak.de",
+          "en-DE": "www.en.kayak.de"
+        }
+      ]
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "de-DE": "www.kayak.de/flights",
+        "en-DE": "www.en.kayak.de/flights"
+      }
+    },
+    {
+      "type": "pages",
+      "pages": [
+        {
+          "th-TH": "www.kayak.co.th",
+          "en-TH": "www.en.kayak.co.th"
+        }
+      ]
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "th-TH": "www.kayak.co.th/flights",
+        "en-TH": "www.en.kayak.co.th/flights"
+      }
+    },
+    {
+      "type": "pages",
+      "pages": [
+        {
+          "en-IL": "www.il.kayak.com",
+          "he-IL": "www.he.kayak.com"
+        }
+      ]
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "en-IL": "www.il.kayak.com/flights",
+        "he-IL": "www.he.kayak.com/flights"
+      }
+    },
+    {
+      "type": "pages",
+      "pages": [
+        {
+          "en-US": "www.kayak.com",
+          "es-US": "www.es.kayak.com"
+        }
+      ]
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "en-US": "www.kayak.com/flights",
+        "es-US": "www.es.kayak.com/flights"
       }
     }
   ],
@@ -15,6 +127,26 @@
       "prefer": "en-IE",
       "from": "https://www.kayak.nl/flights",
       "to": "https://www.kayak.ie/flights"
+    },
+    {
+      "prefer": "fr-BE",
+      "from": "https://www.be.kayak.com/",
+      "to": "https://www.fr.be.kayak.com/"
+    },
+    {
+      "prefer": "en-DE",
+      "from": "https://www.kayak.de/flights/AMS-LIS/2027-03-10",
+      "to": "https://www.en.kayak.de/flights/AMS-LIS/2027-03-10"
+    },
+    {
+      "prefer": "es-US",
+      "from": "https://www.kayak.com/flights/JFK-MIA/2027-03-10",
+      "to": "https://www.es.kayak.com/flights/JFK-MIA/2027-03-10"
+    },
+    {
+      "prefer": "fr-CH",
+      "from": "https://www.kayak.ch/flights",
+      "to": "https://www.fr.kayak.ch/flights"
     }
   ]
 }

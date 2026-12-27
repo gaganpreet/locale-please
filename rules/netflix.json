@@ -8,6 +8,571 @@
         "nl-NL": "www.netflix.com/nl",
         "en-NL": "www.netflix.com/nl-en"
       }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "en-AD": "www.netflix.com/ad-en",
+        "es-AD": "www.netflix.com/ad"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "ar-AE": "www.netflix.com/ae",
+        "en-AE": "www.netflix.com/ae-en"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "es-AR": "www.netflix.com/ar",
+        "en-AR": "www.netflix.com/ar-en"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "de-AT": "www.netflix.com/at",
+        "en-AT": "www.netflix.com/at-en"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "nl-BE": "www.netflix.com/be",
+        "en-BE": "www.netflix.com/be-en",
+        "fr-BE": "www.netflix.com/be-fr"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "ar-BH": "www.netflix.com/bh",
+        "en-BH": "www.netflix.com/bh-en"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "en-BO": "www.netflix.com/bo-en",
+        "es-BO": "www.netflix.com/bo"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "en-BR": "www.netflix.com/br-en",
+        "pt-BR": "www.netflix.com/br"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "fr-CA": "www.netflix.com/ca-fr",
+        "en-CA": "www.netflix.com/ca"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "de-CH": "www.netflix.com/ch",
+        "en-CH": "www.netflix.com/ch-en",
+        "fr-CH": "www.netflix.com/ch-fr"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "en-CL": "www.netflix.com/cl-en",
+        "es-CL": "www.netflix.com/cl"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "en-CO": "www.netflix.com/co-en",
+        "es-CO": "www.netflix.com/co"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "es-CR": "www.netflix.com/cr",
+        "en-CR": "www.netflix.com/cr-en"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "es-CU": "www.netflix.com/cu",
+        "en-CU": "www.netflix.com/cu-en"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "de-DE": "www.netflix.com/de",
+        "en-DE": "www.netflix.com/de-en"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "en-DJ": "www.netflix.com/dj-en",
+        "ar-DJ": "www.netflix.com/dj"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "da-DK": "www.netflix.com/dk",
+        "en-DK": "www.netflix.com/dk-en"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "en-DO": "www.netflix.com/do-en",
+        "es-DO": "www.netflix.com/do"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "en-DZ": "www.netflix.com/dz-en",
+        "ar-DZ": "www.netflix.com/dz",
+        "fr-DZ": "www.netflix.com/dz-fr"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "en-EC": "www.netflix.com/ec-en",
+        "es-EC": "www.netflix.com/ec"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "en-EG": "www.netflix.com/eg-en",
+        "ar-EG": "www.netflix.com/eg"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "en-EH": "www.netflix.com/eh-en",
+        "ar-EH": "www.netflix.com/eh"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "es-ES": "www.netflix.com/es",
+        "en-ES": "www.netflix.com/es-en"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "sv-FI": "www.netflix.com/fi-sv",
+        "en-FI": "www.netflix.com/fi-en",
+        "fi-FI": "www.netflix.com/fi"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "en-FR": "www.netflix.com/fr-en",
+        "fr-FR": "www.netflix.com/fr"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "en-GL": "www.netflix.com/gl-en",
+        "da-GL": "www.netflix.com/gl"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "el-GR": "www.netflix.com/gr",
+        "en-GR": "www.netflix.com/gr-en"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "en-GT": "www.netflix.com/gt-en",
+        "es-GT": "www.netflix.com/gt"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "zh-HK": "www.netflix.com/hk",
+        "en-HK": "www.netflix.com/hk-en"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "en-HN": "www.netflix.com/hn-en",
+        "es-HN": "www.netflix.com/hn"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "he-IL": "www.netflix.com/il",
+        "en-IL": "www.netflix.com/il-en"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "hi-IN": "www.netflix.com/in-hi",
+        "en-IN": "www.netflix.com/in"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "en-IQ": "www.netflix.com/iq-en",
+        "ar-IQ": "www.netflix.com/iq"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "it-IT": "www.netflix.com/it",
+        "en-IT": "www.netflix.com/it-en"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "en-JO": "www.netflix.com/jo-en",
+        "ar-JO": "www.netflix.com/jo"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "ja-JP": "www.netflix.com/jp",
+        "en-JP": "www.netflix.com/jp-en"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "fr-KM": "www.netflix.com/km-fr",
+        "en-KM": "www.netflix.com/km-en",
+        "ar-KM": "www.netflix.com/km"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "en-KR": "www.netflix.com/kr-en",
+        "ko-KR": "www.netflix.com/kr"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "en-KW": "www.netflix.com/kw-en",
+        "ar-KW": "www.netflix.com/kw"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "en-LB": "www.netflix.com/lb-en",
+        "ar-LB": "www.netflix.com/lb"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "de-LU": "www.netflix.com/lu-de",
+        "en-LU": "www.netflix.com/lu-en",
+        "fr-LU": "www.netflix.com/lu"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "en-LY": "www.netflix.com/ly-en",
+        "ar-LY": "www.netflix.com/ly"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "fr-MA": "www.netflix.com/ma-fr",
+        "en-MA": "www.netflix.com/ma-en",
+        "ar-MA": "www.netflix.com/ma"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "en-MD": "www.netflix.com/md-en",
+        "ru-MD": "www.netflix.com/md-ru",
+        "ro-MD": "www.netflix.com/md"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "zh-MO": "www.netflix.com/mo",
+        "en-MO": "www.netflix.com/mo-en"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "es-MQ": "www.netflix.com/mq-es",
+        "en-MQ": "www.netflix.com/mq-en",
+        "fr-MQ": "www.netflix.com/mq"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "fr-MR": "www.netflix.com/mr-fr",
+        "en-MR": "www.netflix.com/mr-en",
+        "ar-MR": "www.netflix.com/mr"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "en-MX": "www.netflix.com/mx-en",
+        "es-MX": "www.netflix.com/mx"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "en-NC": "www.netflix.com/nc-en",
+        "fr-NC": "www.netflix.com/nc"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "en-NI": "www.netflix.com/ni-en",
+        "es-NI": "www.netflix.com/ni"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "en-NO": "www.netflix.com/no-en",
+        "nb-NO": "www.netflix.com/no"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "en-OM": "www.netflix.com/om-en",
+        "ar-OM": "www.netflix.com/om"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "es-PA": "www.netflix.com/pa",
+        "en-PA": "www.netflix.com/pa-en"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "en-PE": "www.netflix.com/pe-en",
+        "es-PE": "www.netflix.com/pe"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "pl-PL": "www.netflix.com/pl",
+        "en-PL": "www.netflix.com/pl-en"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "ar-PS": "www.netflix.com/ps",
+        "en-PS": "www.netflix.com/ps-en"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "en-PT": "www.netflix.com/pt-en",
+        "pt-PT": "www.netflix.com/pt"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "en-PY": "www.netflix.com/py-en",
+        "es-PY": "www.netflix.com/py"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "en-QA": "www.netflix.com/qa-en",
+        "ar-QA": "www.netflix.com/qa"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "ro-RO": "www.netflix.com/ro",
+        "en-RO": "www.netflix.com/ro-en"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "en-SA": "www.netflix.com/sa-en",
+        "ar-SA": "www.netflix.com/sa"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "en-SD": "www.netflix.com/sd-en",
+        "ar-SD": "www.netflix.com/sd"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "sv-SE": "www.netflix.com/se",
+        "en-SE": "www.netflix.com/se-en"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "en-SG": "www.netflix.com/sg",
+        "zh-SG": "www.netflix.com/sg-zh"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "it-SM": "www.netflix.com/sm",
+        "en-SM": "www.netflix.com/sm-en"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "en-SO": "www.netflix.com/so-en",
+        "ar-SO": "www.netflix.com/so"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "es-SV": "www.netflix.com/sv",
+        "en-SV": "www.netflix.com/sv-en"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "ar-SY": "www.netflix.com/sy",
+        "en-SY": "www.netflix.com/sy-en"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "fr-TD": "www.netflix.com/td-fr",
+        "en-TD": "www.netflix.com/td-en",
+        "ar-TD": "www.netflix.com/td"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "en-TH": "www.netflix.com/th-en",
+        "th-TH": "www.netflix.com/th"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "fr-TN": "www.netflix.com/tn-fr",
+        "en-TN": "www.netflix.com/tn-en",
+        "ar-TN": "www.netflix.com/tn"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "en-TR": "www.netflix.com/tr-en",
+        "tr-TR": "www.netflix.com/tr"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "en-TW": "www.netflix.com/tw-en",
+        "zh-TW": "www.netflix.com/tw"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "en-UY": "www.netflix.com/uy-en",
+        "es-UY": "www.netflix.com/uy"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "it-VA": "www.netflix.com/va",
+        "en-VA": "www.netflix.com/va-en"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "es-VE": "www.netflix.com/ve",
+        "en-VE": "www.netflix.com/ve-en"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "ar-YE": "www.netflix.com/ye",
+        "en-YE": "www.netflix.com/ye-en"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "fr-YT": "www.netflix.com/yt",
+        "en-YT": "www.netflix.com/yt-en"
+      }
+    },
+    {
+      "type": "prefix",
+      "versions": {
+        "en-US": "www.netflix.com/title",
+        "es-US": "www.netflix.com/us-es/title"
+      }
     }
   ],
   "examples": [
@@ -15,6 +580,31 @@
       "prefer": "en-NL",
       "from": "https://www.netflix.com/nl/",
       "to": "https://www.netflix.com/nl-en/"
+    },
+    {
+      "prefer": "fr-BE",
+      "from": "https://www.netflix.com/be/",
+      "to": "https://www.netflix.com/be-fr/"
+    },
+    {
+      "prefer": "en-DE",
+      "from": "https://www.netflix.com/de/title/81409068",
+      "to": "https://www.netflix.com/de-en/title/81409068"
+    },
+    {
+      "prefer": "fr-CA",
+      "from": "https://www.netflix.com/ca/",
+      "to": "https://www.netflix.com/ca-fr/"
+    },
+    {
+      "prefer": "pt-BR",
+      "from": "https://www.netflix.com/br-en/",
+      "to": "https://www.netflix.com/br/"
+    },
+    {
+      "prefer": "es-US",
+      "from": "https://www.netflix.com/title/81409068",
+      "to": "https://www.netflix.com/us-es/title/81409068"
     }
   ]
 }
