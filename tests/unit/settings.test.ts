@@ -77,7 +77,9 @@ describe('underRules', () => {
 
   it.each<[string, Sites, Sites]>([
     ['moves an answer from before the rule', { 'shop.example': 'off' }, { shop: 'off' }],
-    ['of any host of the rule', { 'm.shop.test': 'always' }, { shop: 'always' }],
+    ['also from another domain', { 'shop.test': 'always' }, { shop: 'always' }],
+    ['moves "off" from a part of the site', { 'm.shop.test': 'off' }, { shop: 'off' }],
+    ['asks again after "always" for a part', { 'm.shop.test': 'always' }, {}],
     ['keeps a newer answer', { shop: 'always', 'shop.test': 'off' }, { shop: 'always' }],
     [
       'never loses "off"',

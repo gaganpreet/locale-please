@@ -17,7 +17,7 @@ const READ_IN: Record<string, string> = {
   he: 'קריאה בעברית',
   hi: 'हिन्दी में पढ़ें',
   hr: 'Čitaj na hrvatskom',
-  hu: 'Magyarul olvasom',
+  hu: 'Olvasás magyarul',
   id: 'Baca dalam bahasa Indonesia',
   it: 'Leggi in italiano',
   ja: '日本語で読む',

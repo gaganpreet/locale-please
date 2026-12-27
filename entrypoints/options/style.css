@@ -220,6 +220,11 @@ td small {
   color: var(--on-accent);
 }
 
+/* Keeps what has the focus above the message. */
+html {
+  scroll-padding-bottom: 3rem;
+}
+
 /* In sight wherever the change was made. */
 #message {
   position: sticky;
@@ -227,6 +232,10 @@ td small {
   padding: 0.5rem 0;
   background: var(--page);
   font-weight: 600;
+}
+
+#message:empty {
+  padding: 0;
 }
 
 li strong {
