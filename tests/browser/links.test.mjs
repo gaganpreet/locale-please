@@ -81,6 +81,13 @@ describe(`language links in ${BROWSER}`, { timeout: 120_000 }, () => {
     assert.deepEqual(await answers(), {});
   });
 
+  it('makes the offer in the language on offer', slow, async () => {
+    await extension.configure({ settings: { ...ASK, languages: ['pt-BR'], home: 'BR' } });
+    serve(NL, 'nl', { nl: NL, pt: 'https://www.fiets.example/pt/bicicletas' });
+    const tab = await extension.openTab(NL);
+    await tab.offers(/^Ler em português/);
+  });
+
   it('names another domain also when the versions are for countries', slow, async () => {
     const away = 'https://www.other.example/bikes';
     serve(NL, 'nl', { nl: NL, 'en-IE': EN_AWAY, 'en-GB': away });

@@ -48,7 +48,7 @@ function entry(name: string, text: string) {
   return item;
 }
 
-const HAPPENS = { opens: 'Opens', asks: 'Asks first', stays: 'No change' };
+const HAPPENS = { opens: 'Opens', asks: 'Asks first' };
 
 /** A flag that is not read out, because the name of the country is next to it. */
 function flagOf(region: string) {
@@ -60,7 +60,11 @@ function flagOf(region: string) {
 }
 
 /** A row of the preview: the site, what happens there, and what opens. */
-function previewRow(domain: string, found: Preview, home: string) {
+function previewRow(
+  domain: string,
+  found: Exclude<Preview, { result: 'stays' }>,
+  home: string,
+) {
   const row = document.createElement('tr');
   const site = document.createElement('th');
   site.scope = 'row';
@@ -69,16 +73,14 @@ function previewRow(domain: string, found: Preview, home: string) {
   status.className = `status ${found.result}`;
   status.textContent = HAPPENS[found.result];
   const language = document.createElement('td');
-  if (found.result !== 'stays') {
-    language.textContent = languageOfVersion(found.to);
-    const { region } = new Intl.Locale(found.to);
-    // Where a site has one store, the region is only a dialect.
-    if (found.elsewhere || region === home) {
-      const where = document.createElement('small');
-      if (region) where.append(flagOf(region));
-      where.append(siteName(found.to));
-      language.append(' ', where);
-    }
+  language.textContent = languageOfVersion(found.to);
+  const { region } = new Intl.Locale(found.to);
+  // Where a site has one store, the region is only a dialect.
+  if (found.elsewhere || region === home) {
+    const where = document.createElement('small');
+    if (region) where.append(flagOf(region));
+    where.append(siteName(found.to));
+    language.append(' ', where);
   }
   const happens = document.createElement('td');
   happens.append(status);
@@ -117,25 +119,27 @@ async function start() {
     element('suggestions-hint').hidden = suggestions.disabled;
     const items = byDomain.flatMap((rule) => {
       const found = preview(rule, now, answers[rule.id]);
-      return found ? [previewRow(rule.domains[0] ?? rule.id, found, now.home)] : [];
+      return found && found.result !== 'stays'
+        ? [previewRow(rule.domains[0] ?? rule.id, found, now.home)]
+        : [];
     });
     element('preview').replaceChildren(...items);
+    // Nothing happens before there are languages and a home region.
+    element('meaning').hidden = items.length === 0 || missing().length > 0;
   }
 
-  function showMissing(): boolean {
-    const missing = [
+  const missing = () =>
+    [
       languages.length === 0 && 'add at least one language',
       !home.value && 'choose where you live',
     ].filter(Boolean);
-    message.textContent = missing.length
-      ? `Not saved. Please ${missing.join(' and ')}.`
-      : '';
-    return missing.length > 0;
-  }
 
   async function changed() {
     showPreview();
-    if (showMissing()) return;
+    if (missing().length) {
+      message.textContent = `Not saved yet. Please ${missing().join(' and ')}.`;
+      return;
+    }
     await save({ settings: current() });
     message.textContent = 'Saved.';
   }

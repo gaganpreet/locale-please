@@ -71,6 +71,10 @@ fieldset {
   gap: 0.75rem;
 }
 
+section[hidden] {
+  display: none;
+}
+
 fieldset {
   gap: 0.25rem;
   margin: 0;
@@ -216,9 +220,13 @@ td small {
   color: var(--on-accent);
 }
 
-.stays {
-  border-color: var(--border);
-  color: var(--muted);
+/* In sight wherever the change was made. */
+#message {
+  position: sticky;
+  bottom: 0;
+  padding: 0.5rem 0;
+  background: var(--page);
+  font-weight: 600;
 }
 
 li strong {

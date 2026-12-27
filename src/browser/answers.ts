@@ -5,7 +5,6 @@ import { type Offer, offer } from '../core/offer';
 import type { Rule } from '../core/rule';
 import type { Answer } from '../core/settings';
 import { hasException } from './exceptions';
-import { siteName } from './names';
 import { rules } from './rules';
 import { load, save } from './storage';
 import { readTab, type TabState, writeTab } from './tab-state';
@@ -103,13 +102,19 @@ export async function remember(
   await sync();
 }
 
-/** What to call the place that has the version on offer, if it is another one. */
-export function placeOf({ to, address, was, store }: Suggestion, url: string) {
+/** Where the version on offer is: on another address, or the site of its country. */
+export type Place = { host: string } | 'country';
+
+/** Undefined when it is in the same place as the page. */
+export function placeOf(
+  { address, was, store }: Suggestion,
+  url: string,
+): Place | undefined {
   const { hostname } = new URL(address);
   const elsewhere = hostname !== new URL(url).hostname;
   // A page can list any address, so the user has to see where it leads.
-  if (was && elsewhere) return hostname.replace(/^www\./, '');
-  return store ? `the ${siteName(to)}` : undefined;
+  if (was && elsewhere) return { host: hostname.replace(/^www\./, '') };
+  return store ? 'country' : undefined;
 }
 
 /** Opens what was offered. With `tell`, the new page says what happened. */
