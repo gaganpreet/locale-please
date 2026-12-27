@@ -1,11 +1,11 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-// @ts-expect-error It is plain JavaScript, because the release runs it without a build.
 import {
   authorization,
   metadata,
   pictures,
   privacyPolicy,
+  // @ts-expect-error It is plain JavaScript, because the release runs it without a build.
 } from '../../scripts/mozilla-store.mjs';
 
 describe('the page in the Mozilla store', () => {
