@@ -46,8 +46,8 @@ const PRIORITY = {
 // Words for login, account and payment pages, as a host label or a path segment.
 // Kept in small groups: browsers refuse a regular expression that grows too large.
 const PRIVATE_WORDS = [
-  'login|signin|sign-in|logon',
-  'signup|register|auth|oauth|sso',
+  'login|log-in|signin|sign-in|sign_in|logon',
+  'signup|sign-up|sign_up|register|auth|oauth|sso',
   'account|accounts|myaccount|my-account',
   'checkout|payment|payments|pay|cart|basket',
 ];

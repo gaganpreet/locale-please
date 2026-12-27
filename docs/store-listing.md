@@ -1,23 +1,24 @@
 # Store listing
 
-The text for the add-on's page in a store. Not published yet.
+The text for the add-on's page in the stores. Each release sends the summary, the description and the pictures to Mozilla, so change them here and not on Mozilla's site.
 
 ## Summary
 
-Open websites in a language you read when they already offer it. Free, open source, and nothing leaves your browser.
+Open webpages in your language when offered by the provider. Open source and completely free (with no tracking).
 
 ## Description
 
-Websites can greet you in a language you do not read, though they have yours too. Locale Please helps you switch.
+Websites often don't respect the browser language setting and default to localized pages even when they have, say, an English version available.
 
-- On many sites, a small corner button offers the same page in your language when the page links to one. One click opens it.
-- Some popular sites can open straight in your language, depending on your country and language. The settings page lists them, and anyone can suggest a site.
-- It asks before opening another country's shop, where prices and delivery can differ, unless you chose "always".
-- One click returns to the original page. Switch it off for a site, or pause it everywhere.
-- Login, account and payment pages are never redirected.
-- Not a translator: sites without your language stay as they are. Its own settings and menus are in English.
+Locale Please helps you to navigate to your preferred language (English or otherwise) rather than having to figure out where the language switcher is hidden on the page.
 
-Nothing is collected or sent anywhere, and settings stay in the browser. It needs access to all websites because any site can have your language. Free, open source, and not affiliated with any website: https://github.com/gaganpreet/locale-please
+How it works:
+
+- A small corner button offers the same page in your language
+- Some sites can open straight in your language, depending on your country and language.
+- **Not a translation app**: Sites that don't offer your language stay as they are.
+
+Nothing is collected or tracked. Access to all sites is requested to enable redirect of all supported pages.
 
 ## Pictures
 
@@ -42,4 +43,4 @@ Chrome's summary is the `description` in `package.json`. Chrome also asks for:
 - **storage:** Keeps the settings and the answers per site in the browser.
 - **Remote code:** None.
 
-Mozilla asks for notes to the reviewer: the text of [SOURCE_CODE_REVIEW.md](../SOURCE_CODE_REVIEW.md).
+Mozilla's reviewers get the text of [SOURCE_CODE_REVIEW.md](../SOURCE_CODE_REVIEW.md) with each release.

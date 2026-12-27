@@ -8,14 +8,10 @@ On other sites, a small label in the corner offers your language, in that langua
 
 ![Airbnb in German with a small label in the corner, also shown enlarged: Read in English (airbnb.com)](assets/store/label.png)
 
-**Early version.** It is not in any store yet and does not update itself.
-
 ## Install
 
-Download it from the [latest release](https://github.com/gaganpreet/locale-please/releases/latest):
-
-- **Firefox:** open the `.xpi` file. Mozilla has signed it.
-- **Chrome:** unpack the `-chrome.zip` file, open `chrome://extensions`, turn on "Developer mode", choose "Load unpacked" and pick the folder.
+- **Firefox, also on Android:** add it from [Mozilla's store](https://addons.mozilla.org/firefox/addon/locale-please/). If it is not there yet, Mozilla is still checking it. Until then, open the `.xpi` file of [version 0.1.5](https://github.com/gaganpreet/locale-please/releases/tag/v0.1.5).
+- **Chrome:** it is not in the store yet, so it does not update itself. Download the `-chrome.zip` file from the [latest release](https://github.com/gaganpreet/locale-please/releases/latest) and unpack it. Open `chrome://extensions`, turn on "Developer mode", choose "Load unpacked" and pick the folder.
 
 Or [build it yourself](CONTRIBUTING.md#set-up).
 
@@ -23,14 +19,14 @@ Or [build it yourself](CONTRIBUTING.md#set-up).
 
 - It starts with the languages of your browser and the region of your time zone. You can change both, and list other regions you prefer.
 - On a site with a version that suits you better, it takes you there, using the site's own language versions.
-- If the switch would change the shop you are buying from, your setting decides: ask (with a small label on the page), always or never.
+- If only another country's site has your language, your setting decides: ask (with a small label on the page), always or never.
 - You can show the original, turn it off for a site, or pause it.
 - The settings and menus are in English.
 - **Alt+Shift+L** (Ctrl+Shift+L on a Mac) switches a page between your language and the original. Browsers let you change it with their other extension shortcuts.
 
 ## Which sites
 
-- **Sites with a rule** open in your language right away, or ask first if the shop would change: ABN AMRO and Rabobank (main pages), AliExpress, amazon.nl, Apple, Booking.com, Etihad, Expedia.nl, Flight Network, GoDaddy, Gotogate, Hostelworld (hostel pages), IKEA, Kayak, KLM, Momondo (flight search), Mytrip, Netflix, Ryanair (main pages and booking), Singapore Airlines, Skyscanner.nl and Trip.com. Apple, Booking.com, Hostelworld, IKEA, Kayak, Netflix, Ryanair and Trip.com cover many countries and languages. Most of the other [rules](rules/) know only the Dutch and English versions so far.
+- **Sites with a rule** open in your language right away, or ask first if that means another country's site: ABN AMRO and Rabobank (main pages), AliExpress, amazon.nl, Apple, Booking.com, Etihad, Expedia.nl, Flight Network, GoDaddy, Gotogate, Hostelworld (hostel pages), IKEA, Kayak, KLM, Momondo (flight search), Mytrip, Netflix, Ryanair (main pages and booking), Singapore Airlines, Skyscanner.nl and Trip.com. Apple, Booking.com, Hostelworld, IKEA, Kayak, Netflix, Ryanair and Trip.com cover many countries and languages. Most of the other [rules](rules/) know only the Dutch and English versions so far.
 - **On any other site**, it offers the version in your language if the page links to one. The same goes for most pages of the sites above that their rule does not cover.
 
 A site is broken or missing? [Open an issue](https://github.com/gaganpreet/locale-please/issues/new/choose), or [add it yourself](CONTRIBUTING.md#add-a-site).

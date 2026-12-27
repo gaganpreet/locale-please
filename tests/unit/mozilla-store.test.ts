@@ -1,0 +1,32 @@
+import { existsSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+// @ts-expect-error It is plain JavaScript, because the release runs it without a build.
+import { authorization, metadata, pictures } from '../../scripts/mozilla-store.mjs';
+
+describe('the page in the Mozilla store', () => {
+  it('has all that Mozilla asks for', () => {
+    const { summary, description, categories, version } = metadata();
+    expect(summary['en-US']).toMatch(/^[^\n]{20,250}$/);
+    expect(description['en-US']).toMatch(/^Websites [\s\S]+ supported pages\.$/);
+    expect(categories).toHaveLength(1);
+    expect(version.approval_notes).toContain('pnpm build:firefox');
+  });
+
+  it('signs requests with the help of web-ext', async () => {
+    const secret = 'not-a-real-secret-'.repeat(3);
+    expect(await authorization('user:1:2', secret)).toMatch(
+      /^JWT [\w-]+\.[\w-]+\.[\w-]+$/,
+    );
+    await expect(authorization('', '')).rejects.toThrow(/key is missing/);
+  });
+
+  it('has pictures that exist', () => {
+    expect(pictures()).toHaveLength(3);
+    for (const { file, caption } of pictures()) {
+      expect(existsSync(new URL(`../../assets/store/${file}`, import.meta.url))).toBe(
+        true,
+      );
+      expect(caption).toMatch(/\.$/);
+    }
+  });
+});

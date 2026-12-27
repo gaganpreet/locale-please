@@ -3,7 +3,7 @@ name: Release
 # Four jobs, so that code from npm never runs next to the right to attest or publish:
 #   build    runs the project's code. No secrets, read-only.
 #   attest   attests the built files. No checkout, nothing installed.
-#   sign     holds the Mozilla key. Signs the files from `build`, never rebuilds.
+#   submit   holds the Mozilla key. Submits the files from `build`, never rebuilds.
 #   publish  creates the GitHub release.
 on:
   push:
@@ -82,16 +82,16 @@ jobs:
         with:
           subject-path: dist/*.zip
 
-  sign:
-    name: sign
-    needs: attest # nothing is signed unless it was attested
+  submit:
+    name: submit
+    needs: attest # nothing is submitted unless it was attested
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     environment: release # waits for the maintainer's approval
     permissions:
       contents: read
     steps:
-      # Only what is needed to install web-ext at its locked version.
+      # Only what is needed to install web-ext at its locked version, and the store page.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -99,6 +99,10 @@ jobs:
             /package.json
             /pnpm-lock.yaml
             /pnpm-workspace.yaml
+            /SOURCE_CODE_REVIEW.md
+            /assets/store/
+            /docs/store-listing.md
+            /scripts/mozilla-store.mjs
           sparse-checkout-cone-mode: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -116,50 +120,43 @@ jobs:
           path: dist
       - name: Unpack the Firefox build
         run: unzip -q dist/*-firefox.zip -d firefox
-      - name: Sign with Mozilla (unlisted)
+      # Mozilla signs it and shows it in the store when it is approved, which can take days.
+      # Nothing waits for that.
+      - name: Submit to the Mozilla store
         env:
           WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
           WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
         run: |
+          node scripts/mozilla-store.mjs text > metadata.json
           node node_modules/web-ext/bin/web-ext.js sign \
             --no-config-discovery \
             --no-input \
-            --channel=unlisted \
+            --channel=listed \
+            --amo-metadata=metadata.json \
             --source-dir=firefox \
             --artifacts-dir=signed \
             --upload-source-code="$(echo dist/*-sources.zip)" \
-            --approval-timeout=900000
-      - name: Name the signed file
-        run: mv signed/*.xpi "signed/locale-please-${GITHUB_REF_NAME#v}-firefox.xpi"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: release-signed
-          path: signed/*.xpi
-          if-no-files-found: error
+            --approval-timeout=0
+      - name: Update the pictures in the store
+        continue-on-error: true # the version is submitted, and cannot be submitted twice
+        env:
+          WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
+          WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: node scripts/mozilla-store.mjs pictures
 
   publish:
     name: publish
-    needs: sign
+    needs: submit
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       contents: write # to create the release
-      id-token: write # for the attestation
-      attestations: write # to store the attestation
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: release-build
           path: dist
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: release-signed
-          path: dist
-      - name: Attest the signed file
-        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
-        with:
-          subject-path: dist/*.xpi
-      # Firefox installs only the signed file.
+      # Firefox installs only a signed file, which the store has.
       - name: Leave out the unsigned Firefox file
         run: rm dist/*-firefox.zip
       - name: Create the GitHub release
