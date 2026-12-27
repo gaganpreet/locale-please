@@ -25,6 +25,7 @@ Or [build it yourself](CONTRIBUTING.md#set-up).
 - On a site with a version that suits you better, it takes you there, using the site's own language versions.
 - If the switch would change the shop you are buying from, your setting decides: ask (with a small label on the page), always or never.
 - You can show the original, turn it off for a site, or pause it.
+- **Alt+Shift+L** (Ctrl+Shift+L on a Mac) switches a page between your language and the original. Browsers let you change it with their other extension shortcuts.
 
 ## Which sites
 

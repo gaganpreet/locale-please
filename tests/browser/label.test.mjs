@@ -422,4 +422,38 @@ describe(`label in ${BROWSER}`, { timeout: 150_000 }, () => {
     assert.equal(await tab.label(), null);
     assert.equal(await tab.badge(), 'EN');
   });
+
+  // Test tools cannot press a shortcut of the browser itself, and only Chromium lets a test
+  // send the command in its place.
+  it('switches there and back with the shortcut', {
+    ...slow,
+    skip: firefox,
+  }, async () => {
+    const target = await extension.browser.waitForTarget(
+      (one) => one.type() === 'service_worker',
+    );
+    const worker = await target.worker();
+    const press = (tab) =>
+      worker.evaluate(async (id) => {
+        chrome.commands.onCommand.dispatch('switch', await chrome.tabs.get(id));
+      }, tab.id);
+
+    const tab = await offered();
+    await press(tab);
+    await tab.landsOn(GODADDY_EN);
+    await press(tab);
+    await tab.landsOn(GODADDY_NL);
+    await press(tab);
+    await tab.landsOn(GODADDY_EN);
+
+    await tab.visit(ELSEWHERE);
+    await press(tab);
+    await tab.offers(/^No other language to offer here/);
+
+    await extension.store({ sites: { godaddy: 'off' } });
+    await tab.visit(GODADDY_NL);
+    await press(tab);
+    await tab.offers(/^Turned off on godaddy\.com/);
+    assert.equal(await tab.url(), GODADDY_NL);
+  });
 });

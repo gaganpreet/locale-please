@@ -230,3 +230,11 @@ async function start() {
 }
 
 start();
+
+// Firefox for Android has no shortcuts, and the user can change or remove them.
+browser.commands?.getAll().then((commands) => {
+  const key = commands.find(({ name }) => name === 'switch')?.shortcut;
+  const line = element('shortcut');
+  line.hidden = !key;
+  if (key) line.querySelector('kbd')?.append(key);
+});

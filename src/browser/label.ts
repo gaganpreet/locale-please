@@ -57,9 +57,10 @@ function draw(first: Label) {
       outline: 3px solid light-dark(#a35f00, #ffd04a);
       outline-offset: -3px;
     }
-    .done { padding: 10px 8px 10px 14px; }
+    svg { flex: none; margin-left: 12px; }
+    .done { padding: 10px 8px 10px 8px; }
     .done:last-child { padding-right: 14px; }
-    .once { padding: 4px 4px 4px 14px; text-align: left; }
+    .once { padding: 4px 4px 4px 8px; text-align: left; }
     .site { font-weight: 400; color: light-dark(#53655d, #b3c4bd); }
     .done ~ button { white-space: nowrap; }
     .undo { padding-right: 14px; }
@@ -127,6 +128,27 @@ function draw(first: Label) {
     count();
   });
 
+  // Shows who is speaking. As assets/icon.svg, and built by hand because pages can forbid
+  // markup made from text.
+  const drawing = (tag: string, attributes: Record<string, string>) => {
+    const made = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [name, value] of Object.entries(attributes))
+      made.setAttribute(name, value);
+    return made;
+  };
+  const icon = drawing('svg', {
+    viewBox: '0 0 128 128',
+    width: '18',
+    height: '18',
+    'aria-hidden': 'true',
+  });
+  icon.append(
+    drawing('rect', { width: '128', height: '128', rx: '28', fill: '#17594a' }),
+    drawing('path', { fill: '#fff', d: 'M56 8h16v112H56z' }),
+    drawing('path', { fill: '#ffd04a', d: 'M16 24h80l20 20-20 20H16z' }),
+    drawing('path', { fill: '#fff', d: 'M112 72H32l-20 20 20 20h80z' }),
+  );
+
   const element = (tag: string, className: string, text: string) => {
     const made = document.createElement(tag);
     made.className = className;
@@ -159,11 +181,11 @@ function draw(first: Label) {
       const close = button('close', '×', 'off');
       close.setAttribute('aria-label', label.close);
       close.title = label.close;
-      box.replaceChildren(once, close);
+      box.replaceChildren(icon, once, close);
     } else {
       const text = element('span', 'text done', label.text);
       text.setAttribute('role', 'status');
-      box.replaceChildren(text);
+      box.replaceChildren(icon, text);
       if (label.always) box.append(button('always', 'Always do this'));
       if (label.undo) box.append(button('undo', 'Undo'));
     }

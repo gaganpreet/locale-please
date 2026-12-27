@@ -49,6 +49,14 @@ describe(`built extension in ${BROWSER}`, { timeout: 45_000 }, () => {
     }
   });
 
+  it('has a shortcut', { timeout: 10_000 }, async () => {
+    const commands = await extension.evaluate(() =>
+      (globalThis.browser ?? chrome).commands.getAll(),
+    );
+    const { shortcut } = commands.find(({ name }) => name === 'switch');
+    assert.match(shortcut, /Shift.*L|⇧.*L/);
+  });
+
   it('popup shows the version', { timeout: 10_000 }, async () => {
     const popup = await extension.openPopup();
     try {
