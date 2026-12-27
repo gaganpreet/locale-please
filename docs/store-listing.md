@@ -20,6 +20,10 @@ How it works:
 
 Nothing is collected or tracked. Access to all sites is requested to enable redirect of all supported pages.
 
+## Support email
+
+gaganpreet.arora@gmail.com
+
 ## What is new
 
 The first version in the store.

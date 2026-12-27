@@ -26,6 +26,7 @@ export function metadata() {
     description: { 'en-US': section('Description') },
     homepage: { 'en-US': REPOSITORY },
     support_url: { 'en-US': `${REPOSITORY}/issues/new/choose` },
+    support_email: { 'en-US': section('Support email') },
     categories: ['language-support'],
     version: {
       license: 'MIT',

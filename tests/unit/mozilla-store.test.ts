@@ -10,9 +10,10 @@ import {
 
 describe('the page in the Mozilla store', () => {
   it('has all that Mozilla asks for', () => {
-    const { summary, description, categories, version } = metadata();
+    const { summary, description, support_email, categories, version } = metadata();
     expect(summary['en-US']).toMatch(/^[^\n]{20,250}$/);
     expect(description['en-US']).toMatch(/^Websites [\s\S]+ supported pages\.$/);
+    expect(support_email['en-US']).toMatch(/^\S+@\S+$/);
     expect(categories).toHaveLength(1);
     expect(version.approval_notes).toContain('pnpm build:firefox');
   });
