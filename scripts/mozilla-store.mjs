@@ -1,8 +1,7 @@
 // The add-on's page in Mozilla's store, from the texts in this repository. Runs next to the
-// Mozilla key in the release workflow, so it uses nothing but Node.js.
+// Mozilla key in the release workflow, so it uses nothing but Node.js and web-ext.
 //   node scripts/mozilla-store.mjs text      prints the metadata for `web-ext sign`
 //   node scripts/mozilla-store.mjs pictures  replaces the pictures on the page
-import { createHmac, randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
 const API =
@@ -37,18 +36,19 @@ export function pictures() {
   return found.map(([, file, caption]) => ({ file, caption }));
 }
 
-function token() {
-  const { WEB_EXT_API_KEY: iss, WEB_EXT_API_SECRET: secret } = process.env;
-  if (!iss || !secret) throw new Error('The Mozilla key is missing');
-  const now = Math.floor(Date.now() / 1000);
-  const encode = (value) => Buffer.from(JSON.stringify(value)).toString('base64url');
-  const claims = { iss, jti: randomUUID(), iat: now, exp: now + 60 };
-  const body = `${encode({ alg: 'HS256', typ: 'JWT' })}.${encode(claims)}`;
-  return `${body}.${createHmac('sha256', secret).update(body).digest('base64url')}`;
+/** Signed by web-ext, as for its own requests to Mozilla. */
+export async function authorization(apiKey, apiSecret) {
+  if (!apiKey || !apiSecret) throw new Error('The Mozilla key is missing');
+  // Its package does not export this, hence the path.
+  const { JwtApiAuth } = await import('../node_modules/web-ext/lib/util/submit-addon.js');
+  return new JwtApiAuth({ apiKey, apiSecret }).getAuthHeader();
 }
 
 async function call(method, path, body) {
-  const headers = { Authorization: `JWT ${token()}` };
+  const { WEB_EXT_API_KEY, WEB_EXT_API_SECRET } = process.env;
+  const headers = {
+    Authorization: await authorization(WEB_EXT_API_KEY, WEB_EXT_API_SECRET),
+  };
   if (typeof body === 'string') headers['Content-Type'] = 'application/json';
   const response = await fetch(API + path, { method, headers, body });
   const text = await response.text();

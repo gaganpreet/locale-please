@@ -16,9 +16,9 @@ This is used to open or offer a page in your language, and for nothing else.
 
 - **Your settings:** languages, your country, other countries you prefer, and what to do when only another country has your language.
 - **Your answers per site,** such as "always" or "not on this site", with the name of the site.
-- **Until you close the browser:** which pages your open tabs came from, so that it can go back to the original.
+- **Until you close the browser:** the address in each open tab and the one before it, and the language cookies it changed, so that it can go back to the original.
 
-Nothing from a private window is stored after you close it. Removing the extension removes everything it stored. You can forget an answer on the settings page.
+Nothing from a private window is stored after you close it. You can forget an answer on the settings page. Removing the extension removes everything it stored. A language cookie that it changed belongs to the site, and stays until it expires or you delete it.
 
 ## Limited use
 

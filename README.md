@@ -10,7 +10,7 @@ On other sites, a small label in the corner offers your language, in that langua
 
 ## Install
 
-- **Firefox, also on Android:** add it from [Mozilla's store](https://addons.mozilla.org/firefox/addon/locale-please/).
+- **Firefox, also on Android:** add it from [Mozilla's store](https://addons.mozilla.org/firefox/addon/locale-please/). If it is not there yet, Mozilla is still checking it. Until then, open the `.xpi` file of [version 0.1.5](https://github.com/gaganpreet/locale-please/releases/tag/v0.1.5).
 - **Chrome:** it is not in the store yet, so it does not update itself. Download the `-chrome.zip` file from the [latest release](https://github.com/gaganpreet/locale-please/releases/latest) and unpack it. Open `chrome://extensions`, turn on "Developer mode", choose "Load unpacked" and pick the folder.
 
 Or [build it yourself](CONTRIBUTING.md#set-up).
