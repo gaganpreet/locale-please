@@ -1,0 +1,7 @@
+{
+  "description": "Websites often don't respect the browser language setting and default to localized pages even when they have, say, an English version available.\n\nLocale Please helps you to navigate to your preferred language (English or otherwise) rather than having to figure out where the language switcher is hidden on the page.\n\nHow it works:\n\n- A small corner button offers the same page in your language\n- Some sites can open straight in your language, depending on your country and language.\n- **Not a translation app**: Sites that don't offer your language stay as they are.\n\nNothing is collected or tracked. Access to all sites is requested to enable redirect of all supported pages.",
+  "homepage": "https://github.com/gaganpreet/locale-please",
+  "support_url": "https://github.com/gaganpreet/locale-please/issues/new/choose",
+  "support_email": "gaganpreet.arora@gmail.com",
+  "reviewer_notes": "Built from the attached source on Ubuntu 24.04 (x86-64) with Node.js 24:\n\ncorepack enable\npnpm install --frozen-lockfile\npnpm build:firefox\n\nThe result is in .output/firefox-mv3.\n\nTo try it:\n\n1. After installing, the settings page opens. Choose English as the language and the Netherlands as the country.\n2. Open <https://www.ikea.com/nl/nl/>. It opens in English.\n3. Open <https://www.apple.com/nl/iphone/>. A small label in the bottom left corner offers English.\n\nNo account is needed."
+}

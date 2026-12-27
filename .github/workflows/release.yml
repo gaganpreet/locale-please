@@ -91,7 +91,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      # Only what is needed to install web-ext at its locked version, and the store page.
+      # Only what is needed to install web-ext at its locked version, and the store texts.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -99,12 +99,7 @@ jobs:
             /package.json
             /pnpm-lock.yaml
             /pnpm-workspace.yaml
-            /PRIVACY.md
-            /SOURCE_CODE_REVIEW.md
-            /assets/store/
-            /docs/store-listing.md
-            /public/icon/128.png
-            /scripts/mozilla-store.mjs
+            /assets/store/listing.json
           sparse-checkout-cone-mode: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -129,7 +124,15 @@ jobs:
           WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
           WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
         run: |
-          node scripts/mozilla-store.mjs text > metadata.json
+          jq --slurpfile package package.json '{
+            summary: {"en-US": $package[0].description},
+            description: {"en-US": .description},
+            homepage: {"en-US": .homepage},
+            support_url: {"en-US": .support_url},
+            support_email: {"en-US": .support_email},
+            categories: ["language-support"],
+            version: {license: $package[0].license, approval_notes: .reviewer_notes}
+          }' assets/store/listing.json > metadata.json
           node node_modules/web-ext/bin/web-ext.js sign \
             --no-config-discovery \
             --no-input \
@@ -139,12 +142,6 @@ jobs:
             --artifacts-dir=signed \
             --upload-source-code="$(echo dist/*-sources.zip)" \
             --approval-timeout=0
-      - name: Update the rest of the page in the store
-        continue-on-error: true # the version is submitted, and cannot be submitted twice
-        env:
-          WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
-          WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
-        run: node scripts/mozilla-store.mjs page
 
   publish:
     name: publish

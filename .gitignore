@@ -4,7 +4,3 @@ node_modules/
 .env*
 test-results/
 .claude/
-
-# Local notes
-IDEA.md
-research/

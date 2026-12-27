@@ -7,8 +7,8 @@ import { join, relative, resolve } from 'node:path';
 
 // Kept apart from wxt.config.ts on purpose, so that a change there is noticed here.
 const EXPECTED = [
+  'CONTRIBUTING.md',
   'LICENSE',
-  'SOURCE_CODE_REVIEW.md',
   'package.json',
   'pnpm-lock.yaml',
   'pnpm-workspace.yaml',

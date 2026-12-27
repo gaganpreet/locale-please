@@ -54,8 +54,8 @@ export default defineConfig({
   zip: {
     // An allowlist, because by default the source ZIP holds the whole folder.
     includeSources: [
+      'CONTRIBUTING.md',
       'LICENSE',
-      'SOURCE_CODE_REVIEW.md',
       'package.json',
       'pnpm-lock.yaml',
       'pnpm-workspace.yaml',
