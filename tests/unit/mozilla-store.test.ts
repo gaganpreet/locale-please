@@ -1,7 +1,12 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error It is plain JavaScript, because the release runs it without a build.
-import { authorization, metadata, pictures } from '../../scripts/mozilla-store.mjs';
+import {
+  authorization,
+  metadata,
+  pictures,
+  privacyPolicy,
+} from '../../scripts/mozilla-store.mjs';
 
 describe('the page in the Mozilla store', () => {
   it('has all that Mozilla asks for', () => {
@@ -10,6 +15,12 @@ describe('the page in the Mozilla store', () => {
     expect(description['en-US']).toMatch(/^Websites [\s\S]+ supported pages\.$/);
     expect(categories).toHaveLength(1);
     expect(version.approval_notes).toContain('pnpm build:firefox');
+  });
+
+  it('has a privacy policy without headings', () => {
+    expect(privacyPolicy()).toMatch(/^For the browser extension/);
+    expect(privacyPolicy()).toContain('\n**Limited use**\n');
+    expect(privacyPolicy()).not.toMatch(/^#/m);
   });
 
   it('signs requests with the help of web-ext', async () => {
