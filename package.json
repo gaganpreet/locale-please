@@ -1,6 +1,6 @@
 {
   "name": "locale-please",
-  "description": "Shows websites in the language you prefer, when the site offers it.",
+  "description": "Open webpages in your language when offered by the provider. Open source and completely free (with no tracking).",
   "version": "1.0.1",
   "private": true,
   "license": "MIT",
