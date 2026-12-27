@@ -16,7 +16,7 @@
     "typecheck": "wxt prepare && tsc --noEmit && tsc --noEmit -p src/core",
     "lint": "biome check",
     "test": "vitest run",
-    "test:browser": "node --test tests/browser/",
+    "test:browser": "node --test --test-concurrency=1 \"tests/browser/*.test.mjs\"",
     "zip": "wxt zip -b chrome --mv3 && wxt zip -b firefox --mv3",
     "check:firefox": "web-ext lint --source-dir .output/firefox-mv3 --warnings-as-errors",
     "check:sources": "node scripts/check-sources.mjs"
