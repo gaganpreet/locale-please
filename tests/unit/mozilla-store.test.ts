@@ -7,7 +7,7 @@ describe('the page in the Mozilla store', () => {
   it('has all that Mozilla asks for', () => {
     const { summary, description, categories, version } = metadata();
     expect(summary['en-US']).toMatch(/^[^\n]{20,250}$/);
-    expect(description['en-US']).toMatch(/^Websites[\s\S]+locale-please$/);
+    expect(description['en-US']).toMatch(/^Websites [\s\S]+ supported pages\.$/);
     expect(categories).toHaveLength(1);
     expect(version.approval_notes).toContain('pnpm build:firefox');
   });

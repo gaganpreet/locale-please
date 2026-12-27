@@ -28,7 +28,7 @@ body:
     id: notes
     attributes:
       label: Notes
-      description: For example, the address stays the same when you switch language, or the prices or the shop change too.
+      description: For example, the address stays the same when you switch language, or the country or the prices change too.
   - type: input
     id: browser
     attributes:
