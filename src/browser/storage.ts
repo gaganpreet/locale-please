@@ -1,5 +1,12 @@
 import { browser } from 'wxt/browser';
-import { parseSettings, parseSites, type Settings, type Sites } from '../core/settings';
+import {
+  parseSettings,
+  parseSites,
+  type Settings,
+  type Sites,
+  underRules,
+} from '../core/settings';
+import { rules } from './rules';
 
 export interface Stored {
   settings: Settings | undefined;
@@ -12,8 +19,12 @@ export async function load(): Promise<Stored> {
   return {
     settings: parseSettings(stored.settings),
     paused: stored.paused === true,
-    sites: parseSites(stored.sites),
+    sites: underRules(parseSites(stored.sites), rules),
   };
 }
+
+/** Whether there are settings, also if this version cannot use them. */
+export const hasSettings = async () =>
+  (await browser.storage.local.get('settings')).settings != null;
 
 export const save = (values: Partial<Stored>) => browser.storage.local.set(values);

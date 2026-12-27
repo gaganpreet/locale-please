@@ -25,17 +25,16 @@ export default defineConfig({
       // Opens the popup. Without a key until the user picks one.
       _execute_action: {},
     },
-    // For light-dark() in the styles.
-    ...(browser === 'chrome' && { minimum_chrome_version: '123' }),
+    // The first versions that tell the time zones of a region, for the home of a new user.
+    ...(browser === 'chrome' && { minimum_chrome_version: '130' }),
     ...(browser === 'firefox' && {
       browser_specific_settings: {
         gecko: {
           id: 'locale-please@gaganpreet.github.io',
-          // The first versions that know data_collection_permissions.
-          strict_min_version: '140.0',
+          strict_min_version: '153.0',
           data_collection_permissions: { required: ['none'] },
         },
-        gecko_android: { strict_min_version: '142.0' },
+        gecko_android: { strict_min_version: '153.0' },
       },
     }),
   }),

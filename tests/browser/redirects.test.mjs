@@ -185,8 +185,6 @@ describe(`redirects in ${BROWSER}`, { timeout: 120_000 }, () => {
     { ...ENGLISH, languages: 'en' },
     { ...ENGLISH, languages: ['not a language!'] },
     { ...ENGLISH, home: 7 },
-    { ...ENGLISH, fallback: 'IE' },
-    { ...ENGLISH, storeChange: 'maybe' },
   ];
 
   it('treats settings that are not valid as not set up', slow, async () => {

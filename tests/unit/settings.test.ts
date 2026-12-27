@@ -4,6 +4,8 @@ import {
   parseSettings,
   parseSites,
   type Settings,
+  type Sites,
+  underRules,
 } from '../../src/core/settings';
 
 const good: Settings = {
@@ -32,11 +34,19 @@ describe('parseSettings', () => {
     ['languages as a string', { ...good, languages: 'en' }],
     ['a language that is not one', { ...good, languages: ['not a language!'] }],
     ['an empty home', { ...good, home: '' }],
-    ['a fallback that is not a region', { ...good, fallback: ['IE', null] }],
-    ['an unknown store choice', { ...good, storeChange: 'maybe' }],
-    ['suggestions that is not a yes or no', { ...good, suggestions: 'yes' }],
   ])('refuses %s', (_, input) => {
     expect(parseSettings(input)).toBeUndefined();
+  });
+
+  it('keeps the rest when a choice cannot be read', () => {
+    const input = {
+      ...good,
+      fallback: ['IE', null],
+      storeChange: 'maybe',
+      suggestions: 1,
+    };
+    const rest = { fallback: [], storeChange: 'ask', suggestions: true };
+    expect(parseSettings(input)).toEqual({ ...good, ...rest });
   });
 
   it('shows suggestions unless told otherwise', () => {
@@ -53,6 +63,30 @@ describe('parseSites', () => {
 
   it.each([undefined, null, 'off', 1, ['off']])('takes nothing from %j', (input) => {
     expect(parseSites(input)).toEqual({});
+  });
+});
+
+describe('underRules', () => {
+  const rules = [
+    {
+      id: 'shop',
+      domains: ['shop.example', 'shop.test'],
+      switches: [{ type: 'prefix' as const, versions: { 'en-IE': 'www.shop.example' } }],
+    },
+  ];
+
+  it.each<[string, Sites, Sites]>([
+    ['moves an answer from before the rule', { 'shop.example': 'off' }, { shop: 'off' }],
+    ['of any host of the rule', { 'm.shop.test': 'always' }, { shop: 'always' }],
+    ['keeps a newer answer', { shop: 'always', 'shop.test': 'off' }, { shop: 'always' }],
+    [
+      'never loses "off"',
+      { 'shop.example': 'off', 'shop.test': 'always' },
+      { shop: 'off' },
+    ],
+    ['leaves others alone', { 'other.example': 'off' }, { 'other.example': 'off' }],
+  ])('%s', (_, sites, moved) => {
+    expect(underRules(sites, rules)).toEqual(moved);
   });
 });
 

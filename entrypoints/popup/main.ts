@@ -86,7 +86,7 @@ function describe(view: View): Shown {
       view.refused ? `${domain} sent you back` : `${language} is available`,
       view.refused
         ? `It lists this page in ${language}, but opened another one instead.`
-        : `This page lists a version in ${language}${place ? `, on ${offered.store ? 'the ' : ''}${place}` : ''}.`,
+        : `This page lists a version in ${language}${place ? `, on ${place}` : ''}.`,
       {
         once: view.refused ? `Try ${language} again` : `Switch to ${language}`,
         ...(!view.refused && !answer && { always: `Always on ${domain}` }),

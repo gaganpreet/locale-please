@@ -53,6 +53,22 @@ describe(`settings in ${BROWSER}`, { timeout: 90_000 }, () => {
       async () => pattern.test(await page.$eval('#message', (e) => e.textContent)),
       `the status line matches ${pattern}`,
     );
+  it(
+    'leaves stored settings that it cannot read until the user changes them',
+    slow,
+    async () => {
+      const unknown = { ...ENGLISH, languages: ['not a language!'] };
+      await extension.store({ settings: unknown });
+      const page = await openSettings();
+      await says(page, /check these settings/);
+      assert.deepEqual(await settings(), unknown);
+      await page.select('#home', 'DE');
+      await says(page, /Saved/);
+      assert.equal((await settings()).home, 'DE');
+      await page.close();
+    },
+  );
+
   const checked = (page, id) => page.$eval(`#${id}`, (e) => e.checked);
   /** The names of the buttons in the list `id`, by entry. */
   const entries = (page, id) =>
