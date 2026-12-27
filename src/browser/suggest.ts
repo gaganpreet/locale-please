@@ -2,7 +2,8 @@
 import { browser } from 'wxt/browser';
 import { samePage, speaks } from '../core/links';
 import { ruleFor, versionAt } from '../core/locate';
-import { offerFor, placeOf, remember, siteOf, take } from './answers';
+import { offerFor, placeOf, remember, type Site, siteOf, take } from './answers';
+import { hasException } from './exceptions';
 import { type Label, showLabel } from './label';
 import { readLinks, replacePage } from './links';
 import { languageOfVersion } from './names';
@@ -31,12 +32,15 @@ function wentBack({ came, taken }: TabState, url: string, listed: string): boole
 }
 
 /**
- * Reads what a page lists, on a site without a rule. Opens the other version if the user
- * chose "always" for the site, and then returns true.
+ * Reads what a page lists, if no rule knows the page or if it was opened as a listed
+ * version. Opens the other version if the user chose "always" for the site, and then
+ * returns true.
  */
-async function linksReady(tabId: number, tab: TabState, url: string, id: string) {
+async function linksReady(tabId: number, tab: TabState, url: string, site: Site) {
+  const { id, rule, links } = site;
   const { languages, link } = await readLinks(tabId, url);
-  tab.link = link;
+  // Where a rule knows the page, only the page's own language is of interest.
+  tab.link = links ? link : { url };
   const { taken } = tab;
   const other = taken?.was && taken.arrived && samePage(url, taken.at);
   if (other && !samePage(url, taken.address)) {
@@ -49,9 +53,10 @@ async function linksReady(tabId: number, tab: TabState, url: string, id: string)
     }
   }
 
-  const found = link?.found;
+  const found = tab.link?.found;
   const { sites } = await load();
-  if (found && sites[id] === 'always' && !tab.aside.includes(id)) {
+  const excepted = rule && (await hasException(tabId, rule));
+  if (found && sites[id] === 'always' && !tab.aside.includes(id) && !excepted) {
     // Without asking, nothing that the user typed or searched for may get lost.
     const loses = new URL(url).search !== '' && new URL(found.address).search === '';
     if (wentBack(tab, url, found.address)) {
@@ -81,8 +86,10 @@ export async function pageReady(tabId: number, url: string): Promise<void> {
   const site = siteOf(url);
   if (!site) return;
   const tab = await readTab(tabId);
-  if (!site.rule && (await linksReady(tabId, tab, url, site.id))) return;
   const { taken } = tab;
+  // Only the page itself can tell whether it is the listed version that was taken.
+  const listed = taken?.was && taken.arrived && samePage(url, taken.at);
+  if ((site.links || listed) && (await linksReady(tabId, tab, url, site))) return;
   if (taken?.tell && (taken.arrived || taken.refused)) {
     taken.tell = false;
     await writeTab(tabId, tab);

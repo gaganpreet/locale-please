@@ -122,6 +122,11 @@ describe('for English, at home in NL with fallback IE', () => {
     ['https://www.apple.com/nl/iphone/', 'https://www.apple.com/ie/iphone/'],
     ['https://www.apple.com/nl/shop/buy-iphone', undefined],
     ['https://www.kayak.nl/flights', 'https://www.kayak.ie/flights'],
+    [
+      'https://www.momondo.nl/flight-search/AMS-LIS/2027-03-10/2027-03-17',
+      'https://www.momondo.ie/flight-search/AMS-LIS/2027-03-10/2027-03-17',
+    ],
+    ['https://www.momondo.nl/vluchten', undefined],
     ['https://www.rabobank.nl/particulieren', 'https://www.rabobank.nl/en/personal'],
     ['https://www.expedia.nl/Hotels', 'https://www.expedia.nl/Hotels?langid=2057'],
     // The part after "#" is no way around a rule.

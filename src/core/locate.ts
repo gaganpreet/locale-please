@@ -96,3 +96,10 @@ export function versionAt(rule: Rule, url: string): string | undefined {
   // The sort is stable, so the first in the file wins a tie, as in `compile`.
   return found.sort((a, b) => b.weight - a.weight)[0]?.locale;
 }
+
+/**
+ * Whether the page's own language links count at an address of the rule's site. A rule
+ * that knows the address is the only source there, and a cookie is for the whole site.
+ */
+export const leftToLinks = (rule: Rule, url: string) =>
+  versionAt(rule, url) === undefined && rule.switches.every((sw) => sw.type !== 'cookie');

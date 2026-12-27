@@ -1,6 +1,6 @@
 // What the popup and the label on the page can do with a suggestion.
 import { browser } from 'wxt/browser';
-import { ruleFor } from '../core/locate';
+import { leftToLinks, ruleFor } from '../core/locate';
 import { type Offer, offer } from '../core/offer';
 import type { Rule } from '../core/rule';
 import type { Answer } from '../core/settings';
@@ -16,13 +16,15 @@ export interface Site {
   id: string;
   domain: string;
   rule?: Rule;
+  /** Whether the page's own language links count at this address. */
+  links: boolean;
 }
 
 export type Suggestion = Offer & {
   site: Site;
   /** The locale of the page, if the page itself lists the version on offer. */
   was?: string;
-  /** Whether the locale tells the store. Always so with a rule. */
+  /** Whether the locale tells the store. Always so when a rule offers it. */
   store: boolean;
 };
 
@@ -32,10 +34,11 @@ export function siteOf(url: string): Site | undefined {
   const rule = ruleFor(rules, url);
   if (rule) {
     const own = rule.domains.find((d) => hostname === d || hostname.endsWith(`.${d}`));
-    return { id: rule.id, domain: own ?? hostname, rule };
+    const links = leftToLinks(rule, url);
+    return { id: rule.id, domain: own ?? hostname, rule, links };
   }
   const domain = hostname.replace(/^www\./, '');
-  return domain.includes('.') ? { id: domain, domain } : undefined;
+  return domain.includes('.') ? { id: domain, domain, links: true } : undefined;
 }
 
 /**
@@ -66,15 +69,17 @@ export async function findOffer(
   const site = siteOf(url);
   if (!settings || paused || !site) return undefined;
   const answer = sites[site.id];
-  if (!site.rule) {
+  // "Show the original" silences the rule and the page's links alike.
+  const excepted = async () => site.rule && (await hasException(tabId, site.rule));
+  if (site.links) {
     const state = tab ?? (await readTab(tabId));
     // With "always", a page that is not switched by itself is still worth asking about.
     if (answer === 'off' || (answer && state.aside.includes(site.id))) return undefined;
+    if (await excepted()) return undefined;
     const found = linkOn(state, url);
     return found && { ...found, site };
   }
-  if (answer) return undefined;
-  if (await hasException(tabId, site.rule)) return undefined;
+  if (!site.rule || answer || (await excepted())) return undefined;
   const found = offer(site.rule, url, settings);
   return found && { ...found, site, store: true };
 }

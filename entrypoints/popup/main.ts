@@ -46,7 +46,7 @@ async function look() {
   const state = await readTab(tabId);
   const { from, got, taken } = state;
   const here = siteOf(url);
-  if (here && !here.rule && !state.link) {
+  if (here?.links && !state.link) {
     // The page was there before the extension, or came back with the Back button.
     // Not saved: the background may be writing about this tab at the same time.
     state.link = (await readLinks(tabId, url)).link;
@@ -56,10 +56,10 @@ async function look() {
   const site = linked ? siteOf(linked.from) : here;
   const rule = site?.rule;
   const answer = site && sites[site.id];
-  const link = here && !here.rule ? linkOn(state, url) : undefined;
-  const excepted = rule
-    ? await hasException(tabId, rule)
-    : answer === 'always' && link !== undefined && state.aside.includes(site?.id ?? '');
+  const link = here?.links ? linkOn(state, url) : undefined;
+  const excepted =
+    (rule !== undefined && (await hasException(tabId, rule))) ||
+    (answer === 'always' && link !== undefined && state.aside.includes(site?.id ?? ''));
   const redirecting = settings && !paused && rule && answer !== 'off' && !excepted;
   const was = redirecting && from ? versionAt(rule, from) : undefined;
   const is = redirecting && got ? versionAt(rule, got) : undefined;
@@ -88,6 +88,7 @@ async function look() {
     answer,
     excepted,
     switched,
+    listed: linked !== undefined,
     cookie,
     once,
     offered,
@@ -142,8 +143,10 @@ function describe(view: View): Shown {
     const was = languageOfVersion(switched.was);
     const is = languageOfVersion(switched.is);
     const regionOf = (version: string) => new Intl.Locale(version).region;
+    // The region that a page lists for a version says little about the store.
     const elsewhere =
       rule &&
+      !view.listed &&
       !rule.switches.every((sw) => sw.oneStore) &&
       regionOf(switched.was) !== regionOf(switched.is);
     return shown(
@@ -157,7 +160,8 @@ function describe(view: View): Shown {
       },
     );
   }
-  if (offered && !rule) {
+  // Listed by the page itself.
+  if (offered?.was) {
     const language = languageOfVersion(offered.to);
     const place = placeOf(offered, url);
     return shown(
@@ -190,13 +194,14 @@ function describe(view: View): Shown {
       { once: `Switch to ${language}`, always: `Always on ${domain}`, never },
     );
   }
-  if (!rule) {
+  if (!rule || site.links) {
     return shown(
       'Nothing to offer on this page',
       view.stale
         ? 'It changed since it was loaded. Reload it to look again.'
         : 'It lists no other version that suits you better.',
-      forget,
+      // A rule can still switch other pages of its site.
+      { ...forget, ...(rule && { never }) },
     );
   }
   const here = cookie?.here ?? versionAt(rule, url);
@@ -285,11 +290,12 @@ const actions: Record<string, (view: View) => Promise<unknown>> = {
     }
     // The extension may step aside again, or a site that loops would show an error.
     await setAside(tabId, site.id, false);
-    if (!rule) {
+    if (rule) await removeExceptions(tabId, rule);
+    if (site.links) {
       if (link) await take(tabId, url, { ...link, site }, false);
+      else if (rule) await browser.tabs.reload(tabId);
       return;
     }
-    await removeExceptions(tabId, rule);
     // Without a redirect for this site, the user has just answered the question.
     const offered = await findOffer(tabId, url);
     if (offered) await take(tabId, url, offered, false);

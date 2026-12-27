@@ -23,7 +23,7 @@ The user can show the original once, turn a site off, or pause everything. Choos
 ## Finding the versions
 
 1. **A site rule**, if there is one. It works before the page loads.
-2. **The page's own language links** (`hreflang`), for every other site. It works after the page loads, and always asks first: of the sites that list an English version, few say which country it is for, and some name the wrong one. After "always" for a site, its pages switch by themselves.
+2. **The page's own language links** (`hreflang`), for every other site, and for a page of a ruled site whose version the rule cannot tell from the address. A `cookie` switch covers its whole site. It works after the page loads, and always asks first: of the sites that list an English version, few say which country it is for, and some name the wrong one. After "always" for a site, its pages switch by themselves.
 
 A site rule is a data file in `rules/`, one per service. It lists the versions a site has, without a direction, so any of them can be the start or the target:
 
@@ -74,13 +74,14 @@ Checked in CI only: a rule that sets a cookie or crosses to another domain needs
 | Exceptions | For one tab, a higher-priority "allow" rule. For a site that is off, its rules are left out |
 | Cookies | Set in the tab's own cookie store when a page arrives, read back, then one reload at most, past the site's cache |
 | Asking | A small label, injected (`scripting`) only into a page that has something to ask. The badge and the popup ask too |
-| Language links | Read by a small injected function (`scripting`) when a page without a site rule has loaded |
+| Language links | Read by a small injected function (`scripting`) when a page that no site rule knows has loaded |
 
 - **Redirect rules run in the browser, before the request.** The Back button stays clean and form posts are not touched. If a site sends the visitor straight back, the browser stops with an error, and an "allow" rule for that tab opens the original.
 - **A cookie is changed once per browser session and cookie store**, so that a language picked on the site later stays. A page that came from a form, and a login, account or payment page, is not loaded again.
 - **Try once.** If a change is undone, by the user on the site, by the site or by another add-on, open the original, leave that tab alone and say so in the popup. A suggestion that the site undoes is not repeated.
 - **The only interface inside a page is that label.** With "ask" and nothing on the page, people did not learn that a version they can read exists. It is shown once per tab and site, goes by itself (but waits while a cookie window covers it), can be turned off, sits in a closed shadow root and acts only on the user's own clicks. Blockers could still hide it, so the popup offers the same. It sends no address: the background reads that from the tab.
 - **With language links, "always" replaces the page,** so that the Back button skips it. A page whose search or filter would get lost is offered instead. If the listed version leads straight back, or the user goes back on the site, that tab is left alone.
+- **A site has one answer and one exception,** for its rule and its pages' links alike.
 - **An answer for a site without a rule is kept by host name.** The label names a country only when the page lists the language for more than one, and otherwise the other domain, if there is one.
 - **For a site rule, what is asked is read from the redirect rules:** what they would do with every region accepted, where they do nothing now.
 - **Login, account and payment pages are never redirected.** A language cookie may still apply there.
