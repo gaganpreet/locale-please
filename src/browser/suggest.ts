@@ -6,7 +6,7 @@ import { offerFor, placeOf, remember, type Site, siteOf, take } from './answers'
 import { hasException } from './exceptions';
 import { type Label, showLabel } from './label';
 import { readLinks, replacePage } from './links';
-import { languageOfVersion } from './names';
+import { languageOfVersion, siteName } from './names';
 import { back, look } from './page';
 import { syncRedirects } from './redirects';
 import { rules } from './rules';
@@ -36,11 +36,18 @@ function wentBack({ came, taken }: TabState, url: string, listed: string): boole
 function steppedLabel({ was, to }: NonNullable<TabState['stepped']>): Label {
   const from = was && languageOfVersion(was);
   const language = to && languageOfVersion(to);
-  const differ = from !== language;
+  if (to && from === language) {
+    // Only the country differs.
+    return {
+      kind: 'done',
+      text: 'Showing the original page.',
+      back: `Use the ${siteName(to)}`,
+    };
+  }
   return {
     kind: 'done',
-    text: `Showing the ${from && differ ? from : 'original'} page.`,
-    back: `Use ${language && differ ? language : 'my language'}`,
+    text: `Showing the ${from ?? 'original'} page.`,
+    back: `Use ${language ?? 'my language'}`,
   };
 }
 
@@ -54,6 +61,8 @@ async function linksReady(tabId: number, tab: TabState, url: string, site: Site)
   const { languages, link } = await readLinks(tabId, url);
   // Where a rule knows the page, only the page's own language is of interest.
   tab.link = links ? link : { url };
+  // From a page that the rule knows, and that the tab never reached.
+  if (links) delete tab.stepped;
   const { taken } = tab;
   const other = taken?.was && taken.arrived && samePage(url, taken.at);
   if (other && !samePage(url, taken.address)) {
@@ -62,7 +71,12 @@ async function linksReady(tabId: number, tab: TabState, url: string, site: Site)
       taken.arrived = false;
       taken.refused = true;
       delete tab.from;
-      if (!taken.tell && !tab.aside.includes(id)) tab.aside.push(id);
+      if (!taken.tell && !tab.aside.includes(id)) {
+        tab.aside.push(id);
+        if (samePage(url, taken.from)) {
+          tab.stepped = { site: id, was: taken.was, to: taken.to };
+        }
+      }
     }
   }
 
@@ -128,12 +142,14 @@ export async function pageReady(tabId: number, url: string): Promise<void> {
 
   const { settings } = await load();
   const { stepped } = tab;
+  const version = site.rule && versionAt(site.rule, url);
   // The switched page can still be on its way out.
-  const left = stepped?.to && site.rule && versionAt(site.rule, url) === stepped.to;
-  if (stepped && !left) {
+  if (stepped && !(version && version === stepped.to)) {
     delete tab.stepped;
     await writeTab(tabId, tab);
-    if (stepped.site === site.id && settings?.suggestions) {
+    // The site can have opened yet another version.
+    const there = site.links || !stepped.was || version === stepped.was;
+    if (there && stepped.site === site.id && settings?.suggestions) {
       showLabel(tabId, steppedLabel(stepped));
       return;
     }

@@ -175,6 +175,19 @@ describe(`exceptions in ${BROWSER}`, { timeout: 120_000 }, () => {
     await tab.visit(ikea('nl', 'next'), ikea('en', 'next'));
   });
 
+  it('does not say so on a page in yet another language', slow, async () => {
+    const tab = await switched('p');
+    // The site itself sends the original on to the other version.
+    sites.redirect('www.ikea.com/nl/nl/p', ikea('en', 'p'));
+    await tab.page.goto(ikea('nl', 'p'), { timeout: 5000 }).catch(() => {});
+    await tab.landsOn(ikea('en', 'p'));
+    await sites.quiet();
+    assert.equal((await extension.sessionRules()).length, 1, 'did not step aside');
+    await tab.visit('https://www.ikea.com/de/de/');
+    await new Promise((resolve) => setTimeout(resolve, 700));
+    assert.equal(await tab.label(), null);
+  });
+
   it(
     'does not say so without suggestions, or when the user asked for it',
     slow,

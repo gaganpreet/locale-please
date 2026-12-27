@@ -246,6 +246,7 @@ describe(`language links in ${BROWSER}`, { timeout: 120_000 }, () => {
       await tab.page.goto(NL, { timeout: 5000 }).catch(() => {});
       await staysOn(tab, NL);
       assert.ok(sites.requests.length <= 8, `${sites.requests.length} requests`);
+      await tab.offers(/Showing the Dutch page\. ?Use English/);
     });
   }
 
