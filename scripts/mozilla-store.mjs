@@ -1,7 +1,7 @@
 // The add-on's page in Mozilla's store, from the texts in this repository. Runs next to the
 // Mozilla key in the release workflow, so it uses nothing but Node.js and web-ext.
 //   node scripts/mozilla-store.mjs text      prints the metadata for `web-ext sign`
-//   node scripts/mozilla-store.mjs pictures  replaces the pictures on the page
+//   node scripts/mozilla-store.mjs pictures  replaces the icon and the pictures on the page
 import { readFileSync } from 'node:fs';
 
 const API =
@@ -56,13 +56,22 @@ async function call(method, path, body) {
   return text ? JSON.parse(text) : undefined;
 }
 
+const png = (path) =>
+  new Blob([readFileSync(new URL(`../${path}`, import.meta.url))], { type: 'image/png' });
+
+/** The store does not take the icon from the extension. */
+async function replaceIcon() {
+  const form = new FormData();
+  form.set('icon', png('public/icon/128.png'), 'icon.png');
+  await call('PATCH', '', form);
+}
+
 /** The new ones first, so that a failure never leaves the page without pictures. */
 async function replacePictures() {
   const old = (await call('GET', '')).previews ?? [];
   for (const [position, { file, caption }] of pictures().entries()) {
     const form = new FormData();
-    const bytes = readFileSync(new URL(`../assets/store/${file}`, import.meta.url));
-    form.set('image', new Blob([bytes], { type: 'image/png' }), file);
+    form.set('image', png(`assets/store/${file}`), file);
     form.set('position', String(position));
     const { id } = await call('POST', 'previews/', form);
     await call(
@@ -75,4 +84,7 @@ async function replacePictures() {
 }
 
 if (process.argv[2] === 'text') console.log(JSON.stringify(metadata(), null, 2));
-if (process.argv[2] === 'pictures') await replacePictures();
+if (process.argv[2] === 'pictures') {
+  await replaceIcon();
+  await replacePictures();
+}

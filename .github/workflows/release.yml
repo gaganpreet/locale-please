@@ -102,6 +102,7 @@ jobs:
             /SOURCE_CODE_REVIEW.md
             /assets/store/
             /docs/store-listing.md
+            /public/icon/128.png
             /scripts/mozilla-store.mjs
           sparse-checkout-cone-mode: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -137,7 +138,7 @@ jobs:
             --artifacts-dir=signed \
             --upload-source-code="$(echo dist/*-sources.zip)" \
             --approval-timeout=0
-      - name: Update the pictures in the store
+      - name: Update the icon and the pictures in the store
         continue-on-error: true # the version is submitted, and cannot be submitted twice
         env:
           WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
