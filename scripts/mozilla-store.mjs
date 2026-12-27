@@ -30,7 +30,7 @@ export function metadata() {
     categories: ['language-support'],
     version: {
       license: 'MIT',
-      approval_notes: read('SOURCE_CODE_REVIEW.md'),
+      approval_notes: section('Notes for reviewers'),
       release_notes: { 'en-US': section('What is new') },
     },
   };

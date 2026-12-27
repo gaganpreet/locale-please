@@ -5,7 +5,7 @@ For the maintainer.
 ## One-time setup
 
 1. Protect your GitHub login with a passkey or a hardware key. Whoever controls it can change every setting below and approve a release.
-2. Run `scripts/github-setup.sh gaganpreet/locale-please`. It sets the rules for `main`, tags, workflows and the `release` environment.
+2. In GitHub's settings, protect `main` and the `v*` tags, and let the `release` environment accept only `v*` tags, with yourself as the reviewer. The rule for `main` names the jobs of `ci.yml`, so change both together.
 3. Create a key at <https://addons.mozilla.org/developers/addon/api/key/> and store it in the environment:
 
        gh secret set AMO_JWT_ISSUER --env release

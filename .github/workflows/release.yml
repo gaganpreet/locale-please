@@ -100,7 +100,6 @@ jobs:
             /pnpm-lock.yaml
             /pnpm-workspace.yaml
             /PRIVACY.md
-            /SOURCE_CODE_REVIEW.md
             /assets/store/
             /docs/store-listing.md
             /public/icon/128.png
