@@ -34,9 +34,9 @@ function draw(first: Label) {
     .box {
       display: flex;
       align-items: center;
-      background: light-dark(#fff, #222b33);
-      color: light-dark(#2b3339, #e8eef2);
-      border: 1px solid light-dark(#c3ccd3, #4a5965);
+      background: light-dark(#fff, #1f2b27);
+      color: light-dark(#26332e, #e8f0ec);
+      border: 1px solid light-dark(#c2cec9, #4a5e56);
       border-radius: 8px;
       box-shadow: 0 2px 8px rgb(20 32 42 / 14%);
       font: 14px / 1.3 system-ui, sans-serif;
@@ -48,26 +48,26 @@ function draw(first: Label) {
       border: 0;
       border-radius: 7px;
       background: transparent;
-      color: light-dark(#1c5780, #8cc4ee);
+      color: light-dark(#17594a, #7fd3bb);
       font: inherit;
       font-weight: 600;
       cursor: pointer;
     }
     button:focus-visible {
-      outline: 3px solid light-dark(#a35f00, #f2a63a);
+      outline: 3px solid light-dark(#a35f00, #ffd04a);
       outline-offset: -3px;
     }
     .done { padding: 10px 8px 10px 14px; }
     .done:last-child { padding-right: 14px; }
     .once { padding: 4px 4px 4px 14px; text-align: left; }
-    .site { font-weight: 400; color: light-dark(#56636d, #b3c0ca); }
+    .site { font-weight: 400; color: light-dark(#53655d, #b3c4bd); }
     .done ~ button { white-space: nowrap; }
     .undo { padding-right: 14px; }
     .close {
       flex: none;
       width: 40px;
       padding: 0;
-      color: light-dark(#56636d, #b3c0ca);
+      color: light-dark(#53655d, #b3c4bd);
       font-weight: 400;
       font-size: 20px;
     }

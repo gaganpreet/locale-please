@@ -4,24 +4,22 @@ The text for the add-on's page in a store. Not published yet.
 
 ## Summary
 
-Browse websites in a language you read, even when your location or a link lands you on another one. No translation, no set-up, and no data collected.
+Some sites greet you in a language you do not read, even though they have yours. Locale Please shows you that page instead.
 
 ## Description
 
-You live in the Netherlands, read English, and still get Dutch pages on sites that have an English version.
+A shop, airline or hotel site can greet you in a language you do not read. Locale Please shows its real page in your language when there is one. It is not a translator, so sites without your language stay as they are.
 
-Locale Please opens the site's own version in a language you read. It does not translate or add missing languages.
+- Popular sites like IKEA, Netflix, Booking.com and Skyscanner can open straight in your language. Anyone can suggest more sites and languages.
+- On many others, a small corner button offers that page.
+- It asks before taking you to another country's shop, where prices and delivery can differ.
+- Go back to the original any time, or switch it off for a site.
+- Login and payment pages are left alone.
 
-- Sites like IKEA, Netflix and Booking.com switch straight away, though most only know Dutch and English so far.
-- On other sites, a corner label offers your language if the page links to one.
-- By default, it asks before opening another country's shop, where prices and delivery can differ.
-- You can show the original page or turn it off for a site at any time.
-- Login, account and payment pages are never redirected.
-
-Locale Please collects nothing, makes no network requests of its own, and keeps settings in the browser. It needs access to all websites to recognise and redirect any page. Free and open source: https://github.com/gaganpreet/locale-please
+Nothing is collected. Settings stay in your browser. It needs access to all websites to work on whichever one you visit. Free and open source: https://github.com/gaganpreet/locale-please
 
 ## Screenshots
 
-1. The label on a page: "One click on the corner label opens your language."
-2. The popup: "Show the original, turn it off here, or pause."
-3. The settings page: "Set your languages, where you live, and preferred country sites."
+1. The settings page: "Choose your languages and where you live."
+2. The label on a travel site: "A small corner button offers the page in your language."
+3. The popup: "Go back to the original, or switch it off for this site."

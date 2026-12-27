@@ -4,18 +4,18 @@
   font:
     100% / 1.5 system-ui,
     sans-serif;
-  --page: light-dark(#fff, #101a22);
-  --text: light-dark(#14293a, #e8f0f5);
-  --muted: light-dark(#46596a, #b3c0ca);
-  --link: light-dark(#1c5780, #8cc4ee);
-  --line: light-dark(#d5dfe6, #2f404e);
-  --border: light-dark(#a9bfce, #557084);
-  --entry: light-dark(#e8f0f5, #1b2a36);
-  --brand: #1c5780;
-  --on-brand: #dce8f0;
-  --accent: #f2a63a;
-  --on-accent: #14293a;
-  --focus: light-dark(#a35f00, #f2a63a);
+  --page: light-dark(#fff, #101a17);
+  --text: light-dark(#14261f, #e8f2ee);
+  --muted: light-dark(#465a52, #b3c4bd);
+  --link: light-dark(#17594a, #7fd3bb);
+  --line: light-dark(#d5e1dc, #2f443c);
+  --border: light-dark(#a3bdb3, #54756a);
+  --entry: light-dark(#e8f2ee, #1a2c26);
+  --brand: #17594a;
+  --on-brand: #dcece6;
+  --accent: #ffd04a;
+  --on-accent: #14261f;
+  --focus: light-dark(#a35f00, #ffd04a);
 }
 
 body {
