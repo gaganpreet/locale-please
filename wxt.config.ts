@@ -16,6 +16,15 @@ export default defineConfig({
       'scripting',
     ],
     host_permissions: ['*://*/*'],
+    commands: {
+      switch: {
+        // Ctrl+Shift+L belongs to Bitwarden. On a Mac, Alt types characters.
+        suggested_key: { default: 'Alt+Shift+L', mac: 'MacCtrl+Shift+L' },
+        description: 'Switch between your language and the original',
+      },
+      // Opens the popup. Without a key until the user picks one.
+      _execute_action: {},
+    },
     // For light-dark() in the styles.
     ...(browser === 'chrome' && { minimum_chrome_version: '123' }),
     ...(browser === 'firefox' && {

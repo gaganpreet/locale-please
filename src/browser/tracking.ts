@@ -7,6 +7,8 @@ import type { Rule } from '../core/rule';
 import { offerFor, siteOf } from './answers';
 import { applyCookie, forgetPrivateCookies, switchedByCookie } from './cookies';
 import { addException, hasException, removeExceptions } from './exceptions';
+import { showLabel } from './label';
+import { look, toggle } from './page';
 import { queue } from './queue';
 import { rules } from './rules';
 import { load } from './storage';
@@ -159,6 +161,14 @@ async function markTabs() {
   }
 }
 
+/** The keyboard shortcut. Says so if it can do nothing, as a key gives no other sign. */
+async function switchPage(tab: Browser.tabs.Tab | undefined) {
+  const view = await look(tab);
+  if (!view.site || (await toggle(view))) return;
+  const text = view.paused ? 'Paused on every site.' : 'No other language to offer here.';
+  showLabel(view.tabId, { kind: 'done', text });
+}
+
 /** A page that the user sees: not a frame, and not loaded ahead of time. */
 function isPage(details: { frameId: number; documentLifecycle?: string }) {
   return details.frameId === 0 && details.documentLifecycle !== 'prerender';
@@ -196,6 +206,10 @@ export function trackTabs() {
       (label) => sendResponse(label ?? null),
     );
     return true;
+  });
+  // Firefox for Android has no shortcuts.
+  browser.commands?.onCommand.addListener((command, tab) => {
+    if (command === 'switch') inOrder(() => switchPage(tab));
   });
   // Sites that change the address without loading a page.
   webNavigation.onHistoryStateUpdated.addListener((details) => {

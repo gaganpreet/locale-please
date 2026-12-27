@@ -76,6 +76,11 @@ footer button {
   padding: 0;
 }
 
+footer a {
+  font-weight: 600;
+  text-decoration: none;
+}
+
 .version {
   color: var(--muted);
   font-size: 0.75rem;
