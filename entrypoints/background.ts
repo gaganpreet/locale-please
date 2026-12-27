@@ -29,9 +29,6 @@ export default defineBackground(() => {
 
   browser.runtime.onMessage.addListener((message: unknown, _sender, sendResponse) => {
     switch ((message as { type?: unknown } | null)?.type) {
-      case 'ping':
-        sendResponse({ type: 'pong', version: browser.runtime.getManifest().version });
-        return;
       // Lets the popup wait for the rules before it loads a page again.
       case 'sync':
         syncRedirects().then(() => sendResponse({ type: 'synced' }));

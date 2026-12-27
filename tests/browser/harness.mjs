@@ -284,24 +284,9 @@ function readLabel(untrustedClick) {
  * Options: `sites` to reach every host name through the local proxy, `prefs` for Firefox,
  * `allowPrivate` to let the extension run in private windows.
  *
- * Returns:
- *   browser, base (of the extension's pages), manifest (of the built extension)
- *   openPopup()             new tab showing popup.html
- *   evaluate(fn, ...args)   run fn in an extension page; `globalThis.browser ?? chrome` works there
- *   send(message)           runtime.sendMessage to the background, resolves with the reply
- *   close()
- * With `sites` also:
- *   sites                   the proxy, see startSites
- *   store(values)           storage.local.set, without waiting
- *   stored()                all of storage.local
- *   configure(values)       store, then wait until there are redirect rules
- *   change(values)          store, then wait until the redirect rules differ
- *   dynamicRules(), sessionRules()
- *   findTab(url)            the id of a tab showing `url`, waiting for it
- *   openTab(url?, options)  see tabHandle; `window: true` opens a window of its own,
- *                           `context` a container (Firefox) of `browser`
- *   openPrivateTab()        a tab in a new private window; needs `allowPrivate`
- *   reset()                 close tabs, forget pages, routes and everything stored
+ * `evaluate(fn, ...args)` runs `fn` in an extension page, and `openPopup()` shows popup.html in
+ * a tab. With `sites` also: `configure(values)` stores and waits until there are redirect rules,
+ * `change(values)` until they differ, and `reset()` clears everything between two tests.
  */
 export async function startExtension({
   sites: useSites = false,
@@ -608,21 +593,6 @@ export async function startExtension({
     },
     openPopup,
     evaluate,
-    // Chromium never settles a send to a background that failed to start, hence the limit.
-    send: (message) =>
-      evaluate(
-        (m) =>
-          Promise.race([
-            (globalThis.browser ?? chrome).runtime.sendMessage(m),
-            new Promise((_, reject) => {
-              setTimeout(
-                () => reject(new Error('background did not answer in 5 s')),
-                5000,
-              );
-            }),
-          ]),
-        message,
-      ),
     close,
   };
 }

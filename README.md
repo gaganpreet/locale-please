@@ -26,7 +26,7 @@ Or [build it yourself](CONTRIBUTING.md#set-up).
 
 ## Which sites
 
-- **Sites with a rule** open in your language right away, or ask first if that means another country's site: ABN AMRO and Rabobank (main pages), AliExpress, amazon.nl, Apple, Booking.com, Etihad, Expedia.nl, Flight Network, GoDaddy, Gotogate, Hostelworld (hostel pages), IKEA, Kayak, KLM, Momondo (flight search), Mytrip, Netflix, Ryanair (main pages and booking), Singapore Airlines, Skyscanner.nl and Trip.com. Apple, Booking.com, Hostelworld, IKEA, Kayak, Netflix, Ryanair and Trip.com cover many countries and languages. Most of the other [rules](rules/) know only the Dutch and English versions so far.
+- **Sites with a rule** open in your language right away, or ask first if that means another country's site: ABN AMRO and Rabobank (main pages), AliExpress, amazon.nl, Apple, Booking.com, Etihad, Expedia.nl, Flight Network, GoDaddy, Gotogate, Hostelworld (hostel pages), IKEA, Kayak, KLM, Momondo (flight search), Mytrip, Netflix, Ryanair (main pages and booking), Singapore Airlines, Skyscanner.nl and Trip.com. Some of these [rules](rules/) cover many countries and languages, others only the Dutch and English versions so far.
 - **On any other site**, it offers the version in your language if the page links to one. The same goes for most pages of the sites above that their rule does not cover.
 
 A site is broken or missing? [Open an issue](https://github.com/gaganpreet/locale-please/issues/new/choose), or [add it yourself](CONTRIBUTING.md#add-a-site).

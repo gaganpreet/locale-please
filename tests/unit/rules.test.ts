@@ -103,7 +103,7 @@ describe('all rules', () => {
   });
 });
 
-// Behaviour that was tried on the real sites.
+// Tried on the real sites. Ordinary redirects are in the `examples` of each rule.
 describe('for English, at home in NL with fallback IE', () => {
   const prefs: Settings = {
     languages: ['en'],
@@ -115,20 +115,9 @@ describe('for English, at home in NL with fallback IE', () => {
   const compiled = () => compile(files.map(load), prefs);
 
   it.each<[string, string | undefined]>([
-    ['https://www.ikea.com/nl/nl/cat/x/', 'https://www.ikea.com/nl/en/cat/x/'],
-    ['https://www.netflix.com/nl/title/1', 'https://www.netflix.com/nl-en/title/1'],
-    ['https://www.klm.nl/information', 'https://www.klm.nl/en/information'],
     ['https://www.klm.nl/en/information', undefined],
-    ['https://www.apple.com/nl/iphone/', 'https://www.apple.com/ie/iphone/'],
     ['https://www.apple.com/nl/shop/buy-iphone', undefined],
-    ['https://www.kayak.nl/flights', 'https://www.kayak.ie/flights'],
-    [
-      'https://www.momondo.nl/flight-search/AMS-LIS/2027-03-10/2027-03-17',
-      'https://www.momondo.ie/flight-search/AMS-LIS/2027-03-10/2027-03-17',
-    ],
     ['https://www.momondo.nl/vluchten', undefined],
-    ['https://www.rabobank.nl/particulieren', 'https://www.rabobank.nl/en/personal'],
-    ['https://www.expedia.nl/Hotels', 'https://www.expedia.nl/Hotels?langid=2057'],
     // The part after "#" is no way around a rule.
     ['https://www.apple.com/nl/shop#x', undefined],
     ['https://www.apple.com/nl/login#x', undefined],
@@ -137,10 +126,6 @@ describe('for English, at home in NL with fallback IE', () => {
     ['https://www.rabobank.nl/particulieren#x', 'https://www.rabobank.nl/en/personal#x'],
     ['https://www.expedia.nl/?langid=2057#x', undefined],
     ['https://www.booking.com/x.nl.html#x', 'https://www.booking.com/x.en-gb.html#x'],
-    [
-      'https://www.booking.com/hotel/nl/x.nl.html',
-      'https://www.booking.com/hotel/nl/x.en-gb.html',
-    ],
   ])('%s', (from, to) => {
     expect(applyRules(compiled(), from)).toBe(to);
   });
