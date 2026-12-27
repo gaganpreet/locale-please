@@ -251,7 +251,7 @@ function readLabel(untrustedClick) {
     : host.openOrClosedShadowRoot;
   if (!root) return null;
   const buttons = {};
-  for (const name of ['once', 'always', 'undo', 'close']) {
+  for (const name of ['once', 'always', 'undo', 'back', 'close']) {
     const button = root.querySelector(`.${name}`);
     if (!button?.checkVisibility({ visibilityProperty: true })) continue;
     if (untrustedClick === name) button.click();

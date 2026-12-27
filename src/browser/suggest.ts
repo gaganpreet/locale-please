@@ -7,6 +7,7 @@ import { hasException } from './exceptions';
 import { type Label, showLabel } from './label';
 import { readLinks, replacePage } from './links';
 import { languageOfVersion } from './names';
+import { back, look } from './page';
 import { syncRedirects } from './redirects';
 import { rules } from './rules';
 import { load } from './storage';
@@ -14,7 +15,7 @@ import { readTab, switchedAgain, type TabState, writeTab } from './tab-state';
 
 export const MARK = '•';
 
-const TYPES = ['once', 'always', 'off', 'undo'] as const;
+const TYPES = ['once', 'always', 'off', 'undo', 'back'] as const;
 type Type = (typeof TYPES)[number];
 export const isLabelMessage = (type: unknown): type is Type =>
   TYPES.includes(type as Type);
@@ -29,6 +30,18 @@ function wentBack({ came, taken }: TabState, url: string, listed: string): boole
     path(came.before) === path(listed) ||
     (samePage(came.before, taken?.at) && samePage(listed, taken?.address))
   );
+}
+
+/** Says that the page is left as the site has it, and how to change that. */
+function steppedLabel({ was, to }: NonNullable<TabState['stepped']>): Label {
+  const from = was && languageOfVersion(was);
+  const language = to && languageOfVersion(to);
+  const differ = from !== language;
+  return {
+    kind: 'done',
+    text: `Showing the ${from && differ ? from : 'original'} page.`,
+    back: `Use ${language && differ ? language : 'my language'}`,
+  };
 }
 
 /**
@@ -59,13 +72,15 @@ async function linksReady(tabId: number, tab: TabState, url: string, site: Site)
   if (found && sites[id] === 'always' && !tab.aside.includes(id) && !excepted) {
     // Without asking, nothing that the user typed or searched for may get lost.
     const loses = new URL(url).search !== '' && new URL(found.address).search === '';
-    if (wentBack(tab, url, found.address)) {
+    const { was, to, address } = found;
+    if (wentBack(tab, url, address)) {
       tab.aside.push(id);
+      tab.stepped = { site: id, was, to };
     } else if (!tab.came?.form && !loses) {
       if (switchedAgain(tab, url)) {
         tab.aside.push(id);
+        tab.stepped = { site: id, was, to };
       } else {
-        const { was, to, address } = found;
         tab.taken = { site: id, was, to, address, from: url, tell: false };
         await writeTab(tabId, tab);
         await replacePage(tabId, address);
@@ -111,8 +126,20 @@ export async function pageReady(tabId: number, url: string): Promise<void> {
     }
   }
 
-  const found = await offerFor(tabId, url);
   const { settings } = await load();
+  const { stepped } = tab;
+  // The switched page can still be on its way out.
+  const left = stepped?.to && site.rule && versionAt(site.rule, url) === stepped.to;
+  if (stepped && !left) {
+    delete tab.stepped;
+    await writeTab(tabId, tab);
+    if (stepped.site === site.id && settings?.suggestions) {
+      showLabel(tabId, steppedLabel(stepped));
+      return;
+    }
+  }
+
+  const found = await offerFor(tabId, url);
   if (!found || !settings?.suggestions || tab.offered.includes(found.site.id)) return;
   tab.offered.push(found.site.id);
   await writeTab(tabId, tab);
@@ -135,6 +162,10 @@ export async function labelAnswer(
 ): Promise<Label | null> {
   const here = siteOf(url);
   if (!here) return null;
+  if (type === 'back') {
+    await back(await look(await browser.tabs.get(id)));
+    return null;
+  }
   const tab = await readTab(id);
   // What the page listed can be on another domain than the page.
   const taken =

@@ -93,7 +93,9 @@ async function arrived(
     // doing. Firefox does not always call it one.
     const again = !samePage(before, asked) && switchedAgain(tab, asked);
 
-    if (!((undone || again) && (await stepAside(tabId, rule, asked)))) {
+    if ((undone || again) && (await stepAside(tabId, rule, asked))) {
+      tab.stepped = { site: rule.id, was: versionAt(rule, asked), to: version };
+    } else {
       tab.from = asked;
       badge = languageCode(version);
     }
@@ -139,7 +141,9 @@ async function looped(tabId: number, url: string) {
   // Firefox shows an error page next, which must not count as arriving.
   delete tab.asked;
   delete tab.from;
-  await stepAside(tabId, rule, asked);
+  if (await stepAside(tabId, rule, asked)) {
+    tab.stepped = { site: rule.id, was: versionAt(rule, asked) };
+  }
   await writeTab(tabId, tab);
 }
 
