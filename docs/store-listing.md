@@ -1,6 +1,6 @@
 # Store listing
 
-The text for the add-on's page in a store. Not published yet.
+The text for the add-on's page in the stores. Each release sends the summary, the description and the pictures to Mozilla, so change them here and not on Mozilla's site.
 
 ## Summary
 
@@ -42,4 +42,4 @@ Chrome's summary is the `description` in `package.json`. Chrome also asks for:
 - **storage:** Keeps the settings and the answers per site in the browser.
 - **Remote code:** None.
 
-Mozilla asks for notes to the reviewer: the text of [SOURCE_CODE_REVIEW.md](../SOURCE_CODE_REVIEW.md).
+Mozilla's reviewers get the text of [SOURCE_CODE_REVIEW.md](../SOURCE_CODE_REVIEW.md) with each release.

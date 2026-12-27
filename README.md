@@ -8,14 +8,10 @@ On other sites, a small label in the corner offers your language, in that langua
 
 ![Airbnb in German with a small label in the corner, also shown enlarged: Read in English (airbnb.com)](assets/store/label.png)
 
-**Early version.** It is not in any store yet and does not update itself.
-
 ## Install
 
-Download it from the [latest release](https://github.com/gaganpreet/locale-please/releases/latest):
-
-- **Firefox:** open the `.xpi` file. Mozilla has signed it.
-- **Chrome:** unpack the `-chrome.zip` file, open `chrome://extensions`, turn on "Developer mode", choose "Load unpacked" and pick the folder.
+- **Firefox, also on Android:** add it from [Mozilla's store](https://addons.mozilla.org/firefox/addon/locale-please/).
+- **Chrome:** it is not in the store yet, so it does not update itself. Download the `-chrome.zip` file from the [latest release](https://github.com/gaganpreet/locale-please/releases/latest) and unpack it. Open `chrome://extensions`, turn on "Developer mode", choose "Load unpacked" and pick the folder.
 
 Or [build it yourself](CONTRIBUTING.md#set-up).
 
