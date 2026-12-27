@@ -6,7 +6,7 @@ body {
 }
 
 /* A phone shows the popup as a page of its own. */
-@media (pointer: coarse) {
+@media (hover: none) {
   body {
     width: auto;
   }

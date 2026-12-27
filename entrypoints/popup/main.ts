@@ -207,7 +207,7 @@ for (const [id, act] of Object.entries(actions)) {
   element(id).addEventListener('click', async () => {
     await act(view);
     // On a phone the popup covers the page that the button changed.
-    if (id !== 'pause' && matchMedia('(pointer: coarse)').matches) window.close();
+    if (id !== 'pause' && matchMedia('(hover: none)').matches) window.close();
     else await show();
   });
 }
