@@ -4,14 +4,14 @@ import { type Browser, browser } from 'wxt/browser';
 import { samePage } from '../core/links';
 import { ruleFor, versionAt } from '../core/locate';
 import type { Rule } from '../core/rule';
-import { offerFor } from './answers';
+import { offerFor, siteOf } from './answers';
 import { applyCookie, forgetPrivateCookies, switchedByCookie } from './cookies';
-import { addException, removeExceptions } from './exceptions';
+import { addException, hasException, removeExceptions } from './exceptions';
 import { queue } from './queue';
 import { rules } from './rules';
 import { load } from './storage';
 import { isLabelMessage, labelAnswer, MARK, pageReady } from './suggest';
-import { forgetTab, readTab, switchedAgain, type TabState, writeTab } from './tab-state';
+import { forgetTab, readTab, switchedAgain, writeTab } from './tab-state';
 
 // A redirect loop, as Chromium names it and as Firefox numbers it (NS_ERROR_REDIRECT_LOOP).
 const LOOP_ERRORS = ['net::ERR_TOO_MANY_REDIRECTS', 'Error code 2152398879'];
@@ -36,9 +36,8 @@ const languageCode = (version: string | undefined) =>
   version ? new Intl.Locale(version).language.toUpperCase() : '';
 
 /** Opens the address as the site has it. Once per tab and site, so it cannot loop. */
-async function stepAside(tabId: number, tab: TabState, rule: Rule, address: string) {
-  if (tab.aside.includes(rule.id)) return false;
-  tab.aside.push(rule.id);
+async function stepAside(tabId: number, rule: Rule, address: string) {
+  if (await hasException(tabId, rule)) return false;
   await addException(tabId, rule);
   await browser.tabs.update(tabId, { url: address });
   return true;
@@ -56,6 +55,8 @@ async function arrived(
   delete tab.asked;
   delete tab.from;
   delete tab.link;
+  // Where a rule knows the page there is nothing to read, also if the address changes.
+  if (siteOf(url)?.links === false) tab.link = { url };
   tab.got = url;
   tab.came = { asked, before, form: transition === 'form_submit' };
   let badge = '';
@@ -79,7 +80,8 @@ async function arrived(
     }
   } else if (switchedFrom && samePage(before, url) && samePage(asked, url)) {
     // A reload of a switched page.
-    const version = tab.taken?.was ? tab.taken.to : rule && versionAt(rule, url);
+    const listed = tab.taken?.was && tab.taken.from === switchedFrom;
+    const version = listed ? tab.taken?.to : rule && versionAt(rule, url);
     if (version) tab.from = switchedFrom;
     badge = languageCode(version);
   } else if (asked && rule && version) {
@@ -89,7 +91,7 @@ async function arrived(
     // doing. Firefox does not always call it one.
     const again = !samePage(before, asked) && switchedAgain(tab, asked);
 
-    if (!((undone || again) && (await stepAside(tabId, tab, rule, asked)))) {
+    if (!((undone || again) && (await stepAside(tabId, rule, asked)))) {
       tab.from = asked;
       badge = languageCode(version);
     }
@@ -135,7 +137,7 @@ async function looped(tabId: number, url: string) {
   // Firefox shows an error page next, which must not count as arriving.
   delete tab.asked;
   delete tab.from;
-  await stepAside(tabId, tab, rule, asked);
+  await stepAside(tabId, rule, asked);
   await writeTab(tabId, tab);
 }
 

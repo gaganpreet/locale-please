@@ -331,6 +331,163 @@ describe(`language links in ${BROWSER}`, { timeout: 120_000 }, () => {
     assert.deepEqual(await answers(), {});
   });
 
+  describe('on a site with a rule', () => {
+    // The rule for Momondo knows its flight search, and no other page.
+    const HOME = 'https://www.momondo.nl/vluchten';
+    const LISTED = 'https://www.momondo.ie/cheap-flights';
+    const SEARCH = 'https://www.momondo.nl/flight-search/AMS-LIS';
+    const SEARCH_EN = 'https://www.momondo.ie/flight-search/AMS-LIS';
+
+    beforeEach(() => {
+      const links = { 'nl-NL': HOME, 'en-IE': LISTED };
+      serve(HOME, 'nl', links, `<a id="switch" href="${LISTED}">English</a>`);
+      serve(LISTED, 'en', links, `<a id="switch" href="${HOME}">Nederlands</a>`);
+    });
+
+    const set = async (answer) => {
+      await extension.change({ sites: { momondo: answer } });
+    };
+
+    it('offers a listed version, opens it, and goes back', slow, async () => {
+      const tab = await extension.openTab(HOME);
+      const label = await tab.offers();
+      assert.equal(label.message, 'Read in English (momondo.ie)');
+      assert.equal(label.buttons.close.name, "Don't offer this on momondo.nl");
+      await badge(tab, DOT);
+
+      await tab.pressLabel('once');
+      await tab.landsOn(LISTED);
+      assert.deepEqual(names(await tab.offers(/Opened in English\./)), [
+        'always',
+        'undo',
+      ]);
+      await badge(tab, 'EN');
+      await tab.page.reload({ timeout: 5000 });
+      await tab.landsOn(LISTED);
+      await badge(tab, 'EN');
+      // The page lists a region, which is no proof of another shop.
+      const popup = await tab.popup();
+      const { status } = await popup.shows('original', 'always', 'never', 'pause');
+      assert.match(status, /Switched from Dutch to English\.$/);
+      await popup.close();
+    });
+
+    it('goes back with "Undo"', slow, async () => {
+      const tab = await extension.openTab(HOME);
+      await tab.offers();
+      await tab.pressLabel('once');
+      await tab.landsOn(LISTED);
+      await tab.offers(/Opened in English/);
+      await tab.pressLabel('undo');
+      await staysOn(tab, HOME);
+      await badge(tab, DOT);
+      assert.deepEqual(await answers(), {});
+    });
+
+    it('"Always do this" counts for the rule and the listed versions', slow, async () => {
+      const tab = await extension.openTab(HOME);
+      await tab.offers();
+      await tab.pressLabel('once');
+      await tab.landsOn(LISTED);
+      await tab.offers(/Opened in English/);
+      await tab.pressLabel('always');
+      await tab.offers(/^momondo\.nl will open in English/);
+      assert.deepEqual(await answers(), { momondo: 'always' });
+
+      const other = await extension.openTab();
+      await other.visit(HOME, LISTED);
+      await badge(other, 'EN');
+      await other.visit(SEARCH, SEARCH_EN);
+    });
+
+    it('closing the label turns off both', slow, async () => {
+      const tab = await extension.openTab(HOME);
+      await tab.offers();
+      await tab.pressLabel('close');
+      await tab.offers(/Won't offer/);
+      assert.deepEqual(await answers(), { momondo: 'off' });
+      await badge(tab, '');
+
+      const other = await extension.openTab(HOME);
+      const search = await extension.openTab(SEARCH);
+      await settle();
+      for (const silent of [other, search]) {
+        assert.equal(await silent.label(), null);
+        assert.equal(await silent.badge(), '');
+      }
+    });
+
+    it('takes nothing from the links where the rule knows the page', slow, async () => {
+      // Never redirected: the rule knows the page, and has nothing to offer.
+      const SHOP = 'https://www.apple.com/nl/shop';
+      serve(SHOP, 'nl', { en: 'https://www.apple.com/elsewhere' });
+      await extension.store({ sites: { apple: 'always' } });
+      await settle();
+      const tab = await extension.openTab(SHOP);
+      await (await extension.openTab(HOME)).offers();
+      await settle();
+      assert.equal(await tab.url(), SHOP);
+      assert.equal(await tab.label(), null);
+      assert.equal(await tab.badge(), '');
+      const popup = await tab.popup();
+      await popup.shows('again', 'never', 'pause');
+      await popup.close();
+    });
+
+    it('takes nothing from the links on a site with a cookie', slow, async () => {
+      const PAGE = 'https://www.skyscanner.nl/hulp';
+      serve(PAGE, 'nl', { en: LISTED });
+      await extension.store({ sites: { skyscanner: 'always' } });
+      await settle();
+      const tab = await extension.openTab(PAGE);
+      await (await extension.openTab(HOME)).offers();
+      await sites.quiet();
+      assert.equal(await tab.url(), PAGE);
+      assert.equal(await tab.label(), null);
+    });
+
+    it('popup offers it, and the original silences both', slow, async () => {
+      const tab = await extension.openTab(HOME);
+      await tab.offers();
+      const popup = await tab.popup();
+      const { status } = await popup.shows('once', 'always', 'never', 'pause');
+      assert.match(status, /English is available/);
+      await popup.click('always');
+      await tab.landsOn(LISTED);
+      await popup.shows('original', 'again', 'never', 'pause');
+      await popup.click('original');
+      await staysOn(tab, HOME);
+      await popup.shows('back', 'never', 'pause');
+      await tab.visit(SEARCH);
+      await tab.visit(HOME);
+      await staysOn(tab, HOME);
+
+      await popup.click('back');
+      await tab.landsOn(LISTED);
+      await popup.close();
+      await tab.visit(SEARCH, SEARCH_EN);
+    });
+
+    it('still steps aside for the rule after the switcher was used', slow, async () => {
+      await set('always');
+      const tab = await extension.openTab();
+      await tab.visit(HOME, LISTED);
+      await tab.click('#switch');
+      await staysOn(tab, HOME);
+      sites.redirect('www.momondo.ie/flight-search/AMS-LIS', SEARCH);
+      await tab.page.goto(SEARCH, { timeout: 5000 }).catch(() => {});
+      await staysOn(tab, SEARCH);
+    });
+
+    it('popup has nothing to offer on a page that lists nothing', slow, async () => {
+      const tab = await extension.openTab('https://www.momondo.nl/hulp');
+      const popup = await tab.popup();
+      const { status } = await popup.shows('never', 'pause');
+      assert.match(status, /Nothing to offer/);
+      await popup.close();
+    });
+  });
+
   it("popup works on the browser's own pages", slow, async () => {
     const tab = await extension.openTab(NL);
     await tab.offers();

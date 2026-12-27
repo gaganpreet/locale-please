@@ -1,0 +1,20 @@
+{
+  "id": "momondo",
+  "domains": ["momondo.nl", "momondo.ie"],
+  "switches": [
+    {
+      "type": "prefix",
+      "versions": {
+        "nl-NL": "www.momondo.nl/flight-search",
+        "en-IE": "www.momondo.ie/flight-search"
+      }
+    }
+  ],
+  "examples": [
+    {
+      "prefer": "en-IE",
+      "from": "https://www.momondo.nl/flight-search/AMS-LIS/2027-03-10/2027-03-17",
+      "to": "https://www.momondo.ie/flight-search/AMS-LIS/2027-03-10/2027-03-17"
+    }
+  ]
+}

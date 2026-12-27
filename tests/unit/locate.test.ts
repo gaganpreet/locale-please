@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { chooseWithoutAsking } from '../../src/core/choose';
 import { compile } from '../../src/core/compile';
-import { ruleFor, versionAt } from '../../src/core/locate';
+import { leftToLinks, ruleFor, versionAt } from '../../src/core/locate';
 import { parseRule, type Rule } from '../../src/core/rule';
 import type { Settings } from '../../src/core/settings';
 import { applyRules } from './dnr';
@@ -199,5 +199,20 @@ describe('versionAt agrees with the compiled rules', () => {
         }
       }
     }
+  });
+});
+
+describe('leftToLinks', () => {
+  it.each<[id: string, url: string, links: boolean]>([
+    ['momondo', 'https://www.momondo.nl/flight-search/AMS-LIS', false],
+    ['momondo', 'https://www.momondo.nl/vluchten', true],
+    // A page that is never redirected is still one that the rule knows.
+    ['apple', 'https://www.apple.com/nl/shop', false],
+    ['apple', 'https://www.apple.com/de/', true],
+    // A cookie is for the whole site, also where the address says nothing.
+    ['skyscanner', 'https://www.skyscanner.nl/', false],
+    ['skyscanner', 'https://help.skyscanner.nl/', false],
+  ])('%s %s', (id, url, links) => {
+    expect(leftToLinks(byId(id), url)).toBe(links);
   });
 });
