@@ -72,6 +72,20 @@ describe('preview', () => {
     expect(preview(rule, { ...ask, ...changed }, answer)).toEqual(expected);
   });
 
+  it('does not mix the versions of two countries', () => {
+    const rule = site(['de-DE', 'en-DE']);
+    const [first] = rule.switches;
+    if (first?.type !== 'prefix') throw new Error();
+    const versions = { 'nl-NL': 'www.example.com/nl', 'en-NL': 'www.example.com/en' };
+    rule.switches.push({ ...first, versions });
+    const german = { ...ask, languages: ['nl'], home: 'DE', fallback: [] };
+    expect(preview(rule, german)).toEqual(stays);
+    expect(preview(rule, { ...german, languages: ['en'] })).toEqual({
+      ...atHome,
+      to: 'en-DE',
+    });
+  });
+
   it('shows what a cookie switch opens', () => {
     const parsed = parseRule({
       id: 'site',
