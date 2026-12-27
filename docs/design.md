@@ -48,13 +48,13 @@ A site rule is a data file in `rules/`, one per service. It lists the versions a
 
 The examples are tests. `prefer` is the visitor: here somebody who reads English and lives in Ireland.
 
-| Type | What decides the version |
-|---|---|
-| `prefix` | The start of the address |
-| `pages` | An exact page, for sites that translate only some pages |
-| `query` | A parameter. `default` is the version shown without it |
-| `suffix` | The end of the path |
-| `cookie` | A cookie, or one `field` of it. `default` is the version shown without it |
+| Type | What decides the version | Fields, besides `versions` | See |
+|---|---|---|---|
+| `prefix` | The start of the address | `except`: paths after it that stay as they are | `ikea` |
+| `pages` | An exact page, for sites that translate only some pages | `pages` instead of `versions`: a list with the versions of each page | `abnamro` |
+| `query` | A parameter | `on`: where it counts, as starts of addresses. `param`: its name. `default`: the version shown without it | `trip` |
+| `suffix` | The end of the path, such as `.en-gb.html` | `on`: as above | `booking` |
+| `cookie` | A cookie | `name` and `domain` of the cookie. `field`: the one part of it that changes. `default`: the version shown without it | `amazon` |
 
 The region in a locale is the store: `en-GB` is the shop for the United Kingdom. With `"oneStore": true` it is only a dialect, which a `cookie` switch requires.
 

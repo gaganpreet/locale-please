@@ -2,13 +2,13 @@
 
 Shows a website in the language you prefer, when the site offers it. For Chrome, Firefox and Firefox for Android.
 
-![The settings page: your languages, your country, other countries you prefer, and what happens on each site](assets/settings.png)
+![The settings page: your languages, your country, other countries you prefer, and what happens on each site](assets/store/settings.png)
 
-On other sites, a small label in the corner offers your language (enlarged here):
+On other sites, a small label in the corner offers your language, in that language (enlarged here):
 
-![Airbnb in Dutch with a small label in the corner, also shown enlarged: Read in English (airbnb.com)](assets/label.png)
+![Airbnb in German with a small label in the corner, also shown enlarged: Read in English (airbnb.com)](assets/store/label.png)
 
-**Early version.** It is not in any store yet and does not update itself. It has not been tried on Android yet.
+**Early version.** It is not in any store yet and does not update itself.
 
 ## Install
 
@@ -25,11 +25,12 @@ Or [build it yourself](CONTRIBUTING.md#set-up).
 - On a site with a version that suits you better, it takes you there, using the site's own language versions.
 - If the switch would change the shop you are buying from, your setting decides: ask (with a small label on the page), always or never.
 - You can show the original, turn it off for a site, or pause it.
+- The settings and menus are in English.
 - **Alt+Shift+L** (Ctrl+Shift+L on a Mac) switches a page between your language and the original. Browsers let you change it with their other extension shortcuts.
 
 ## Which sites
 
-- **Sites with a rule** open in your language right away, or ask first if the shop would change: ABN AMRO and Rabobank (main pages), AliExpress, amazon.nl, Apple, Booking.com, Etihad, Expedia.nl, Flight Network, GoDaddy, Gotogate, Hostelworld (hostel pages), IKEA, Kayak, KLM, Momondo (flight search), Mytrip, Netflix, Ryanair (main pages and booking), Singapore Airlines, Skyscanner.nl and Trip.com. Most of these [rules](rules/) know only the Dutch and English versions so far.
+- **Sites with a rule** open in your language right away, or ask first if the shop would change: ABN AMRO and Rabobank (main pages), AliExpress, amazon.nl, Apple, Booking.com, Etihad, Expedia.nl, Flight Network, GoDaddy, Gotogate, Hostelworld (hostel pages), IKEA, Kayak, KLM, Momondo (flight search), Mytrip, Netflix, Ryanair (main pages and booking), Singapore Airlines, Skyscanner.nl and Trip.com. Apple, Booking.com, Hostelworld, IKEA, Kayak, Netflix, Ryanair and Trip.com cover many countries and languages. Most of the other [rules](rules/) know only the Dutch and English versions so far.
 - **On any other site**, it offers the version in your language if the page links to one. The same goes for most pages of the sites above that their rule does not cover.
 
 A site is broken or missing? [Open an issue](https://github.com/gaganpreet/locale-please/issues/new/choose), or [add it yourself](CONTRIBUTING.md#add-a-site).
@@ -44,7 +45,7 @@ The [design](docs/design.md) explains how and why.
 
 ## Privacy
 
-It collects nothing and makes no network requests of its own. Settings stay in your browser. Nothing from a private window is saved.
+It collects nothing and makes no network requests of its own. Settings stay in your browser. Nothing from a private window is saved. See the [privacy policy](PRIVACY.md).
 
 It asks for access to all websites, because it has to recognise and redirect pages on any of them. It also asks for cookies (some sites keep the language in one), redirect rules, navigation events, local storage, and scripting, to read which languages a page links to and to put the label on it.
 

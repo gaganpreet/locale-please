@@ -443,7 +443,12 @@ export async function startExtension({
         );
         await page.click(`#${id}`);
       },
-      read,
+      /** What is shown, once the popup has filled itself in. */
+      read: () =>
+        waitFor(async () => {
+          const found = await read();
+          return found.status && found;
+        }, 'the popup shows a status'),
       text: (id) =>
         page.evaluate((i) => document.getElementById(i)?.textContent.trim(), id),
       // The popup may close itself on a click, which is fine.

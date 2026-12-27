@@ -231,8 +231,10 @@ async function start() {
   showAnswers();
   if (settings) showPreview();
   // What was there stays until the user changes something.
-  else if (await hasSettings()) message.textContent = 'Please check these settings.';
-  else changed();
+  else if (await hasSettings()) {
+    element('meaning').hidden = true;
+    message.textContent = 'Please check these settings. The first change saves them.';
+  } else changed();
 }
 
 start();

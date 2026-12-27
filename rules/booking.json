@@ -6,8 +6,50 @@
       "type": "suffix",
       "on": ["www.booking.com"],
       "versions": {
+        "en-GB": ".en-gb.html",
         "nl": ".nl.html",
-        "en-GB": ".en-gb.html"
+        "de": ".de.html",
+        "fr": ".fr.html",
+        "es-ES": ".es.html",
+        "es-AR": ".es-ar.html",
+        "es-MX": ".es-mx.html",
+        "ca": ".ca.html",
+        "it": ".it.html",
+        "pt-PT": ".pt-pt.html",
+        "pt-BR": ".pt-br.html",
+        "nb": ".no.html",
+        "fi": ".fi.html",
+        "sv": ".sv.html",
+        "da": ".da.html",
+        "cs": ".cs.html",
+        "hu": ".hu.html",
+        "ro": ".ro.html",
+        "ja": ".ja.html",
+        "zh-CN": ".zh-cn.html",
+        "zh-TW": ".zh-tw.html",
+        "pl": ".pl.html",
+        "el": ".el.html",
+        "ru": ".ru.html",
+        "tr": ".tr.html",
+        "bg": ".bg.html",
+        "ar": ".ar.html",
+        "ko": ".ko.html",
+        "he": ".he.html",
+        "lv": ".lv.html",
+        "uk": ".uk.html",
+        "id": ".id.html",
+        "ms": ".ms.html",
+        "th": ".th.html",
+        "et": ".et.html",
+        "hr": ".hr.html",
+        "lt": ".lt.html",
+        "sk": ".sk.html",
+        "sr": ".sr.html",
+        "sl": ".sl.html",
+        "vi": ".vi.html",
+        "fil": ".tl.html",
+        "is": ".is.html",
+        "hi": ".hi.html"
       },
       "oneStore": true
     }
@@ -17,6 +59,21 @@
       "prefer": "en",
       "from": "https://www.booking.com/index.nl.html",
       "to": "https://www.booking.com/index.en-gb.html"
+    },
+    {
+      "prefer": "de-AT",
+      "from": "https://www.booking.com/hotel/nl/x.en-gb.html",
+      "to": "https://www.booking.com/hotel/nl/x.de.html"
+    },
+    {
+      "prefer": "pt-BR",
+      "from": "https://www.booking.com/index.es.html",
+      "to": "https://www.booking.com/index.pt-br.html"
+    },
+    {
+      "prefer": "fr-BE",
+      "from": "https://www.booking.com/index.nl.html",
+      "to": "https://www.booking.com/index.fr.html"
     }
   ]
 }

@@ -60,6 +60,8 @@ export function underRules(sites: Sites, rules: Rule[]): Sites {
     const known = rule && (sites[rule.id] ?? moved[rule.id]);
     // Several hosts can have the same rule. "Off" is the one that must not get lost.
     if (!rule) moved[id] = answer;
+    // Agreed to for a part of the site, where a rule covers all of it.
+    else if (answer === 'always' && !rule.domains.includes(id)) continue;
     else if (!sites[rule.id] && known !== 'off') moved[rule.id] = answer;
   }
   return moved;

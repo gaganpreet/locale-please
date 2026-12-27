@@ -61,7 +61,6 @@ describe('parseRule accepts', () => {
       'only cookie switches and no examples',
       { id: 'c', domains: ['example.com'], switches: [cookie] },
     ],
-    ['verified', { ...base, verified: { 'nl-NL>en-NL': '2026-12-25' } }],
     [
       'several domains and subdomains',
       { ...base, domains: ['example.com', 'example.org'] },
@@ -166,21 +165,6 @@ const bad: Bad[] = [
     { ...base, examples: [{ ...example, to: 'https://evilexample.com/' }] },
     /example/,
   ],
-  [
-    'a verified key without >',
-    { ...base, verified: { 'nl-NL': '2026-12-25' } },
-    /verified/,
-  ],
-  [
-    'a verified key with a bad locale',
-    { ...base, verified: { 'nl-nl>en-NL': '2026-12-25' } },
-    /verified/,
-  ],
-  [
-    'a verified date in another format',
-    { ...base, verified: { 'nl-NL>en-NL': '25-12-2026' } },
-    /verified/,
-  ],
 ];
 
 const badAddresses = [
@@ -273,7 +257,7 @@ describe('parseRule rejects', () => {
     [null],
     [[]],
     [10n],
-    [{ id: {}, domains: [null], switches: [null], examples: [null], verified: [] }],
+    [{ id: {}, domains: [null], switches: [null], examples: [null] }],
     [withSwitch({ type: 'pages', pages: [null] })],
     [withSwitch({ type: 'query', on: null, param: {}, versions: [] })],
     [

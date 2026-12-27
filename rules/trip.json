@@ -11,6 +11,97 @@
         "en-NL": "en-NL"
       },
       "default": "nl-NL"
+    },
+    {
+      "type": "query",
+      "on": ["ae.trip.com"],
+      "param": "locale",
+      "versions": {
+        "en-AE": "en-AE",
+        "ar-AE": "ar-AE"
+      },
+      "default": "en-AE"
+    },
+    {
+      "type": "query",
+      "on": ["be.trip.com"],
+      "param": "locale",
+      "versions": {
+        "nl-BE": "nl-BE",
+        "fr-BE": "fr-BE",
+        "en-BE": "en-BE"
+      },
+      "default": "nl-BE"
+    },
+    {
+      "type": "query",
+      "on": ["ch.trip.com"],
+      "param": "locale",
+      "versions": {
+        "de-CH": "de-CH",
+        "fr-CH": "fr-CH"
+      },
+      "default": "de-CH"
+    },
+    {
+      "type": "query",
+      "on": ["hk.trip.com"],
+      "param": "locale",
+      "versions": {
+        "zh-HK": "zh-HK",
+        "en-HK": "en-HK"
+      },
+      "default": "zh-HK"
+    },
+    {
+      "type": "query",
+      "on": ["id.trip.com"],
+      "param": "locale",
+      "versions": {
+        "id-ID": "id-ID",
+        "en-ID": "en-ID"
+      },
+      "default": "id-ID"
+    },
+    {
+      "type": "query",
+      "on": ["my.trip.com"],
+      "param": "locale",
+      "versions": {
+        "ms-MY": "ms-MY",
+        "en-MY": "en-MY"
+      },
+      "default": "ms-MY"
+    },
+    {
+      "type": "query",
+      "on": ["sa.trip.com"],
+      "param": "locale",
+      "versions": {
+        "ar-SA": "ar-SA",
+        "en-SA": "en-SA"
+      },
+      "default": "ar-SA"
+    },
+    {
+      "type": "query",
+      "on": ["th.trip.com"],
+      "param": "locale",
+      "versions": {
+        "th-TH": "th-TH",
+        "en-TH": "en-TH"
+      },
+      "default": "th-TH"
+    },
+    {
+      "type": "query",
+      "on": ["us.trip.com"],
+      "param": "locale",
+      "versions": {
+        "en-US": "en-US",
+        "es-US": "es-US"
+      },
+      "default": "en-US"
     }
   ],
   "examples": [
@@ -28,6 +119,21 @@
       "prefer": "en-NL",
       "from": "https://nl.trip.com/?locale=nl-nl",
       "to": "https://nl.trip.com/?locale=en-NL"
+    },
+    {
+      "prefer": "fr-BE",
+      "from": "https://be.trip.com/flights/",
+      "to": "https://be.trip.com/flights/?locale=fr-BE"
+    },
+    {
+      "prefer": "en-HK",
+      "from": "https://hk.trip.com/hotels/",
+      "to": "https://hk.trip.com/hotels/?locale=en-HK"
+    },
+    {
+      "prefer": "es-US",
+      "from": "https://us.trip.com/flights/?locale=en-US&curr=USD",
+      "to": "https://us.trip.com/flights/?locale=es-US&curr=USD"
     }
   ]
 }

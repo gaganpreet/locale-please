@@ -61,6 +61,7 @@ describe(`settings in ${BROWSER}`, { timeout: 90_000 }, () => {
       await extension.store({ settings: unknown });
       const page = await openSettings();
       await says(page, /check these settings/);
+      assert.equal(await page.$eval('#meaning', (e) => e.checkVisibility()), false);
       assert.deepEqual(await settings(), unknown);
       await page.select('#home', 'DE');
       await says(page, /Saved/);

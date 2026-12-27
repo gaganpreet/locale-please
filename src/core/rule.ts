@@ -200,14 +200,6 @@ const example = v.strictObject({
   to: v.pipe(v.string(), v.check(isHttpsAddress, 'must be an https address')),
 });
 
-const verifiedSwitch = v.pipe(
-  v.string(),
-  v.check((s) => {
-    const parts = s.split('>');
-    return parts.length === 2 && parts.every(isLocale);
-  }, 'must look like "nl-NL>en-IE"'),
-);
-
 const ruleSchema = v.strictObject({
   id: v.pipe(v.string(), v.regex(/^[a-z0-9-]+$/, 'may only hold a-z, 0-9 and "-"')),
   domains: v.pipe(
@@ -233,16 +225,6 @@ const ruleSchema = v.strictObject({
     v.minLength(1, 'must not be empty'),
   ),
   examples: v.optional(v.array(example)),
-  verified: v.optional(
-    v.pipe(
-      v.unknown(),
-      v.check(isObject, 'must be an object'),
-      v.record(
-        verifiedSwitch,
-        v.pipe(v.string(), v.isoDate('must be a date, YYYY-MM-DD')),
-      ),
-    ),
-  ),
 });
 
 export type Rule = v.InferOutput<typeof ruleSchema>;
