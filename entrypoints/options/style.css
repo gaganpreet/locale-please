@@ -182,6 +182,11 @@ thead th {
   font-weight: 400;
 }
 
+/* A site's name stays in one piece. */
+tbody th {
+  overflow-wrap: normal;
+}
+
 th:last-child,
 td:last-child {
   padding-inline-end: 0;

@@ -2,11 +2,11 @@
 
 Shows a website in the language you prefer, when the site offers it. For Chrome, Firefox and Firefox for Android.
 
-![The settings page: your languages, your country, other countries you prefer, and what happens on each site](assets/settings.png)
+![The settings page: your languages, your country, other countries you prefer, and what happens on each site](assets/store/settings.png)
 
 On other sites, a small label in the corner offers your language, in that language (enlarged here):
 
-![Airbnb in Dutch with a small label in the corner, also shown enlarged: Read in English (airbnb.com)](assets/label.png)
+![Airbnb in German with a small label in the corner, also shown enlarged: Read in English (airbnb.com)](assets/store/label.png)
 
 **Early version.** It is not in any store yet and does not update itself.
 

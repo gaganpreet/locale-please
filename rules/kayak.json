@@ -1,6 +1,6 @@
 {
   "id": "kayak",
-  "domains": ["kayak.nl", "kayak.ie", "kayak.com", "kayak.ch", "kayak.de", "kayak.co.th"],
+  "domains": ["kayak.com", "kayak.nl", "kayak.ie", "kayak.ch", "kayak.de", "kayak.co.th"],
   "switches": [
     {
       "type": "prefix",

@@ -24,7 +24,7 @@ Nothing is collected or sent anywhere, and settings stay in the browser. It need
 1280 by 800 pixels, in `assets/store/`:
 
 1. `settings.png`: The settings page lists popular sites for your country and language.
-2. `label.png`: A small corner button offers the travel page in your language.
+2. `label.png`: A small corner button, also shown enlarged, offers the travel page in your language.
 3. `popup.png`: Switch it off for a site or pause it everywhere from the toolbar.
 
 ## Forms
