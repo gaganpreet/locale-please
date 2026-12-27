@@ -118,6 +118,19 @@ describe(`exceptions in ${BROWSER}`, { timeout: 120_000 }, () => {
     },
   );
 
+  it('keeps a site off that had no rule when it was turned off', slow, async () => {
+    await extension.change({ sites: { 'ikea.com': 'off' } });
+    const tab = await extension.openTab();
+    await tab.visit(ikea('nl', 'p'));
+    await sites.quiet();
+    assert.equal(await tab.url(), ikea('nl', 'p'));
+    const popup = await tab.popup();
+    await popup.turnOn();
+    await tab.landsOn(ikea('en', 'p'));
+    await popup.close();
+    assert.deepEqual((await extension.stored()).sites ?? {}, {});
+  });
+
   it('"Pause everywhere" stops all switching, until resumed', slow, async () => {
     const tab = await switched('p');
     const popup = await tab.popup();

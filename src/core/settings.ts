@@ -1,5 +1,6 @@
 import * as v from 'valibot';
 import { isLanguageTag } from './language-tag';
+import { ruleFor } from './locate';
 import { localesOf, type Rule } from './rule';
 
 export interface Settings {
@@ -26,9 +27,10 @@ const region = v.pipe(v.string(), v.regex(/^([A-Z]{2}|[0-9]{3})$/));
 const settingsSchema = v.object({
   languages: v.pipe(v.array(v.pipe(v.string(), v.check(isLanguageTag))), v.minLength(1)),
   home: region,
-  fallback: v.array(region),
-  storeChange: v.picklist(['ask', 'always', 'never']),
-  suggestions: v.optional(v.boolean(), true),
+  // Without these there is still enough to go by.
+  fallback: v.fallback(v.array(region), []),
+  storeChange: v.fallback(v.picklist(['ask', 'always', 'never']), 'ask'),
+  suggestions: v.fallback(v.boolean(), true),
 });
 
 /** Stored settings, or undefined when they cannot be used. */
@@ -45,6 +47,22 @@ export function parseSites(input: unknown): Sites {
       (entry): entry is [string, Answer] => entry[1] === 'always' || entry[1] === 'off',
     ),
   );
+}
+
+/**
+ * The answers with those for a host under the rule that has the host. It may have had no
+ * rule yet when the user answered.
+ */
+export function underRules(sites: Sites, rules: Rule[]): Sites {
+  const moved: Sites = {};
+  for (const [id, answer] of Object.entries(sites)) {
+    const rule = id.includes('.') ? ruleFor(rules, `https://${id}/`) : undefined;
+    const known = rule && (sites[rule.id] ?? moved[rule.id]);
+    // Several hosts can have the same rule. "Off" is the one that must not get lost.
+    if (!rule) moved[id] = answer;
+    else if (!sites[rule.id] && known !== 'off') moved[rule.id] = answer;
+  }
+  return moved;
 }
 
 /**

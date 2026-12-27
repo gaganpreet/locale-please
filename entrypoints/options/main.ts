@@ -11,7 +11,7 @@ import {
   siteName,
 } from '../../src/browser/names';
 import { rules } from '../../src/browser/rules';
-import { load, save } from '../../src/browser/storage';
+import { hasSettings, load, save } from '../../src/browser/storage';
 import { type Preview, preview } from '../../src/core/preview';
 import type { Settings, Sites } from '../../src/core/settings';
 import { orderedList } from './ordered-list';
@@ -226,6 +226,8 @@ async function start() {
 
   showAnswers();
   if (settings) showPreview();
+  // What was there stays until the user changes something.
+  else if (await hasSettings()) message.textContent = 'Please check these settings.';
   else changed();
 }
 

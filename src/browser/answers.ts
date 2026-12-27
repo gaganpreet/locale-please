@@ -104,11 +104,12 @@ export async function remember(
 }
 
 /** What to call the place that has the version on offer, if it is another one. */
-export function placeOf({ to, address, store }: Suggestion, url: string) {
-  if (store) return siteName(to);
-  // Without a region that can be trusted, another address is still a fact.
+export function placeOf({ to, address, was, store }: Suggestion, url: string) {
   const { hostname } = new URL(address);
-  return hostname === new URL(url).hostname ? undefined : hostname.replace(/^www\./, '');
+  const elsewhere = hostname !== new URL(url).hostname;
+  // A page can list any address, so the user has to see where it leads.
+  if (was && elsewhere) return hostname.replace(/^www\./, '');
+  return store ? `the ${siteName(to)}` : undefined;
 }
 
 /** Opens what was offered. With `tell`, the new page says what happened. */

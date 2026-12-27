@@ -163,7 +163,7 @@ export async function pageReady(tabId: number, url: string): Promise<void> {
   showLabel(tabId, {
     kind: 'offer',
     text: `Read in ${languageOfVersion(found.to)}`,
-    site: placeOf(found, url),
+    site: placeOf(found, url)?.replace(/^the /, ''),
     close: incognito ? 'Close' : `Don't offer this on ${found.site.domain}`,
   });
 }
