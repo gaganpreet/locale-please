@@ -86,12 +86,16 @@ function draw(first: Label) {
   const leave = () => {
     clearTimeout(timer);
     document.removeEventListener('visibilitychange', recount);
+    window.removeEventListener('touchstart', touched, true);
     host.remove();
   };
   // It goes by itself, but not while the user is on it or cannot see it.
   let timer: ReturnType<typeof setTimeout> | undefined;
   let hovered = false;
   let focused = false;
+  // On a phone, the browser can lay a panel over the page, such as its offer to translate.
+  // The page cannot see that, but it is not touched before the panel is gone.
+  let untouched = matchMedia('(pointer: coarse)').matches;
   // A cookie window of the site can lie over the label, or keep clicks from it.
   const covered = () => {
     const { x, y, width, height } = host.getBoundingClientRect();
@@ -100,7 +104,7 @@ function draw(first: Label) {
   let wasCovered = false;
   const count = (ms = 8000) => {
     clearTimeout(timer);
-    if (hovered || focused || document.hidden) return;
+    if (untouched || hovered || focused || document.hidden) return;
     timer = setTimeout(() => {
       const isCovered = covered();
       if (isCovered) count(1000);
@@ -111,6 +115,17 @@ function draw(first: Label) {
   };
   const recount = () => count();
   document.addEventListener('visibilitychange', recount);
+  const touched = () => {
+    untouched = false;
+    count();
+  };
+  if (untouched) {
+    window.addEventListener('touchstart', touched, {
+      capture: true,
+      once: true,
+      passive: true,
+    });
+  }
   box.addEventListener('pointerenter', () => {
     hovered = true;
     count();
