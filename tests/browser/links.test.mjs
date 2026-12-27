@@ -143,9 +143,11 @@ describe(`language links in ${BROWSER}`, { timeout: 120_000 }, () => {
     const tab = await extension.openTab();
     await tab.visit(NL, EN);
     await tab.click('#switch');
+    await tab.offers(/Showing the Dutch page\. ?Use English/);
     await staysOn(tab, NL);
     await tab.page.reload({ timeout: 5000 });
     await staysOn(tab, NL);
+    assert.equal(await tab.label(), null, 'said again');
 
     const popup = await tab.popup();
     assert.match(
@@ -155,6 +157,18 @@ describe(`language links in ${BROWSER}`, { timeout: 120_000 }, () => {
     await popup.click('back');
     await tab.landsOn(EN);
     await popup.close();
+  });
+
+  it('switches after all with the button of the label', slow, async () => {
+    await always();
+    const tab = await extension.openTab();
+    await tab.visit(NL, EN);
+    await tab.click('#switch');
+    await tab.pressLabel('back');
+    await tab.landsOn(EN);
+    await badge(tab, 'EN');
+    await tab.visit(ELSEWHERE);
+    await tab.visit(NL, EN);
   });
 
   it('respects the switcher when the site changes its addresses', slow, async () => {
@@ -232,6 +246,7 @@ describe(`language links in ${BROWSER}`, { timeout: 120_000 }, () => {
       await tab.page.goto(NL, { timeout: 5000 }).catch(() => {});
       await staysOn(tab, NL);
       assert.ok(sites.requests.length <= 8, `${sites.requests.length} requests`);
+      await tab.offers(/Showing the Dutch page\. ?Use English/);
     });
   }
 

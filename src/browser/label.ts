@@ -3,7 +3,7 @@ import { browser } from 'wxt/browser';
 
 export type Label =
   | { kind: 'offer'; text: string; site?: string; close: string }
-  | { kind: 'done'; text: string; always?: boolean; undo?: boolean };
+  | { kind: 'done'; text: string; always?: boolean; undo?: boolean; back?: string };
 
 // The API as the injected function sees it, where `browser` can be an element of the page.
 declare const chrome: {
@@ -63,7 +63,7 @@ function draw(first: Label) {
     .once { padding: 4px 4px 4px 8px; text-align: left; }
     .site { font-weight: 400; color: light-dark(#53655d, #b3c4bd); }
     .done ~ button { white-space: nowrap; }
-    .undo { padding-right: 14px; }
+    .undo, .back { padding-right: 14px; }
     .close {
       flex: none;
       width: 40px;
@@ -203,6 +203,7 @@ function draw(first: Label) {
       box.replaceChildren(icon, text);
       if (label.always) box.append(button('always', 'Always do this'));
       if (label.undo) box.append(button('undo', 'Undo'));
+      if (label.back) box.append(button('back', label.back));
     }
     count();
   }

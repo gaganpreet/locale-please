@@ -164,6 +164,48 @@ describe(`exceptions in ${BROWSER}`, { timeout: 120_000 }, () => {
     await other.visit(ikea('nl', 'more'), ikea('en', 'more'));
   });
 
+  it('says so when an address that is typed again stays as it is', slow, async () => {
+    const tab = await switched('p');
+    await tab.visit(ikea('nl', 'p'));
+    const label = await tab.offers(/Showing the Dutch page\. ?Use English/);
+    assert.deepEqual(Object.keys(label.buttons), ['back']);
+    await tab.pressLabel('back');
+    await tab.landsOn(ikea('en', 'p'));
+    assert.deepEqual(await extension.sessionRules(), []);
+    await tab.visit(ikea('nl', 'next'), ikea('en', 'next'));
+  });
+
+  it('does not say so on a page in yet another language', slow, async () => {
+    const tab = await switched('p');
+    // The site itself sends the original on to the other version.
+    sites.redirect('www.ikea.com/nl/nl/p', ikea('en', 'p'));
+    await tab.page.goto(ikea('nl', 'p'), { timeout: 5000 }).catch(() => {});
+    await tab.landsOn(ikea('en', 'p'));
+    await sites.quiet();
+    assert.equal((await extension.sessionRules()).length, 1, 'did not step aside');
+    await tab.visit('https://www.ikea.com/de/de/');
+    await new Promise((resolve) => setTimeout(resolve, 700));
+    assert.equal(await tab.label(), null);
+  });
+
+  it(
+    'does not say so without suggestions, or when the user asked for it',
+    slow,
+    async () => {
+      const asked = await switched('p');
+      await (
+        await press(asked, 'original', ['original', 'never', 'pause'], ikea('nl', 'p'))
+      ).close();
+      await extension.store({ settings: { ...ENGLISH, suggestions: false } });
+      const quiet = await switched('q');
+      await quiet.visit(ikea('nl', 'q'));
+      await sites.quiet();
+      await new Promise((resolve) => setTimeout(resolve, 700));
+      assert.equal(await asked.label(), null);
+      assert.equal(await quiet.label(), null);
+    },
+  );
+
   it('is not confused by a home page without a language', slow, async () => {
     sites.redirect('www.netflix.com/', 'https://www.netflix.com/nl/');
     sites.page(

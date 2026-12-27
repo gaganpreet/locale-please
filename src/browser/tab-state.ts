@@ -19,6 +19,8 @@ export interface TabState {
   came?: { asked?: string; before?: string; form: boolean };
   /** Ids of the sites for which the extension has stepped aside by itself. */
   aside: string[];
+  /** Stepped aside just now, which the page still has to say. */
+  stepped?: { site: string; was?: string; to?: string };
   /** Ids of the sites for which a suggestion has been shown. */
   offered: string[];
   /** A suggestion that the user took, now or with "always" on a site without a rule. */
