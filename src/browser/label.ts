@@ -72,7 +72,7 @@ function draw(first: Label) {
       font-weight: 400;
       font-size: 20px;
     }
-    @media (pointer: coarse) {
+    @media (hover: none) {
       .box { font-size: 15px; }
       button { min-height: 44px; }
       .close { width: 44px; }
@@ -95,7 +95,8 @@ function draw(first: Label) {
   let focused = false;
   // On a phone, the browser can lay a panel over the page, such as its offer to translate.
   // The page cannot see that, but it is not touched before the panel is gone.
-  let untouched = matchMedia('(pointer: coarse)').matches;
+  // A phone that takes a pen has a "fine" pointer, but cannot hover either.
+  let untouched = matchMedia('(hover: none)').matches;
   // A cookie window of the site can lie over the label, or keep clicks from it.
   const covered = () => {
     const { x, y, width, height } = host.getBoundingClientRect();
