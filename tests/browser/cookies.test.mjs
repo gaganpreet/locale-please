@@ -137,6 +137,19 @@ describe(`cookie switches in ${BROWSER}`, { timeout: 90_000 }, () => {
     aliexpress();
     await extension.store({ paused: true });
     const tab = await extension.openTab(ALI);
+    // Otherwise the page itself may be switched, and loaded again during the click.
+    await waitFor(
+      () =>
+        extension.evaluate(
+          async (key, url) => {
+            const { session } = (globalThis.browser ?? chrome).storage;
+            return (await session.get(key))[key]?.got === url;
+          },
+          `tab:${tab.id}`,
+          ALI,
+        ),
+      'the extension has seen the page',
+    );
     await extension.store({ paused: false });
     extension.sites.requests.length = 0;
     await tab.click('button');
@@ -156,6 +169,7 @@ describe(`cookie switches in ${BROWSER}`, { timeout: 90_000 }, () => {
     slow,
     async () => {
       const { requests, routes } = extension.sites;
+      let pages = 0;
       routes.set('www.aliexpress.com/', (request, response) => {
         const sent = request.method === 'POST';
         response.writeHead(200, {
@@ -165,7 +179,8 @@ describe(`cookie switches in ${BROWSER}`, { timeout: 90_000 }, () => {
           }),
         });
         response.end(
-          `<!doctype html><body>${sent ? 'sent' : ''}<form method="post" action="/"></form>
+          `<!doctype html><body>${sent ? 'sent' : ''}<form method="post" action="/">
+           <input type="hidden" name="page" value="${++pages}"></form>
          ${sent ? '' : '<script>document.forms[0].submit()</script>'}</body>`,
         );
       });
@@ -181,10 +196,10 @@ describe(`cookie switches in ${BROWSER}`, { timeout: 90_000 }, () => {
           'the form is sent',
         );
         await extension.sites.quiet();
-        // If the page of the form is loaded again, it sends the form anew by itself. Two in
-        // a row is the browser repeating one.
-        const methods = requests.map((r) => r.method).join();
-        assert.doesNotMatch(methods, /POST,POST/, `attempt ${i}`);
+        // If the page of the form is loaded again, it sends a new form by itself. The same
+        // form twice is the browser repeating one.
+        const forms = requests.filter((r) => r.method === 'POST').map((r) => r.body);
+        assert.deepEqual(forms, [...new Set(forms)], `attempt ${i}`);
       }
     },
   );
