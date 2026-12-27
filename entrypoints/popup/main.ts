@@ -34,7 +34,7 @@ function describe(view: View): Shown {
   });
 
   if (!settings) {
-    return shown('Not set up yet', 'Choose your languages and home region in Settings.');
+    return shown('Not set up yet', 'Choose your languages and country in Settings.');
   }
   if (paused) return shown('Paused on every site', 'Pages open the way the sites want.');
   if (!site) {

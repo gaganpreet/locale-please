@@ -10,8 +10,9 @@ server, no accounts, no statistics and no advertising.
 - **The addresses of the pages you open,** to see whether a site has a version in your language.
 - **The language links on a page,** the part of a page where a site lists its other versions, and
   the language that the page says it is in.
-- **The language cookie of some sites.** It reads that cookie and changes the language in it. It
-  leaves cookies for logins and sessions alone.
+- **The language cookie of some sites.** It reads that cookie and changes the language in it, or adds
+  the cookie if there is none. It leaves cookies for logins and sessions alone.
+- **Your browser's languages and time zone,** to fill in your settings the first time.
 
 This is used to open or offer a page in your language, and for nothing else.
 
