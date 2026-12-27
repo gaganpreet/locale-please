@@ -17,7 +17,7 @@ The Mozilla key does not expire. Replace it once a year: "Revoke and regenerate"
 
 ## Making a release
 
-1. In a pull request, raise `version` in `package.json`, unless that version was never released. Numbers only. Mozilla accepts each version once, also one that was uploaded by hand.
+1. In a pull request, raise `version` in `package.json`, unless that version was never released. Numbers only. Mozilla accepts each version once, also one that was uploaded by hand. Say what is new in [store-listing.md](store-listing.md).
 2. Try the CI build by hand, see the checklist below.
 3. After the merge, tag the commit:
 
@@ -39,6 +39,6 @@ The Mozilla key does not expire. Replace it once a year: "Revoke and regenerate"
 ## When something goes wrong
 
 - **Submitting failed:** look in the [developer hub](https://addons.mozilla.org/developers/addons) first. If the version is there, do not re-run. Add the source ZIP to it there, and make the GitHub release by hand from the `release-build` files of the run, without the Firefox ZIP: `gh release create v1.0.0 <files> --verify-tag`. If the version is not there, re-run the job. Mozilla sometimes blocks the address of a GitHub machine, and a re-run gets another one.
-- **The pictures are missing in the store:** that step can fail by itself. Add them by hand, or wait for the next release.
+- **The privacy policy, the icon or the pictures are missing in the store:** that step can fail by itself. Add them by hand, or wait for the next release.
 - **The Mozilla key may have leaked:** revoke it on the page above and look for versions you did not submit.
 - **A security update fails to install:** pnpm refuses versions younger than 7 days. Add it to `minimumReleaseAgeExclude` in `pnpm-workspace.yaml` in the same pull request.
