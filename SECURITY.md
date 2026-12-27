@@ -2,9 +2,12 @@
 
 ## Reporting a problem
 
-Please report it privately: [open a security advisory](https://github.com/gaganpreet/locale-please/security/advisories/new). Do not open a public issue.
+Please report it privately: [open a security
+advisory](https://github.com/gaganpreet/locale-please/security/advisories/new). Do not open a public
+issue.
 
-Say what an attacker could do, how to reproduce it, and which browser and extension version you used. This is a side project: expect a first reply within about two weeks.
+Say what an attacker could do, how to reproduce it, and which browser and extension version you
+used. This is a side project: expect a first reply within about two weeks.
 
 Things that matter most here:
 
