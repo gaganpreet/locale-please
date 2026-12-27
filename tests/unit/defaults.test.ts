@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { regionOfTimeZone } from '../../src/browser/defaults';
+import { onceEach, regionOfTimeZone } from '../../src/browser/defaults';
 
 describe('regionOfTimeZone', () => {
   it.each([
@@ -9,5 +9,21 @@ describe('regionOfTimeZone', () => {
     ['UTC', undefined],
   ])('%s', (timeZone, region) => {
     expect(regionOfTimeZone(timeZone)).toBe(region);
+  });
+});
+
+describe('onceEach', () => {
+  it.each([
+    [
+      ['pt-BR', 'pt', 'en-US', 'en'],
+      ['pt-BR', 'en-US'],
+    ],
+    [
+      ['zh-TW', 'zh-CN', 'zh'],
+      ['zh-TW', 'zh-CN'],
+    ],
+    [['nl'], ['nl']],
+  ])('%j', (tags, once) => {
+    expect(onceEach(tags)).toEqual(once);
   });
 });

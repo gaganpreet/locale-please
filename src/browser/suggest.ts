@@ -7,6 +7,7 @@ import { hasException } from './exceptions';
 import { type Label, showLabel } from './label';
 import { readLinks, replacePage } from './links';
 import { languageOfVersion, siteName } from './names';
+import { offerText } from './offer-text';
 import { back, look } from './page';
 import { syncRedirects } from './redirects';
 import { rules } from './rules';
@@ -162,8 +163,7 @@ export async function pageReady(tabId: number, url: string): Promise<void> {
   const { incognito } = await browser.tabs.get(tabId);
   showLabel(tabId, {
     kind: 'offer',
-    text: `Read in ${languageOfVersion(found.to)}`,
-    site: placeOf(found, url)?.replace(/^the /, ''),
+    ...offerText(found.to, placeOf(found, url)),
     close: incognito ? 'Close' : `Don't offer this on ${found.site.domain}`,
   });
 }

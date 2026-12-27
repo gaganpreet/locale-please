@@ -1,4 +1,5 @@
 // The settings of a new user, so that the extension works without setting it up.
+import { languageOf } from '../core/choose';
 import { isLanguageTag } from '../core/language-tag';
 import type { Settings } from '../core/settings';
 import { allRegions } from './names';
@@ -14,11 +15,17 @@ export function regionOfTimeZone(timeZone: string): string | undefined {
   });
 }
 
+/** Browsers list a language with and without its region. The first says it all. */
+export function onceEach(tags: string[]): string[] {
+  const languages = tags.map((tag) => languageOf(new Intl.Locale(tag)));
+  return tags.filter((_, i) => languages.indexOf(languages[i] ?? '') === i);
+}
+
 /** Without a home region, or without languages, when the browser does not tell. */
 export function defaultSettings(): Settings {
   const { timeZone } = new Intl.DateTimeFormat().resolvedOptions();
   return {
-    languages: [...new Set(navigator.languages.filter(isLanguageTag))],
+    languages: onceEach(navigator.languages.filter(isLanguageTag)),
     home: regionOfTimeZone(timeZone) ?? '',
     fallback: [],
     storeChange: 'ask',

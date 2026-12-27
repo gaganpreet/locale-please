@@ -102,7 +102,9 @@ describe(`settings in ${BROWSER}`, { timeout: 90_000 }, () => {
 
   it('fills in and saves what the browser tells about a new user', slow, async () => {
     const page = await openSettings();
-    const languages = await page.evaluate(() => [...navigator.languages]);
+    // The test browsers list English with and without regions, which is one language.
+    const [first] = await page.evaluate(() => navigator.languages);
+    const languages = [first];
     await saved({ languages, home: 'NL', fallback: [], storeChange: 'ask' });
     assert.equal(await page.$eval('#home', (e) => e.value), 'NL');
     assert.ok(await checked(page, 'store-ask'), '"Ask me" is the default');
@@ -234,12 +236,27 @@ describe(`settings in ${BROWSER}`, { timeout: 90_000 }, () => {
     await page.click('#store-always');
     await means('godaddy.com', /^(?!.*ask).*open.*English/i);
     await page.click('#store-never');
-    await means('godaddy.com', /no change/i);
+    await waitFor(async () => (await about('godaddy.com')) === null, 'no row');
     await means('ikea.com', /open.*English/i);
 
     // An answer for a site counts.
     await extension.store({ sites: { godaddy: 'always' } });
     await means('godaddy.com', /open.*English/i);
+  });
+
+  it('promises nothing until there is a home', slow, async () => {
+    const page = await openStored(ASK);
+    const promises = () => page.$eval('#meaning', (e) => e.checkVisibility());
+    assert.equal(await promises(), true);
+    await page.select('#home', '');
+    await says(page, /Not saved yet.*where you live/);
+    assert.equal(await promises(), false);
+    assert.equal((await settings()).home, ASK.home);
+    const { top, bottom } = await page.$eval('#message', (e) =>
+      e.getBoundingClientRect().toJSON(),
+    );
+    assert.ok(top >= 0 && bottom <= (await page.evaluate(() => innerHeight)), 'in sight');
+    await page.close();
   });
 
   it('lists the answers per site, and forgets them', slow, async () => {

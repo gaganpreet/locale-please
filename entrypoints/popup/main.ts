@@ -82,11 +82,12 @@ function describe(view: View): Shown {
   if (offered?.was) {
     const language = languageOfVersion(offered.to);
     const place = placeOf(offered, url);
+    const where = place === 'country' ? `the ${siteName(offered.to)}` : place?.host;
     return shown(
       view.refused ? `${domain} sent you back` : `${language} is available`,
       view.refused
         ? `It lists this page in ${language}, but opened another one instead.`
-        : `This page lists a version in ${language}${place ? `, on ${place}` : ''}.`,
+        : `This page lists a version in ${language}${where ? `, on ${where}` : ''}.`,
       {
         once: view.refused ? `Try ${language} again` : `Switch to ${language}`,
         ...(!view.refused && !answer && { always: `Always on ${domain}` }),
