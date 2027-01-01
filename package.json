@@ -22,7 +22,7 @@
     "check:sources": "node scripts/check-sources.mjs"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.11",
+    "@biomejs/biome": "2.6.12",
     "country-flag-icons": "1.6.20",
     "puppeteer": "26.3.0",
     "typescript": "7.1.2",
